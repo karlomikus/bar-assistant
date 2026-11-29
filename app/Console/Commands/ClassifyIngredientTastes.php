@@ -31,7 +31,9 @@ class ClassifyIngredientTastes extends Command
     public function handle()
     {
         if (App::isProduction()) {
-            return $this->error('This command is intended for development use only.')->setCode(Command::FAILURE);
+            $this->error('This command is intended for development use only.');
+
+            return Command::FAILURE;
         }
 
         $dataPath = resource_path('data/data');
