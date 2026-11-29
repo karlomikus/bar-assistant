@@ -33,7 +33,7 @@ final class EloquentIngredientRepository implements IngredientRepository
 {
     public function list(BarId $barId): array
     {
-        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory')->where('bar_id', $barId->value)->get();
+        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory', 'tasteDescriptors')->where('bar_id', $barId->value)->get();
 
         $ingredients = [];
         /** @var ModelIngredient $model */
@@ -58,7 +58,7 @@ final class EloquentIngredientRepository implements IngredientRepository
     /** @param IngredientId[] $ids */
     public function findMany(BarId $barId, array $ids): array
     {
-        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory')->whereIn('id', array_map(fn (IngredientId $id) => $id->value, $ids))->where('bar_id', $barId->value)->get();
+        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory', 'tasteDescriptors')->whereIn('id', array_map(fn (IngredientId $id) => $id->value, $ids))->where('bar_id', $barId->value)->get();
 
         $ingredients = [];
         /** @var ModelIngredient $model */
@@ -173,7 +173,7 @@ final class EloquentIngredientRepository implements IngredientRepository
 
     public function findChildren(IngredientId $parentId): array
     {
-        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory')->where('parent_ingredient_id', $parentId->value)->get();
+        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory', 'tasteDescriptors')->where('parent_ingredient_id', $parentId->value)->get();
 
         $ingredients = [];
         /** @var ModelIngredient $model */
@@ -225,6 +225,11 @@ final class EloquentIngredientRepository implements IngredientRepository
                 units: $price->units,
                 description: $price->description,
             );
+        }
+
+        /** @var TasteDescriptor $descriptor */
+        foreach ($model->tasteDescriptors as $descriptor) {
+            $ingredient->addTasteDescriptor($descriptor->name);
         }
 
         foreach ($model->images as $imageModel) {
