@@ -31,12 +31,16 @@ return new class () extends Migration {
 
         $now = now();
 
-        /** @var array<int, array{name: string, normalized_name: string}> $descriptors */
-        $descriptors = json_decode(
-            File::get(resource_path('data/data/base_taste_descriptors.json')),
-            true,
-            flags: JSON_THROW_ON_ERROR,
-        );
+        if (File::exists(resource_path('data/data/base_taste_descriptors.json'))) {
+            /** @var array<int, array{name: string, normalized_name: string}> $descriptors */
+            $descriptors = json_decode(
+                File::get(resource_path('data/data/base_taste_descriptors.json')),
+                true,
+                flags: JSON_THROW_ON_ERROR,
+            );
+        } else {
+            $descriptors = [];
+        }
 
         DB::table('taste_descriptors')->insert(array_map(
             fn (array $descriptor): array => [
