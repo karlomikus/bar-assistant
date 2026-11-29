@@ -1,3 +1,18 @@
+# v6.14.0
+## New
+- Taste descriptors are now a global, static list with groups and can be attached directly to ingredients
+- Added `taste_descriptor` filter to ingredient queries
+- Taste descriptors are now included in datapack export and import
+- Added AI-powered ingredient taste descriptor generation via a new endpoint (requires a classification-capable AI provider)
+- Added `GEN_AI_CLASSIFICATION_PROVIDER` environment variable to select the AI provider for classification features
+- Server version endpoint now includes `is_ai_classification_enabled`
+
+## Changes
+- Ingredient `taste_descriptors` now come from the ingredient itself instead of being aggregated from ingredient reviews
+- AI provider configuration is now validated per feature — the configured provider must support text, image, or classification generation, otherwise the request is rejected
+- `GEN_AI_TIMEOUT` now defaults to 180 seconds and applies to all AI operations (text, image, and classification)
+- Randomized prompts for cocktail image generation styles
+
 # v6.13.1
 ## Fixes
 - Correctly check bar resources when editing an cocktail
