@@ -35,7 +35,7 @@ final class ImageStyleCatalog
             'identifier' => 'moody',
             'prompts' => [
                 'Editorial cocktail photography, moody low-key studio lighting, directional shadows, high-angle close-up, shallow depth of field. Minimalist monochromatic set with textured woven linen surfaces, prefer general color balance of the main cocktail color. Thin-walled glassware, subtle condensation, fine film grain, intimate upscale bar aesthetic.',
-                'Editorial cocktail photography, moody candlelit ambiance, warm amber and honey color scheme, deep brown and oxblood background, a single candle as key light creating warm specular highlights on the glass, heavy shadows, faint smoke drifting through the light beam, dark walnut bar surface, shallow depth of field.',
+                'Editorial cocktail photography, moody candlelit ambiance, warm amber and honey color scheme, deep brown and oxblood background, heavy shadows, dark walnut bar surface, shallow depth of field.',
                 'Editorial cocktail photography, moody low-key lighting with a deep teal and midnight-blue color scheme, cool cyan rim light tracing the glass edges against a near-black background, subtle haze in the air, dark slate bar surface with scattered droplets, dramatic contrast, cinematic night-bar atmosphere.',
                 'Editorial cocktail photography, moody chiaroscuro lighting on a raw concrete background, restrained color palette of graphite gray and charcoal with the cocktail color as the only vivid accent, single hard spotlight from above, long dramatic shadows, fine film grain, speakeasy atmosphere.',
             ],
