@@ -70,7 +70,7 @@ final class IngredientTasteDescriptorsClassifier
         return $response->collect()
             ->filter(fn (object $answer): bool => $answer instanceof BooleanAnswer)
             ->filter(fn (BooleanAnswer $answer): bool => $answer->isTrue($threshold))
-            ->map(fn (BooleanAnswer $answer): float => round($answer->probability, 2))
+            ->map(fn (BooleanAnswer $answer): float => $answer->probability)
             ->sortDesc()
             ->take($maxDescriptors)
             ->keys()
