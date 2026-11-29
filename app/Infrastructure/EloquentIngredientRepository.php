@@ -14,6 +14,7 @@ use BarAssistant\Domain\User\UserId;
 use BarAssistant\Domain\Common\Color;
 use BarAssistant\Domain\Image\ImageId;
 use BarAssistant\Domain\Common\Authors;
+use Kami\Cocktail\Models\TasteDescriptor;
 use Kami\Cocktail\Models\ComplexIngredient;
 use Kami\Cocktail\Models\Image as ModelImage;
 use BarAssistant\Domain\Ingredient\Ingredient;
@@ -32,7 +33,7 @@ final class EloquentIngredientRepository implements IngredientRepository
 {
     public function list(BarId $barId): array
     {
-        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory')->where('bar_id', $barId->value)->get();
+        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory', 'tasteDescriptors')->where('bar_id', $barId->value)->get();
 
         $ingredients = [];
         /** @var ModelIngredient $model */
@@ -57,7 +58,7 @@ final class EloquentIngredientRepository implements IngredientRepository
     /** @param IngredientId[] $ids */
     public function findMany(BarId $barId, array $ids): array
     {
-        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory')->whereIn('id', array_map(fn (IngredientId $id) => $id->value, $ids))->where('bar_id', $barId->value)->get();
+        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory', 'tasteDescriptors')->whereIn('id', array_map(fn (IngredientId $id) => $id->value, $ids))->where('bar_id', $barId->value)->get();
 
         $ingredients = [];
         /** @var ModelIngredient $model */
@@ -124,6 +125,8 @@ final class EloquentIngredientRepository implements IngredientRepository
                 $ingredientPriceModel->description = $price->getDescription();
                 $ingredientPriceModel->save();
             }
+
+            $ingredientModel->tasteDescriptors()->sync($this->resolveTasteDescriptorIds($ingredient->getTasteDescriptors()));
         } catch (Throwable $e) {
             DB::rollBack();
             throw $e;
@@ -139,6 +142,30 @@ final class EloquentIngredientRepository implements IngredientRepository
         return $ingredient;
     }
 
+    /**
+     * Descriptors that don't exist in the static taste_descriptors table are removed
+     *
+     * @param string[] $names
+     * @return int[]
+     */
+    private function resolveTasteDescriptorIds(array $names): array
+    {
+        $normalizedNames = array_values(array_unique(array_filter(
+            array_map(static fn (string $name): string => mb_strtolower(trim($name)), $names),
+        )));
+
+        if ($normalizedNames === []) {
+            return [];
+        }
+
+        /** @var int[] $descriptorIds */
+        $descriptorIds = TasteDescriptor::whereIn('normalized_name', $normalizedNames)
+            ->pluck('id')
+            ->all();
+
+        return $descriptorIds;
+    }
+
     public function delete(IngredientId $id): void
     {
         ModelIngredient::destroy($id->value);
@@ -146,7 +173,7 @@ final class EloquentIngredientRepository implements IngredientRepository
 
     public function findChildren(IngredientId $parentId): array
     {
-        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory')->where('parent_ingredient_id', $parentId->value)->get();
+        $models = ModelIngredient::with('ingredientParts', 'prices.priceCategory', 'tasteDescriptors')->where('parent_ingredient_id', $parentId->value)->get();
 
         $ingredients = [];
         /** @var ModelIngredient $model */
@@ -198,6 +225,11 @@ final class EloquentIngredientRepository implements IngredientRepository
                 units: $price->units,
                 description: $price->description,
             );
+        }
+
+        /** @var TasteDescriptor $descriptor */
+        foreach ($model->tasteDescriptors as $descriptor) {
+            $ingredient->addTasteDescriptor($descriptor->name);
         }
 
         foreach ($model->images as $imageModel) {
