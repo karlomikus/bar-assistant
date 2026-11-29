@@ -8,6 +8,7 @@ use Throwable;
 use Psr\Log\LoggerInterface;
 use Kami\Cocktail\Models\Image;
 use Kami\Cocktail\Models\Cocktail;
+use Kami\Cocktail\GenAI\AiProviders;
 use Laravel\Ai\Image as LaravelAiImage;
 use Kami\Cocktail\External\Model\Schema;
 use Kami\Cocktail\GenAI\ImageStyleCatalog;
@@ -47,7 +48,7 @@ final readonly class CocktailImageGenerationService
         try {
             $response = LaravelAiImage::of($promptConfiguration->prompt)
                 ->portrait()
-                ->timeout(180)
+                ->timeout(AiProviders::timeout())
                 ->generate(model: is_string($model) && $model !== '' ? $model : null);
         } catch (Throwable $e) {
             $this->log->error('[LLM] generateCocktailImage: Image generation error', [$e->getMessage()]);

@@ -42,6 +42,7 @@ use Kami\Cocktail\Http\Controllers\TasteDescriptorController;
 use Kami\Cocktail\Http\Controllers\IngredientRatingController;
 use Kami\Cocktail\Http\Controllers\IngredientReviewController;
 use Kami\Cocktail\Http\Middleware\AiImageProviderIsConfigured;
+use Kami\Cocktail\Http\Middleware\AiClassificationProviderIsConfigured;
 
 /*
 |--------------------------------------------------------------------------
@@ -332,14 +333,17 @@ Route::middleware($apiMiddleware)->group(function () {
     Route::prefix('generate')->middleware(EnsureRequestHasBarQuery::class)->group(function () {
         Route::middleware(['ability:*', AiProviderIsConfigured::class])->group(function () {
             Route::post('/ingredient', [GenerateController::class, 'completeIngredient']);
-            Route::post('/ingredient-taste-descriptors', [GenerateController::class, 'completeIngredientTasteDescriptors']);
             Route::post('/cocktail-tags', [GenerateController::class, 'completeCocktailTags']);
             Route::post('/cocktail-recipe-from-text', [GenerateController::class, 'cocktailRecipeFromText']);
             Route::post('/shelf-from-photo', [GenerateController::class, 'shelfFromPhoto']);
-            Route::post('/cocktail-image', [GenerateController::class, 'generateCocktailImage'])
-                ->middleware(AiImageProviderIsConfigured::class);
-            Route::post('/ingredient-image', [GenerateController::class, 'generateIngredientImage'])
-                ->middleware(AiImageProviderIsConfigured::class);
+        });
+
+        Route::post('/ingredient-taste-descriptors', [GenerateController::class, 'completeIngredientTasteDescriptors'])
+            ->middleware(['ability:*', AiClassificationProviderIsConfigured::class]);
+
+        Route::middleware(['ability:*', AiProviderIsConfigured::class, AiImageProviderIsConfigured::class])->group(function () {
+            Route::post('/cocktail-image', [GenerateController::class, 'generateCocktailImage']);
+            Route::post('/ingredient-image', [GenerateController::class, 'generateIngredientImage']);
         });
     });
 });

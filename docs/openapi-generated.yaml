@@ -13838,6 +13838,7 @@ components:
         - is_password_login_enabled
         - is_ai_enabled
         - is_ai_image_enabled
+        - is_ai_classification_enabled
       properties:
         version:
           description: 'Version of the server'
@@ -13872,6 +13873,10 @@ components:
           example: true
         is_ai_image_enabled:
           description: 'Whether image AI features are enabled'
+          type: boolean
+          example: true
+        is_ai_classification_enabled:
+          description: 'Whether AI classification features (e.g. ingredient taste descriptors) are enabled'
           type: boolean
           example: true
       type: object

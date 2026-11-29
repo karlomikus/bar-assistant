@@ -100,7 +100,8 @@ Here's a list of interesting environment variables you can set to configure Bar 
 |GEN_AI_MODEL||Optional specific text model to use from the provider. Required for `openai-compatible` providers.|
 |GEN_AI_IMAGE_PROVIDER||Identifier of an image-capable provider (e.g. `openai`, `gemini`).|
 |GEN_AI_IMAGE_MODEL||Optional specific image generation model to use from the provider.|
-|GEN_AI_CLASSIFICATION_PROVIDER|`openai`|Identifier of a classification-capable provider (e.g. `openai`, `typesafe`).|
+|GEN_AI_CLASSIFICATION_PROVIDER||Identifier of a classification-capable provider (`openai`, `openai-compatible`, `gemini`, `typesafe`, `openrouter`). Defaults to `GEN_AI_PROVIDER` when that provider supports classification.|
+|GEN_AI_TIMEOUT|`180`|Request timeout in seconds applied to all AI operations (text, image, and classification).|
 
 ## Managed instance
 

@@ -7,6 +7,7 @@ namespace Kami\Cocktail\GenAI;
 use Laravel\Ai\Classification;
 use Laravel\Ai\Classification\Boolean;
 use Laravel\Ai\Responses\Data\BooleanAnswer;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 final class IngredientTasteDescriptorsClassifier
 {
@@ -55,7 +56,10 @@ final class IngredientTasteDescriptorsClassifier
 
         $questions = $this->buildQuestions($descriptors);
 
-        $timeout = config('bar-assistant.ai.timeout', 120);
+        $provider = AiProviders::classification();
+        if ($provider === null) {
+            throw new HttpException(400, 'Classification AI provider not configured or not supported');
+        }
 
         $response = Classification::of([
             'name' => $name,
@@ -64,8 +68,8 @@ final class IngredientTasteDescriptorsClassifier
             'description' => str($description ?? '')->limit(2000)->toString(),
         ])
             ->questions($questions)
-            ->timeout(is_numeric($timeout) ? (int) $timeout : 120)
-            ->classify();
+            ->timeout(AiProviders::timeout())
+            ->classify($provider);
 
         return $response->collect()
             ->filter(fn (object $answer): bool => $answer instanceof BooleanAnswer)

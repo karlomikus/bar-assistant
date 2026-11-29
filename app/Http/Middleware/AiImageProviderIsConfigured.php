@@ -4,6 +4,7 @@ namespace Kami\Cocktail\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Kami\Cocktail\GenAI\AiProviders;
 use Symfony\Component\HttpFoundation\Response;
 
 class AiImageProviderIsConfigured
@@ -15,9 +16,17 @@ class AiImageProviderIsConfigured
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $provider = config('bar-assistant.ai.provider_image');
+        $provider = AiProviders::images();
         if ($provider === null) {
             abort(400, 'Image AI provider not configured or not supported');
+        }
+
+        if (!AiProviders::supports(AiProviders::FEATURE_IMAGES, $provider)) {
+            abort(400, sprintf(
+                'AI provider "%s" does not support image generation. Supported providers: %s.',
+                $provider,
+                implode(', ', AiProviders::supported(AiProviders::FEATURE_IMAGES))
+            ));
         }
 
         return $next($request);
