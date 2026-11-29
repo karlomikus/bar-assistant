@@ -30,6 +30,7 @@ return new class () extends Migration {
             'tropical' => 'family',
             'piney' => 'family',
             'herbaceous' => 'family',
+            'floral' => 'family',
             'herbal' => 'family',
             'earthy' => 'family',
             'woody' => 'family',
