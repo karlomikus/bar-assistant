@@ -8,6 +8,7 @@ use Throwable;
 use Psr\Log\LoggerInterface;
 use Kami\Cocktail\Models\Image;
 use Kami\Cocktail\Models\Cocktail;
+use Kami\Cocktail\GenAI\AiProviders;
 use Laravel\Ai\Image as LaravelAiImage;
 use Kami\Cocktail\External\Model\Schema;
 use Kami\Cocktail\GenAI\ImageStyleCatalog;
@@ -28,16 +29,16 @@ final readonly class CocktailImageGenerationService
 
     public function generateImage(Cocktail $cocktail, int $userId, ?string $style = null): Image
     {
-        $stylePrompt = $style !== null
-            ? ImageStyleCatalog::require($style)->prompt
-            : null;
+        $imageStyle = $style !== null
+            ? ImageStyleCatalog::require($style)
+            : ImageStyleCatalog::defaultStyle();
 
         $promptConfiguration = new CocktailImageHandler(new CocktailImagePromptRequest(
             cocktailName: $cocktail->name,
             cocktailRecipe: Schema::fromCocktailModel($cocktail)->toMarkdown(),
             glassName: $cocktail->glass?->name,
             garnish: $cocktail->garnish,
-            style: $stylePrompt,
+            style: $imageStyle->randomPrompt(),
         ))();
 
         $this->log->info("[LLM] Generating cocktail image for cocktail ID: {$cocktail->id}");
@@ -47,7 +48,7 @@ final readonly class CocktailImageGenerationService
         try {
             $response = LaravelAiImage::of($promptConfiguration->prompt)
                 ->portrait()
-                ->timeout(180)
+                ->timeout(AiProviders::timeout())
                 ->generate(model: is_string($model) && $model !== '' ? $model : null);
         } catch (Throwable $e) {
             $this->log->error('[LLM] generateCocktailImage: Image generation error', [$e->getMessage()]);

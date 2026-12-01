@@ -7,6 +7,7 @@ namespace Kami\Cocktail\Services\Image;
 use Throwable;
 use Psr\Log\LoggerInterface;
 use Kami\Cocktail\Models\Image;
+use Kami\Cocktail\GenAI\AiProviders;
 use Kami\Cocktail\Models\Ingredient;
 use Laravel\Ai\Image as LaravelAiImage;
 use Kami\Cocktail\GenAI\IngredientImageHandler;
@@ -40,11 +41,12 @@ final readonly class IngredientImageGenerationService
 
         $pendingImage = LaravelAiImage::of($promptConfiguration->prompt)
             ->portrait()
-            ->timeout(180);
+            ->timeout(AiProviders::timeout());
 
         // OpenAI-family image models reject unknown parameters, so only send
         // transparency options where they are supported
-        if (in_array(config('bar-assistant.ai.provider_image'), ['openai', 'azure-openai'])) {
+        $imageProvider = AiProviders::images();
+        if ($imageProvider !== null && in_array($imageProvider, ['openai', 'azure'], true)) {
             $pendingImage->withProviderOptions([
                 'background' => 'transparent',
                 'output_format' => 'png',

@@ -26,7 +26,7 @@ Bar Assistant is a Laravel 12 API (PHP 8.4) for managing home bars and cocktail 
 - **Repository bindings**: Domain ports live in `src/Domain/...`; Eloquent adapters live in `app/Infrastructure/Eloquent*Repository.php` and must be bound in `app/Providers/InfrastructureServiceProvider.php`.
 - **Domain events**: Dispatched via `BarAssistant\Domain\DomainEventDispatcher::instance()`. Every event class must have a `#[DomainEventName(...)]` attribute. Subscribers live in `app/Infrastructure/DomainEventSubscriber/` and are registered in `app/Providers/AppServiceProvider::boot()`. Call `DomainEventDispatcher::reset()` in unit tests that register/dispatch events.
 - **Bar tenant context**: Bar-scoped routes use `EnsureRequestHasBarQuery` middleware, which reads the **`Bar-Assistant-Bar-Id` HTTP header** (not a query param) and binds `BarContext` (accessible via the `bar()` helper in `app/helpers.php`).
-- **PHPStan scope**: `phpstan.neon.dist` runs at `level: max` on **`src/` only**. Pass explicit file paths to analyze changes in `app/`.
+- **PHPStan scope**: `phpstan.neon.dist` runs at `level: max` on **`src/` only**.
 - **OpenAPI**: `composer openapi` scans `app/` only and writes `docs/openapi-generated.yaml` (linted by Spectral in CI). When API contracts change, also sync frontend types via `../scripts/generate-api-client.sh`.
 - **Image processing (`jcupitt/vips`)**: Requires system package `libvips42`, PHP FFI (`ffi.enable=true`), and `zend.max_allowed_stack_size=-1` (already configured in Docker/CI; missing these causes silent failures or crashes in image tests).
 

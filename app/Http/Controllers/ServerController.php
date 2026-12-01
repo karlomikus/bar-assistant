@@ -10,6 +10,7 @@ use Laravel\Scout\EngineManager;
 use Illuminate\Http\JsonResponse;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\App;
+use Kami\Cocktail\GenAI\AiProviders;
 use Kami\Cocktail\Services\VersionCheckService;
 
 class ServerController extends Controller
@@ -41,8 +42,9 @@ class ServerController extends Controller
                 'search_host' => $searchHost,
                 'search_version' => $searchVersion,
                 'is_password_login_enabled' => config('bar-assistant.enable_password_login') === true,
-                'is_ai_enabled' => config('bar-assistant.ai.provider') !== null,
-                'is_ai_image_enabled' => config('bar-assistant.ai.provider_image') !== null,
+                'is_ai_enabled' => AiProviders::isEnabled(AiProviders::FEATURE_TEXT),
+                'is_ai_image_enabled' => AiProviders::isEnabled(AiProviders::FEATURE_IMAGES),
+                'is_ai_classification_enabled' => AiProviders::isEnabled(AiProviders::FEATURE_CLASSIFICATION),
             ]
         ]);
     }

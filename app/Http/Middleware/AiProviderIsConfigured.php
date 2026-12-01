@@ -4,6 +4,7 @@ namespace Kami\Cocktail\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Kami\Cocktail\GenAI\AiProviders;
 use Symfony\Component\HttpFoundation\Response;
 
 class AiProviderIsConfigured
@@ -15,9 +16,17 @@ class AiProviderIsConfigured
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $provider = config('bar-assistant.ai.provider');
+        $provider = AiProviders::text();
         if ($provider === null) {
             abort(400, 'AI provider not configured or not supported');
+        }
+
+        if (!AiProviders::supports(AiProviders::FEATURE_TEXT, $provider)) {
+            abort(400, sprintf(
+                'AI provider "%s" does not support text generation. Supported providers: %s.',
+                $provider,
+                implode(', ', AiProviders::supported(AiProviders::FEATURE_TEXT))
+            ));
         }
 
         return $next($request);
