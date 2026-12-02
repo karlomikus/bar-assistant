@@ -107,7 +107,21 @@ final class IngredientQueryFilter extends QueryBuilder
                         return;
                     }
 
+                    if ($this->getTasteDescriptorMatchMode() === 'all') {
+                        foreach ($names as $name) {
+                            $query->whereHas('tasteDescriptors', fn ($q) => $q->where(DB::raw('LOWER(TRIM(taste_descriptors.name))'), $name));
+                        }
+
+                        return;
+                    }
+
                     $query->whereHas('tasteDescriptors', fn ($q) => $q->whereIn(DB::raw('LOWER(TRIM(taste_descriptors.name))'), $names));
+                }),
+                // Registered as a no-op so the request is not rejected as an invalid filter.
+                // The value is read from the request inside the taste_descriptor filter above,
+                // because filter application order is not guaranteed.
+                AllowedFilter::callback('taste_descriptor_match', function () {
+                    //
                 }),
                 AllowedFilter::callback('main_ingredients', function ($query, $value) use ($ingredientQuery, $barMembership) {
                     if ($value === true) {
@@ -163,5 +177,12 @@ final class IngredientQueryFilter extends QueryBuilder
             ->withInBarShelfColumn()
             ->with('bar.shelfIngredients', 'ratings')
             ->withRatings($this->request->user()->id);
+    }
+
+    private function getTasteDescriptorMatchMode(): string
+    {
+        $mode = mb_strtolower(trim((string) $this->request->input('filter.taste_descriptor_match', 'any')));
+
+        return in_array($mode, ['any', 'all'], true) ? $mode : 'any';
     }
 }

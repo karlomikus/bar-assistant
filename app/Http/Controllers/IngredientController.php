@@ -41,6 +41,7 @@ class IngredientController extends Controller
             new OAT\Property(property: 'origin', type: 'string', description: 'Filter by ingredient origin name(s). Comma separated list of origin names. Exact match.'),
             new OAT\Property(property: 'distillery', type: 'string', description: 'Filter by ingredient distillery name(s). Comma separated list of distillery names. Exact match.'),
             new OAT\Property(property: 'taste_descriptor', type: 'string', description: 'Filter by attached taste descriptor name(s). Comma separated list of descriptor names. Case-insensitive match.'),
+            new OAT\Property(property: 'taste_descriptor_match', type: 'string', enum: ['any', 'all'], description: 'How to combine multiple `taste_descriptor` values. `any` (default) matches ingredients with at least one of the given descriptors, `all` matches ingredients that have every given descriptor.'),
             new OAT\Property(property: 'created_user_id', type: 'string', description: 'Filter by user(s) who created the ingredient'),
             new OAT\Property(property: 'on_shopping_list', type: 'boolean', description: 'Show only ingredients that are on the shopping list'),
             new OAT\Property(property: 'on_shelf', type: 'boolean', description: 'Show only ingredients that are on the shelf'),
