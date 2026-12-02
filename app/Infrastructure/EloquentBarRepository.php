@@ -58,6 +58,10 @@ final class EloquentBarRepository implements BarRepository
         $settings['standard_drink_region'] = $bar->getStandardDrinkRegion()->value;
         $model->settings = $settings;
 
+        if ($bar->getSlug() !== null) {
+            $model->slug = $bar->getSlug()->toString();
+        }
+
         if ($bar->isInviteCodeEnabled()) {
             $model->invite_code = (string) new Ulid();
         } else {
