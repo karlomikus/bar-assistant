@@ -50,7 +50,10 @@ class BarRequest
         $result->invitesEnabled = $inviteEnabled;
         $result->isPublic = $request->boolean('is_public', false);
         if ($request->input('slug')) {
-            $result->slug = Str::slug($request->input('slug'));
+            $slug = Str::slug($request->input('slug'));
+            if ($slug !== '') {
+                $result->slug = $slug;
+            }
         }
 
         if ($defaultUnits = $request->input('default_units')) {

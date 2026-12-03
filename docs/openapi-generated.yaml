@@ -5012,6 +5012,12 @@ paths:
               taste_descriptor:
                 description: 'Filter by attached taste descriptor name(s). Comma separated list of descriptor names. Case-insensitive match.'
                 type: string
+              taste_descriptor_match:
+                description: 'How to combine multiple `taste_descriptor` values. `any` (default) matches ingredients with at least one of the given descriptors, `all` matches ingredients that have every given descriptor.'
+                type: string
+                enum:
+                  - any
+                  - all
               created_user_id:
                 description: 'Filter by user(s) who created the ingredient'
                 type: string

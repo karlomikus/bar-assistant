@@ -9,8 +9,10 @@ use Illuminate\Http\Response;
 use Kami\Cocktail\Models\Bar;
 use Kami\Cocktail\Models\User;
 use OpenApi\Attributes as OAT;
+use Illuminate\Validation\Rule;
 use Kami\Cocktail\Jobs\SetupBar;
 use Kami\Cocktail\OpenAPI as BAO;
+use Kami\Cocktail\Rules\ValidSlug;
 use Illuminate\Support\Facades\Cache;
 use Kami\Cocktail\Jobs\SyncBarRecipes;
 use Illuminate\Support\Facades\Validator;
@@ -121,14 +123,16 @@ class BarController extends Controller
             abort(403);
         }
 
-        $request->validate([
-            'slug' => 'nullable|unique:bars,slug',
-        ]);
+        $barRequest = SchemasBarRequest::fromLaravelRequest($request);
+
+        // Validate the slugified value, not the raw input, so uniqueness checks
+        // match what will actually be persisted
+        Validator::make(['slug' => $barRequest->slug], [
+            'slug' => ['nullable', 'string', 'max:100', new ValidSlug(), Rule::unique('bars', 'slug')],
+        ])->validate();
         Validator::make($request->all(), [
             'images.*' => [new ImageBelongsToBar(null, (int) $user->id)],
         ])->validate();
-
-        $barRequest = SchemasBarRequest::fromLaravelRequest($request);
 
         $barCreateResult = $barService->createBar(new CreateBarRequest(
             name: $barRequest->name,
@@ -141,6 +145,7 @@ class BarController extends Controller
             defaultCurrency: $barRequest->defaultCurrency,
             defaultUnits: $barRequest->defaultUnits,
             standardDrinkRegion: $barRequest->standardDrinkRegion,
+            slug: $barRequest->slug,
         ));
 
         $memberService->addMemberToBar(new CreateMemberRequest(
@@ -176,16 +181,18 @@ class BarController extends Controller
             abort(403);
         }
 
-        $request->validate([
-            'slug' => 'nullable|unique:bars,slug,' . $bar->id,
-        ]);
+        $barRequest = SchemasBarRequest::fromLaravelRequest($request);
+
+        // Validate the slugified value, not the raw input, so uniqueness checks
+        // match what will actually be persisted
+        Validator::make(['slug' => $barRequest->slug], [
+            'slug' => ['nullable', 'string', 'max:100', new ValidSlug(), Rule::unique('bars', 'slug')->ignore($bar->id)],
+        ])->validate();
         Validator::make($request->all(), [
             'images.*' => [new ImageBelongsToBar($bar->id, (int) $request->user()->id)],
         ])->validate();
 
         Cache::forget('ba:bar:' . $bar->id);
-
-        $barRequest = SchemasBarRequest::fromLaravelRequest($request);
 
         $barService->updateBar(new UpdateBarRequest(
             barId: $bar->id,
@@ -199,6 +206,7 @@ class BarController extends Controller
             defaultCurrency: $barRequest->defaultCurrency,
             defaultUnits: $barRequest->defaultUnits,
             standardDrinkRegion: $barRequest->standardDrinkRegion,
+            slug: $barRequest->slug,
         ));
 
         return new Response(status: 204);

@@ -83,6 +83,21 @@ class BarControllerTest extends TestCase
         $response->assertCreated();
         $response->assertHeader('Location');
         Queue::assertPushed(SetupBar::class);
+
+        $bar = Bar::orderByDesc('id')->first();
+        $this->assertSame('my-custom-sluggerino', $bar->slug);
+    }
+
+    public function test_create_bar_with_duplicate_slug_rejected(): void
+    {
+        Bar::factory()->create(['slug' => 'taken-slug']);
+
+        $response = $this->postJson('/api/bars', [
+            'name' => 'Test bar name',
+            'slug' => 'Taken Slug',
+        ]);
+
+        $response->assertStatus(422);
     }
 
     public function test_transfer_my_bar_ownership(): void
@@ -122,6 +137,33 @@ class BarControllerTest extends TestCase
         ]);
 
         $response->assertNoContent();
+    }
+
+    public function test_update_bar_slug(): void
+    {
+        $response = $this->putJson('/api/bars/3', [
+            'name' => 'Updated bar',
+            'slug' => 'my-new-slug',
+        ]);
+
+        $response->assertNoContent();
+
+        $bar = Bar::find(3);
+        $this->assertSame('my-new-slug', $bar->slug);
+    }
+
+    public function test_update_bar_keeps_slug_when_not_provided(): void
+    {
+        Bar::where('id', 3)->update(['slug' => 'original-slug']);
+
+        $response = $this->putJson('/api/bars/3', [
+            'name' => 'Updated bar',
+        ]);
+
+        $response->assertNoContent();
+
+        $bar = Bar::find(3);
+        $this->assertSame('original-slug', $bar->slug);
     }
 
     public function test_create_bar_with_standard_drink_region(): void

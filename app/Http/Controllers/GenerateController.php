@@ -219,7 +219,24 @@ class GenerateController extends Controller
             abort(400, 'Provider did not return a structured response.');
         }
 
-        return new GeneratedCocktailTagsResource($response->toArray());
+        // The model answers in lowercase, so use the bar's spelling for tags that already exist
+        // and drop tags that only differ in case, otherwise clients show both
+        $barTagNames = Tag::where('bar_id', $cocktail->bar_id)
+            ->pluck('name')
+            ->keyBy(fn (string $name) => mb_strtolower($name))
+            ->all();
+
+        $generated = $response->toArray();
+        $suggestedTags = [];
+        foreach ($generated['tags'] ?? [] as $tagName) {
+            $key = mb_strtolower(trim($tagName));
+            if ($key !== '') {
+                $suggestedTags[$key] ??= $barTagNames[$key] ?? trim($tagName);
+            }
+        }
+        $generated['tags'] = array_values($suggestedTags);
+
+        return new GeneratedCocktailTagsResource($generated);
     }
 
     #[OAT\Post(path: '/generate/cocktail-recipe-from-text', tags: ['Generation'], operationId: 'cocktailRecipeFromText', description: 'Generate a parseable json recipe structure from raw text.', summary: 'Recipe from text', parameters: [

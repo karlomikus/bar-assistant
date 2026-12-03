@@ -14,6 +14,7 @@ final readonly class CreateBarRequest
         public int $createdUserId,
         public ?string $subtitle = null,
         public ?string $description = null,
+        public ?string $slug = null,
         public ?bool $isPublic = null,
         public ?bool $isInviteCodeEnabled = null,
         public array $images = [],

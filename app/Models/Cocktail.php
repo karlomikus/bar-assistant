@@ -20,6 +20,7 @@ use Kami\Cocktail\Models\Concerns\HasNotes;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasRating;
 use Kami\Cocktail\Models\Concerns\HasAuthors;
+use BarAssistant\Domain\Ingredient\IngredientId;
 use Kami\Cocktail\Models\Concerns\IsExternalized;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Kami\Cocktail\Models\Concerns\HasBarAwareScope;
@@ -27,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Kami\Cocktail\Models\Collection as CocktailCollection;
+use BarAssistant\Domain\Ingredient\ComplexIngredientResolver;
 
 class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
 {
@@ -348,16 +350,112 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         return ($matchIngredients / $totalIngredients) * 100;
     }
 
+    /**
+     * TODO: Used primarly by menu item check, could probably be refactored in future
+     */
     public function inBarShelf(): bool
     {
-        $currentShelf = $this->bar->shelfIngredients;
-        foreach ($this->ingredients as $ci) {
-            if (!$currentShelf->contains('ingredient_id', $ci->ingredient_id) && !$ci->optional) {
-                return false;
+        $shelfIngredientIds = array_map(intval(...), $this->bar->shelfIngredients->pluck('ingredient_id')->unique()->values()->all());
+
+        if (count($shelfIngredientIds) === 0) {
+            return $this->ingredients->every(fn (CocktailIngredient $cocktailIngredient): bool => $cocktailIngredient->optional);
+        }
+
+        // Same matching rules as the shelf cocktails query: complex
+        // ingredients that can be fully composed from the shelf count
+        // as being on the shelf
+        $makeableComplexIngredientIds = array_map(
+            static fn (IngredientId $ingredientId): int => $ingredientId->value,
+            resolve(ComplexIngredientResolver::class)->findMakeableMainIngredientIds(
+                array_map(static fn (int $ingredientId): IngredientId => new IngredientId($ingredientId), $shelfIngredientIds)
+            )
+        );
+
+        $shelfIngredientMap = array_fill_keys([...$shelfIngredientIds, ...$makeableComplexIngredientIds], true);
+
+        /** @var Collection<int, CocktailIngredient> $unmatchedIngredients */
+        $unmatchedIngredients = new Collection();
+
+        foreach ($this->ingredients as $cocktailIngredient) {
+            if ($cocktailIngredient->optional) {
+                continue;
+            }
+
+            if (isset($shelfIngredientMap[$cocktailIngredient->ingredient_id])) {
+                continue;
+            }
+
+            $unmatchedIngredients->push($cocktailIngredient);
+        }
+
+        if (count($unmatchedIngredients) === 0) {
+            return true;
+        }
+
+        $this->loadMissing(['ingredients.substitutes', 'ingredients.ingredient']);
+
+        // Substitutes are matched exactly, same as the shelf cocktails query
+        $unmatchedIngredients = $unmatchedIngredients->reject(
+            fn (CocktailIngredient $cocktailIngredient): bool => $cocktailIngredient->substitutes->contains(
+                static fn (CocktailIngredientSubstitute $substitute): bool => isset($shelfIngredientMap[$substitute->ingredient_id])
+            )
+        );
+
+        if (count($unmatchedIngredients) === 0) {
+            return true;
+        }
+
+        // When an ingredient is not specified, any of its descendants on the shelf matches
+        $variantPrefixes = [];
+        foreach ($unmatchedIngredients as $cocktailIngredient) {
+            if (!$cocktailIngredient->is_specified) {
+                $variantPrefixes[$cocktailIngredient->ingredient_id] = ($cocktailIngredient->ingredient->materialized_path ?? '') . $cocktailIngredient->ingredient_id . '/';
             }
         }
 
-        return true;
+        if (count($variantPrefixes) > 0) {
+            $variantIngredientIds = $this->findShelfVariantIngredientIds($variantPrefixes, array_keys($shelfIngredientMap));
+
+            $unmatchedIngredients = $unmatchedIngredients->reject(
+                static fn (CocktailIngredient $cocktailIngredient): bool => !$cocktailIngredient->is_specified && isset($variantIngredientIds[$cocktailIngredient->ingredient_id])
+            );
+        }
+
+        return count($unmatchedIngredients) === 0;
+    }
+
+    /**
+     * Find which of the given parent ingredient IDs have at least one
+     * descendant ingredient in the given list of shelf ingredient IDs.
+     *
+     * @param array<int, string> $variantPrefixes Parent ingredient ID => materialized path prefix
+     * @param array<int, int> $shelfIngredientIds
+     * @return array<int, bool>
+     */
+    private function findShelfVariantIngredientIds(array $variantPrefixes, array $shelfIngredientIds): array
+    {
+        $matchedIngredientIds = [];
+
+        Ingredient::query()
+            ->whereIn('id', $shelfIngredientIds)
+            ->get(['id', 'parent_ingredient_id', 'materialized_path'])
+            ->each(function (Ingredient $shelfIngredient) use ($variantPrefixes, &$matchedIngredientIds): void {
+                if ($shelfIngredient->parent_ingredient_id !== null && isset($variantPrefixes[$shelfIngredient->parent_ingredient_id])) {
+                    $matchedIngredientIds[$shelfIngredient->parent_ingredient_id] = true;
+
+                    return;
+                }
+
+                foreach ($variantPrefixes as $ingredientId => $prefix) {
+                    if ($shelfIngredient->materialized_path !== null && str_starts_with($shelfIngredient->materialized_path, $prefix)) {
+                        $matchedIngredientIds[$ingredientId] = true;
+
+                        return;
+                    }
+                }
+            });
+
+        return $matchedIngredientIds;
     }
 
     /**

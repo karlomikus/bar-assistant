@@ -8,6 +8,7 @@ use Brick\Money\Currency;
 use BarAssistant\Domain\Bar\Bar;
 use BarAssistant\Domain\Bar\BarId;
 use BarAssistant\Domain\Common\Name;
+use BarAssistant\Domain\Common\Slug;
 use BarAssistant\Domain\Common\Unit;
 use BarAssistant\Domain\User\UserId;
 use BarAssistant\Domain\Image\ImageId;
@@ -52,6 +53,10 @@ final readonly class BarService
             $bar->makePrivate();
         }
 
+        if ($request->slug !== null) {
+            $bar->setSlug(Slug::fromString($request->slug));
+        }
+
         if (count($request->images) > 0) {
             $this->assignImages($bar, $request->images);
         }
@@ -87,6 +92,10 @@ final readonly class BarService
             defaultCurrency: $request->defaultCurrency ? Currency::of($request->defaultCurrency) : null,
             standardDrinkRegion: $request->standardDrinkRegion ? StandardDrinkRegion::from($request->standardDrinkRegion) : $bar->getStandardDrinkRegion(),
         ));
+
+        if ($request->slug !== null) {
+            $bar->setSlug(Slug::fromString($request->slug));
+        }
 
         $bar->removeAllImages();
         if (count($request->images) > 0) {
