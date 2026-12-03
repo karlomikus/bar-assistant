@@ -1,11 +1,11 @@
-# v6.14.1
+# v6.15.0
+## New
+- Added `taste_descriptor_match` filter to ingredient queries, supporting `any` (default) and `all` taste descriptor matching
+
 ## Fixes
 - Fixed bar slug update failing validation (#655)
 - Menu items now correctly check the bar shelf when determining cocktail availability
 - AI-generated cocktail tags are now matched to existing bar tags case-insensitively (#654)
-
-## Changes
-- Added `taste_descriptor_match` filter to ingredient queries, supporting `any` (default) and `all` taste descriptor matching
 
 # v6.14.0
 ## New
