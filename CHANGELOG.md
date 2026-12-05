@@ -1,3 +1,11 @@
+# v6.16.0
+## New
+- Added `GEN_AI_CLASSIFICATION_MODEL` env variable to select a specific classification model from the provider
+- Added `IMAGE_FETCH_ALLOWED_HOSTS` env variable to allow fetching images from additional hosts (hostnames, IPs, or CIDR ranges)
+
+## Fixes
+- Image fetching now refuses private, loopback, link-local and other non-public addresses unless explicitly allowed via `IMAGE_FETCH_ALLOWED_HOSTS`
+
 # v6.15.0
 ## New
 - Added `taste_descriptor_match` filter to ingredient queries, supporting `any` (default) and `all` taste descriptor matching
