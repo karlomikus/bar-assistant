@@ -127,15 +127,22 @@ final class SafeImageHttpClient
             throw new ImageFetchException('Unable to resolve image URL hostname.');
         }
 
-        if (!$this->isAllowedHost($host, $addresses)) {
-            foreach ($addresses as $address) {
-                if (!filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) || IpUtils::isPrivateIp($address)) {
-                    throw new ImageFetchException('Fetching images from non-public network addresses is not allowed.');
-                }
+        $validatedAddresses = [];
+        foreach ($addresses as $address) {
+            $isPublic = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) && !IpUtils::isPrivateIp($address);
+            if ($isPublic || $this->isAllowlistedAddress($address)) {
+                $validatedAddresses[] = $address;
+                continue;
             }
+
+            throw new ImageFetchException('Fetching images from non-public network addresses is not allowed.');
         }
 
-        return [$host, $port, $addresses[0]];
+        if ($validatedAddresses === []) {
+            throw new ImageFetchException('Unable to resolve image URL hostname.');
+        }
+
+        return [$host, $port, $validatedAddresses[0]];
     }
 
     /**
@@ -157,6 +164,30 @@ final class SafeImageHttpClient
         }
 
         return $addresses;
+    }
+
+    /**
+     * Check whether a single address is explicitly allowlisted as an IP/CIDR entry.
+     */
+    private function isAllowlistedAddress(string $address): bool
+    {
+        $allowedHosts = config('bar-assistant.image_fetch.allowed_hosts');
+        if (!is_array($allowedHosts)) {
+            return false;
+        }
+
+        foreach ($allowedHosts as $allowedHost) {
+            $allowedHost = strtolower(trim((string) $allowedHost));
+            if ($allowedHost === '') {
+                continue;
+            }
+
+            if (IpUtils::checkIp($address, $allowedHost)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
