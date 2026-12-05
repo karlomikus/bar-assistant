@@ -90,6 +90,7 @@ Here's a list of interesting environment variables you can set to configure Bar 
 |ENABLE_PASSWORD_LOGIN|true|Enable or disable password login.|
 |SCRAPING_HTTP_PROXY||HTTP proxy URL for web scraping. The proxy must block non-public destination addresses because it may resolve hostnames independently.|
 |SCRAPING_CLIENT_CERT||Path to a client certificate for web scraping.|
+|IMAGE_FETCH_ALLOWED_HOSTS||Comma-separated list of hosts the server may fetch images from in addition to public internet hosts. Hostnames (`nas.local`) and IP addresses or CIDR ranges (`192.168.1.10`, `10.0.0.0/8`) are allowed. Private, loopback, link-local and other non-public addresses are refused by default.|
 |MAIL_MAILER|smtp|The mailer to use.|
 |MAIL_HOST|smtp.mailgun.org|The mail host.|
 |MAIL_PORT|587|The mail port.|

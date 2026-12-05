@@ -99,6 +99,13 @@ return [
         'cert' => env('SCRAPING_CLIENT_CERT', null),
     ],
 
+    'image_fetch' => [
+        'allowed_hosts' => array_map(
+            trim(...),
+            array_filter(explode(',', (string) env('IMAGE_FETCH_ALLOWED_HOSTS', '')))
+        ),
+    ],
+
     'ai' => [
         'provider' => env('GEN_AI_PROVIDER', null),
         'model' => env('GEN_AI_MODEL', null),
