@@ -11,6 +11,11 @@ use Symfony\Component\HttpFoundation\File\File;
 
 final readonly class ImageValidatorService
 {
+    public function __construct(
+        private readonly SafeImageHttpClient $safeImageHttpClient = new SafeImageHttpClient(),
+    ) {
+    }
+
     public function getValidImageSource(string|UploadedFile $formImage): ?string
     {
         $imageSource = null;
@@ -30,7 +35,7 @@ final readonly class ImageValidatorService
         $tempFileObject = null;
 
         try {
-            if ($imageSource = file_get_contents($formImage)) {
+            if ($imageSource = $this->safeImageHttpClient->get($formImage)) {
                 $tempFileName = tempnam(sys_get_temp_dir(), 'bass');
 
                 if ($tempFileName !== false) {

@@ -69,7 +69,7 @@ final class IngredientTasteDescriptorsClassifier
         ])
             ->questions($questions)
             ->timeout(AiProviders::timeout())
-            ->classify($provider);
+            ->classify($provider, AiProviders::classificationModel());
 
         return $response->collect()
             ->filter(fn (object $answer): bool => $answer instanceof BooleanAnswer)

@@ -14,6 +14,11 @@ final readonly class ImageResolver
 {
     private const array IMAGE_FILE_RULES = ['image' => 'image|max:51200'];
 
+    public function __construct(
+        private readonly SafeImageHttpClient $safeImageHttpClient = new SafeImageHttpClient(),
+    ) {
+    }
+
     public function resolveImageSource(string|UploadedFile $formImage): ?string
     {
         if ($formImage instanceof UploadedFile) {
@@ -35,7 +40,7 @@ final readonly class ImageResolver
             Validator::make(['image_url' => $formImage], ['image_url' => 'url:http,https'])->validate();
 
             try {
-                if ($imageSource = file_get_contents($formImage)) {
+                if ($imageSource = $this->safeImageHttpClient->get($formImage)) {
                     return $this->resolveTemporaryImageSource(
                         content: $imageSource,
                         extension: pathinfo($formImage, PATHINFO_EXTENSION),

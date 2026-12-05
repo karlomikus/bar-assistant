@@ -74,6 +74,16 @@ final class AiProviders
     }
 
     /**
+     * Model used for classification, null when not configured.
+     */
+    public static function classificationModel(): ?string
+    {
+        $model = config('bar-assistant.ai.model_classification');
+
+        return is_string($model) && $model !== '' ? $model : null;
+    }
+
+    /**
      * Provider used for classification. Falls back to the text provider when it
      * supports classification, null when no classification-capable provider is
      * configured.
