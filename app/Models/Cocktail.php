@@ -4,16 +4,11 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Models;
 
-use Carbon\Carbon;
-use Brick\Money\Money;
 use Illuminate\Support\Str;
-use Brick\Math\RoundingMode;
 use Laravel\Scout\Searchable;
 use Spatie\Sluggable\HasSlug;
-use Symfony\Component\Uid\Ulid;
 use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Collection;
-use Brick\Money\Context\DefaultContext;
 use Kami\Cocktail\Models\Concerns\HasNotes;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasRating;
@@ -161,28 +156,6 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         return parent::delete();
     }
 
-    public function makePublic(Carbon $dateTime): self
-    {
-        $publicUlid = new Ulid();
-
-        $this->public_id = (string) $publicUlid;
-        $this->public_at = $dateTime;
-        $this->public_expires_at = null;
-        $this->save();
-
-        return $this;
-    }
-
-    public function makePrivate(): self
-    {
-        $this->public_id = null;
-        $this->public_at = null;
-        $this->public_expires_at = null;
-        $this->save();
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, string>
      */
@@ -215,23 +188,5 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
             'tags' => $this->tags->pluck('name')->toArray(),
             'bar_id' => $this->bar_id,
         ];
-    }
-
-    public function calculatePrice(PriceCategory $priceCategory): Money
-    {
-        $totalPrice = Money::of(0, $priceCategory->getCurrency())->toRational();
-
-        /** @var CocktailIngredient */
-        foreach ($this->ingredients as $cocktailIngredient) {
-            $pricePerPour = $cocktailIngredient->getConvertedPricePerUse($priceCategory);
-
-            if ($pricePerPour === null) {
-                continue;
-            }
-
-            $totalPrice = $totalPrice->plus($pricePerPour);
-        }
-
-        return $totalPrice->toContext(new DefaultContext(), RoundingMode::Down);
     }
 }

@@ -58,7 +58,7 @@ class CocktailPriceResource extends JsonResource
         return [
             'missing_prices_count' => $this->cocktail->ingredients->count() - $prices->count(),
             'price_category' => new PriceCategoryResource($this->priceCategory),
-            'total_price' => new PriceResource(Price::fromMoney($this->cocktail->calculatePrice($this->priceCategory))),
+            'total_price' => new PriceResource(Price::fromMoney($this->getTotalPrice())),
             'prices_per_ingredient' => $prices,
         ];
     }
