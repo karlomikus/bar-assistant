@@ -122,6 +122,7 @@ Route::middleware($apiMiddleware)->group(function () {
         Route::get('/{idOrSlug}/cocktails', [IngredientController::class, 'cocktails'])->middleware(['ability:ingredients.read']);
         Route::get('/{idOrSlug}/substitutes', [IngredientController::class, 'substitutes'])->middleware(['ability:ingredients.read']);
         Route::get('/{idOrSlug}/tree', [IngredientController::class, 'tree'])->middleware(['ability:ingredients.read']);
+        Route::get('/{idOrSlug}/similar', [IngredientController::class, 'similar'])->name('ingredients.similar')->middleware(['ability:ingredients.read']);
 
         Route::prefix('/{id}/reviews')->middleware([EnsureRequestHasBarQuery::class])->group(function () {
             Route::get('/', [IngredientReviewController::class, 'index'])->name('ingredient-reviews.index')->middleware(['ability:ingredients.read']);

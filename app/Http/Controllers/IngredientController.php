@@ -411,6 +411,38 @@ class IngredientController extends Controller
         return IngredientBasicResource::collection($cocktails);
     }
 
+    #[OAT\Get(path: '/ingredients/{idOrSlug}/similar', tags: ['Ingredients'], operationId: 'showSimilarIngredients', description: 'Shows a ranked list of ingredients similar to the given one. Similarity is scored from taste descriptors, ingredient family (parent), distillery, origin, strength and substitution links in cocktail recipes. Returns up to 5 ingredients by default.', summary: 'Show similar ingredients', parameters: [
+        new OAT\Parameter(name: 'idOrSlug', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OAT\Schema(type: 'string')),
+        new OAT\Parameter(name: 'limit', in: 'query', description: 'Maximum number of similar ingredients to return', schema: new OAT\Schema(type: 'integer', default: 5, maximum: 50)),
+    ])]
+    #[BAO\SuccessfulResponse(content: [
+        new BAO\WrapItemsWithData(IngredientBasicResource::class),
+    ])]
+    #[BAO\NotAuthorizedResponse]
+    #[BAO\NotFoundResponse]
+    public function similar(\Kami\Cocktail\Services\IngredientService $ingredientRepo, Request $request, string $idOrSlug): JsonResource
+    {
+        $ingredient = Ingredient::where('id', $idOrSlug)->orWhere('slug', $idOrSlug)->firstOrFail();
+
+        if ($request->user()->cannot('show', $ingredient)) {
+            abort(403);
+        }
+
+        $limit = min(max((int) $request->input('limit', 5), 0), 50);
+
+        $similarIngredientIds = $ingredientRepo->getSimilarIngredients($ingredient, $limit);
+        // Keep the similarity ranking; hydration must not reorder the results
+        $similarIngredients = Ingredient::whereIn('id', $similarIngredientIds)
+            ->get()
+            ->keyBy('id');
+
+        $orderedIngredients = collect($similarIngredientIds)
+            ->map(fn (int $ingredientId) => $similarIngredients->get($ingredientId))
+            ->filter();
+
+        return IngredientBasicResource::collection($orderedIngredients);
+    }
+
     #[OAT\Get(path: '/ingredients/{id}/tree', tags: ['Ingredients'], operationId: 'showIngredientTree', description: 'Show a ingredient hierarchy as a tree', summary: 'Show tree', parameters: [
         new OAT\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OAT\Schema(type: 'string')),
     ])]

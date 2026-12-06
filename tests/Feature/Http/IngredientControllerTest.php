@@ -913,4 +913,136 @@ class IngredientControllerTest extends TestCase
         $response->assertJsonCount(1, 'data');
         $response->assertJsonPath('data.0.name', 'Recommended');
     }
+
+    public function test_show_similar_ingredients_response(): void
+    {
+        $membership = $this->setupBarMembership();
+        $this->actingAs($membership->user);
+
+        $reference = Ingredient::factory()->for($membership->bar)->create(['name' => 'Reference', 'strength' => 40, 'origin' => null, 'distillery' => null]);
+        $closeMatch = Ingredient::factory()->for($membership->bar)->create(['name' => 'Close Match', 'strength' => 40, 'origin' => null, 'distillery' => null]);
+        $distantMatch = Ingredient::factory()->for($membership->bar)->create(['name' => 'Distant Match', 'strength' => 40, 'origin' => null, 'distillery' => null]);
+        Ingredient::factory()->for($membership->bar)->create(['name' => 'Unrelated', 'strength' => 40, 'origin' => null, 'distillery' => null]);
+
+        $this->attachTasteDescriptor($reference, 'Smoky');
+        $this->attachTasteDescriptor($reference, 'Sweet');
+        $this->attachTasteDescriptor($closeMatch, 'Smoky');
+        $this->attachTasteDescriptor($closeMatch, 'Sweet');
+        $this->attachTasteDescriptor($distantMatch, 'Smoky');
+
+        $response = $this->getJson('/api/ingredients/' . $reference->id . '/similar', $this->headers($membership->bar_id));
+
+        $response->assertOk();
+        $ids = array_column($response->json('data'), 'id');
+        // Ranked by shared descriptors, reference and unrelated excluded
+        $this->assertSame([$closeMatch->id, $distantMatch->id], $ids);
+        // Basic ingredient resources: minimal shape, no similarity metadata
+        $this->assertSame(['id', 'slug', 'name'], array_keys($response->json('data.0')));
+        // Plain ingredient resources carry no similarity metadata
+        $this->assertArrayNotHasKey('similarity_score', $response->json('data.0'));
+        $this->assertArrayNotHasKey('substitute', $response->json('data.0'));
+    }
+
+    public function test_show_similar_ingredients_resolves_slug(): void
+    {
+        $membership = $this->setupBarMembership();
+        $this->actingAs($membership->user);
+
+        $reference = Ingredient::factory()->for($membership->bar)->create(['name' => 'Special Slug Ref', 'strength' => 40, 'origin' => null, 'distillery' => null]);
+        $similar = Ingredient::factory()->for($membership->bar)->create(['name' => 'Similar Slug Twin', 'strength' => 40, 'origin' => null, 'distillery' => null]);
+
+        $this->attachTasteDescriptor($reference, 'Smoky');
+        $this->attachTasteDescriptor($similar, 'Smoky');
+
+        $response = $this->getJson('/api/ingredients/' . $reference->slug . '/similar', $this->headers($membership->bar_id));
+
+        $response->assertOk();
+        $this->assertSame([$similar->id], array_column($response->json('data'), 'id'));
+    }
+
+    public function test_show_similar_ingredients_limit_controls_result_count(): void
+    {
+        $membership = $this->setupBarMembership();
+        $this->actingAs($membership->user);
+
+        $reference = Ingredient::factory()->for($membership->bar)->create(['name' => 'Reference', 'strength' => 40, 'origin' => null, 'distillery' => null]);
+        $this->attachTasteDescriptor($reference, 'Smoky');
+
+        $candidateNames = [];
+        for ($i = 1; $i <= 6; $i++) {
+            $name = 'Candidate ' . $i;
+            $candidateNames[] = $name;
+            $candidate = Ingredient::factory()->for($membership->bar)->create(['name' => $name, 'strength' => 40, 'origin' => null, 'distillery' => null]);
+            $this->attachTasteDescriptor($candidate, 'Smoky');
+        }
+
+        $this->withHeader('Bar-Assistant-Bar-Id', (string) $membership->bar_id);
+
+        // Default limit of 5
+        $response = $this->getJson('/api/ingredients/' . $reference->id . '/similar');
+        $response->assertOk();
+        $response->assertJsonCount(5, 'data');
+
+        // Explicit limit returns the top-ranked ingredients
+        $response = $this->getJson('/api/ingredients/' . $reference->id . '/similar?limit=3');
+        $response->assertOk();
+        $response->assertJsonCount(3, 'data');
+        $this->assertSame(
+            Ingredient::whereIn('name', array_slice($candidateNames, 0, 3))->pluck('id')->all(),
+            array_column($response->json('data'), 'id'),
+        );
+
+        // Fewer candidates than the requested limit returns all of them
+        $response = $this->getJson('/api/ingredients/' . $reference->id . '/similar?limit=100');
+        $response->assertOk();
+        $response->assertJsonCount(6, 'data');
+    }
+
+    public function test_show_similar_ingredients_returns_empty_collection_for_degenerate_reference(): void
+    {
+        $membership = $this->setupBarMembership();
+        $this->actingAs($membership->user);
+
+        Ingredient::factory()->for($membership->bar)->create(['name' => 'Something Else']);
+        $reference = Ingredient::factory()->for($membership->bar)->create(['name' => 'Reference', 'origin' => null, 'distillery' => null]);
+
+        $response = $this->getJson('/api/ingredients/' . $reference->id . '/similar', $this->headers($membership->bar_id));
+
+        $response->assertOk();
+        $response->assertJsonCount(0, 'data');
+    }
+
+    public function test_unauthenticated_similar_request_is_denied(): void
+    {
+        $membership = $this->setupBarMembership();
+        $ingredient = Ingredient::factory()->for($membership->bar)->create();
+
+        $this->app['auth']->guard('sanctum')->forgetUser();
+
+        $this->getJson('/api/ingredients/' . $ingredient->id . '/similar')->assertUnauthorized();
+    }
+
+    public function test_non_member_similar_request_is_denied(): void
+    {
+        $member = $this->setupBarMembership();
+        $nonMember = $this->setupBarMembership();
+        $ingredient = Ingredient::factory()->for($member->bar)->create();
+
+        $this->actingAs($nonMember->user);
+
+        $this->getJson('/api/ingredients/' . $ingredient->id . '/similar')->assertForbidden();
+    }
+
+    public function test_unknown_ingredient_similar_request_is_not_found(): void
+    {
+        $membership = $this->setupBarMembership();
+        $this->actingAs($membership->user);
+
+        $this->getJson('/api/ingredients/nonexistent/similar', $this->headers($membership->bar_id))->assertNotFound();
+    }
+
+    private function headers(int $barId): array
+    {
+        return ['Bar-Assistant-Bar-Id' => (string) $barId];
+    }
 }

@@ -1,3 +1,7 @@
+# v6.17.0
+## New
+- Added `GET /ingredients/{idOrSlug}/similar` endpoint that returns a ranked list of ingredients similar to the given one, scored from taste descriptors, ingredient family, distillery, origin, strength and substitution links
+
 # v6.16.0
 ## New
 - Added `GEN_AI_CLASSIFICATION_MODEL` env variable to select a specific classification model from the provider
