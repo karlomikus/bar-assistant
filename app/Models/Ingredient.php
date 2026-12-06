@@ -11,12 +11,10 @@ use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Database\Eloquent\Builder;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasRating;
 use Kami\Cocktail\Models\Concerns\HasAuthors;
 use Kami\Cocktail\Models\Concerns\IsExternalized;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Kami\Cocktail\Models\Concerns\HasBarAwareScope;
 use Kami\Cocktail\Models\Relations\HasManyAncestors;
@@ -27,6 +25,7 @@ use Kami\Cocktail\Models\Relations\HasManyDescendants;
 use Kami\Cocktail\Models\ValueObjects\UnitValueObject;
 use Kami\Cocktail\Models\ValueObjects\MaterializedPath;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 
 #[\Illuminate\Database\Eloquent\Attributes\Fillable([
     'name',
@@ -37,6 +36,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
     'color',
     'parent_ingredient_id',
 ])]
+#[UseEloquentBuilder(IngredientBuilder::class)]
 class Ingredient extends BaseModel implements UploadableInterface, IsExternalized
 {
     /** @use \Illuminate\Database\Eloquent\Factories\HasFactory<\Database\Factories\IngredientFactory> */
@@ -256,14 +256,7 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
      */
     public function getCanBeSubstitutedWithIngredients(): Collection
     {
-        return Ingredient::query()
-            ->select('ingredients.*')
-            ->distinct()
-            ->from('cocktail_ingredient_substitutes')
-            ->join('cocktail_ingredients', 'cocktail_ingredients.id', 'cocktail_ingredient_substitutes.cocktail_ingredient_id')
-            ->join('ingredients', 'ingredients.id', 'cocktail_ingredient_substitutes.ingredient_id')
-            ->where('cocktail_ingredients.ingredient_id', $this->id)
-            ->get();
+        return Ingredient::query()->substitutableFor($this->id)->get();
     }
 
     /**
@@ -428,92 +421,6 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         }
 
         return new UnitValueObject($this->units);
-    }
-
-    /**
-     * @param Builder<self> $query
-     */
-    #[Scope]
-    public function onShoppingList(Builder $query, int $barMembershipId): void
-    {
-        $query->join('user_shopping_lists', 'user_shopping_lists.ingredient_id', '=', 'ingredients.id')
-            ->where('user_shopping_lists.bar_membership_id', $barMembershipId);
-    }
-
-    /**
-     * @param Builder<self> $query
-     */
-    #[Scope]
-    public function inUserShelf(Builder $query, int $barMembershipId): void
-    {
-        $query->join('user_ingredients', 'user_ingredients.ingredient_id', '=', 'ingredients.id')
-            ->where('user_ingredients.bar_membership_id', $barMembershipId);
-    }
-
-    /**
-     * @param Builder<self> $query
-     */
-    #[Scope]
-    public function onlyRootIngredients(Builder $query, int $barId): void
-    {
-        $query->whereNull('parent_ingredient_id')->whereExists(function ($query) use ($barId) {
-            $query->select('1')
-                ->from('ingredients as children')
-                ->where('children.bar_id', $barId)
-                ->whereColumn('children.parent_ingredient_id', 'ingredients.id');
-        });
-    }
-
-    /**
-     * @param Builder<self> $query
-     */
-    #[Scope]
-    public function descendantsOf(Builder $query, int $ingredientId): void
-    {
-        $query->orWhere('ingredients.materialized_path', 'LIKE', function ($query) use ($ingredientId) {
-            $query->selectRaw("COALESCE(materialized_path, '') || id || '/%'")
-                ->from('ingredients')
-                ->where('id', $ingredientId);
-        });
-    }
-
-    /**
-     * Include ratings information
-     *
-     * @param Builder<self> $query
-     * @param int $userId
-     * @return Builder<self>
-     */
-    #[\Illuminate\Database\Eloquent\Attributes\Scope]
-    protected function withRatings(Builder $query, int $userId): Builder
-    {
-        $this->loadMissing('ratings');
-
-        return $query->addSelect([
-            'average_rating' => Rating::selectRaw('AVG(rating)')
-                ->whereColumn('rateable_id', 'ingredients.id')
-                ->whereColumn('rateable_type', Ingredient::class),
-            'user_rating' => Rating::select('rating')
-                ->whereColumn('rateable_id', 'ingredients.id')
-                ->whereColumn('rateable_type', Ingredient::class)
-                ->where('bar_memberships.user_id', $userId)
-                ->join('bar_memberships', 'bar_memberships.id', '=', 'ratings.bar_membership_id'),
-        ]);
-    }
-
-    /**
-     * @param Builder<self> $query
-     */
-    #[\Illuminate\Database\Eloquent\Attributes\Scope]
-    protected function withInBarShelfColumn(Builder $query): void
-    {
-        $query
-            ->leftJoin('bar_ingredients AS bi', function ($join) {
-                $join->on('ingredients.id', '=', 'bi.ingredient_id')
-                    ->on('ingredients.bar_id', '=', 'bi.bar_id');
-            })
-            ->addSelect(DB::raw('CASE WHEN bi.id IS NOT NULL THEN true ELSE false END AS in_bar_shelf'))
-            ->groupBy('ingredients.id');
     }
 
     /**
