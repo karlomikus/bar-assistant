@@ -58,4 +58,39 @@ readonly class Schema implements SupportsSchema4, SupportsXML, SupportsMarkdown,
     {
         return Yaml::dump($this->toSchema4Array(), 4, 2, Yaml::DUMP_MULTI_LINE_LITERAL_BLOCK);
     }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toJsonLDSchema(): array
+    {
+        $mainImage = $this->cocktail->images[0] ?? null;
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'Recipe',
+            'author' => [
+                '@type' => 'Organization',
+                'name' => 'Recipe exported from Bar Assistant',
+            ],
+            'name' => $this->cocktail->name,
+            'datePublished' => $this->cocktail->createdAt !== null ? (new \DateTimeImmutable($this->cocktail->createdAt))->format('Y-m-d') : null,
+            'description' => $this->cocktail->description,
+            'image' => [
+                '@type' => 'ImageObject',
+                'author' => $mainImage?->copyright,
+                'url' => $mainImage?->uri,
+            ],
+            'recipeInstructions' => $this->cocktail->instructions,
+            'cookingMethod' => $this->cocktail->method,
+            'recipeYield' => '1 drink',
+            'recipeCategory' => 'Drink',
+            'recipeCuisine' => 'Cocktail',
+            'keywords' => implode(', ', $this->cocktail->tags),
+            'recipeIngredient' => array_map(
+                fn (CocktailIngredient $ci) => $ci->amount->amountMin . ' ' . $ci->amount->units->value . ' ' . $ci->ingredient->name,
+                $this->cocktail->ingredients
+            ),
+        ];
+    }
 }

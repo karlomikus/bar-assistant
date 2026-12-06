@@ -209,36 +209,6 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         ];
     }
 
-    /**
-     * @return array<string, mixed>
-     */
-    public function asJsonLDSchema(): array
-    {
-        return [
-            "@context" => "https://schema.org",
-            "@type" => "Recipe",
-            "author" => [
-                '@type' => 'Organization',
-                'name' => "Recipe exported from Bar Assistant"
-            ],
-            "name" => $this->name,
-            "datePublished" => $this->created_at->format('Y-m-d'),
-            "description" => $this->description,
-            "image" => [
-                "@type" => "ImageObject",
-                "author" => $this->getMainImage()?->copyright,
-                "url" => $this->getMainImage()?->getImageUrl(),
-            ],
-            'recipeInstructions' => $this->instructions,
-            "cookingMethod" => $this->method?->name,
-            "recipeYield" => "1 drink",
-            "recipeCategory" => "Drink",
-            "recipeCuisine" => "Cocktail",
-            "keywords" => $this->tags->pluck('name')->implode(', '),
-            "recipeIngredient" => $this->ingredients->map(fn (CocktailIngredient $ci) => $ci->amount . ' ' . $ci->units . ' ' . $ci->ingredient->name),
-        ];
-    }
-
     public function calculatePrice(PriceCategory $priceCategory): Money
     {
         $totalPrice = Money::of(0, $priceCategory->getCurrency())->toRational();

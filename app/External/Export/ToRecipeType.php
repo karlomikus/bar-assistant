@@ -134,7 +134,7 @@ class ToRecipeType
 
             if ($type === ExportTypeEnum::JSONLD) {
                 $cocktailExportData = $this->prepareDataOutput(
-                    $cocktail->asJsonLDSchema(),
+                    $externalSchema->toJsonLDSchema(),
                 );
 
                 $zip->addFromString('cocktails/' . $cocktail->getExternalId() . '/recipe.json', $cocktailExportData);
