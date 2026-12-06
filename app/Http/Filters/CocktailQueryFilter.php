@@ -65,18 +65,12 @@ final class CocktailQueryFilter extends QueryBuilder
                         $value = [$value];
                     }
 
-                    $query->whereHas('collections', function ($query) use ($value, $barMembership) {
-                        $query->whereIn('collections.id', $value)
-                            ->join('bar_memberships', 'bar_memberships.id', '=', 'collections.bar_membership_id')
-                            ->where(function ($query) use ($barMembership) {
-                                $query->where('collections.bar_membership_id', $barMembership->id)->orWhere('is_bar_shared', true);
-                            });
-                    });
+                    $query->whereInMemberCollections($barMembership->id, $value);
                 }),
                 AllowedFilter::callback('favorites', function ($query, $value) use ($barMembership) {
                     // TODO: Deprecate this filter in favor of favorited_by_user
                     if ($value === true) {
-                        $query->userFavorites([$barMembership->id]);
+                        $query->favoritedBy([$barMembership->id]);
                     }
                 }),
                 AllowedFilter::callback('favorited_by_user', function ($query, $value) use ($barMembership) {
@@ -101,7 +95,7 @@ final class CocktailQueryFilter extends QueryBuilder
                         ->pluck('id')
                         ->all();
 
-                    $query->userFavorites($resolvedBarMembershipIds);
+                    $query->favoritedBy($resolvedBarMembershipIds);
                 }),
                 AllowedFilter::callback('bar_shelf', function ($query, $value) {
                     if ($value === true) {
@@ -276,18 +270,11 @@ final class CocktailQueryFilter extends QueryBuilder
                 'ratings',
                 AllowedInclude::callback('navigation', fn ($q) => $q),
             ])
-            ->selectRaw(implode(', ', [
-                'cocktails.*',
-                '(SELECT COUNT(*) FROM cocktail_ingredients WHERE cocktail_ingredients.cocktail_id = cocktails.id) AS total_ingredients',
-                '(SELECT COUNT(*) FROM cocktail_ingredients WHERE cocktail_ingredients.cocktail_id = cocktails.id) - COUNT(ui.ingredient_id) AS missing_ingredients',
-                '(SELECT COUNT(*) FROM cocktail_ingredients WHERE cocktail_ingredients.cocktail_id = cocktails.id) - COUNT(bi.ingredient_id) AS missing_bar_ingredients',
-                '(SELECT COUNT(*) FROM cocktail_reviews WHERE cocktail_reviews.cocktail_id = cocktails.id) AS reviews_count',
-            ]))
+            ->withTotalIngredients()
+            ->withMissingBarIngredients()
+            ->withReviewsCount()
             ->leftJoin('cocktail_ingredients AS ci', 'ci.cocktail_id', '=', 'cocktails.id')
             ->leftJoin('cocktail_ingredient_substitutes AS cis', 'cis.cocktail_ingredient_id', '=', 'ci.id')
-            ->leftJoin('user_ingredients AS ui', function ($query) use ($barMembership) {
-                $query->on('ui.ingredient_id', '=', 'ci.ingredient_id')->where('ui.bar_membership_id', $barMembership->id);
-            })
             ->leftJoin('bar_ingredients AS bi', function ($query) {
                 $query->on('bi.ingredient_id', '=', 'ci.ingredient_id');
             })

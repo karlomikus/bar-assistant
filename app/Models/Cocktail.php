@@ -29,7 +29,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Kami\Cocktail\Models\Collection as CocktailCollection;
 use BarAssistant\Domain\Ingredient\ComplexIngredientResolver;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 
+#[UseEloquentBuilder(CocktailBuilder::class)]
 class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
 {
     /** @use \Illuminate\Database\Eloquent\Factories\HasFactory<\Database\Factories\CocktailFactory> */
@@ -257,47 +259,6 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
     }
 
     /**
-     * Only user favorites
-     *
-     * @param Builder<Cocktail> $baseQuery
-     * @param array<int> $barMembershipIds
-     * @return Builder<Cocktail>
-     */
-    #[\Illuminate\Database\Eloquent\Attributes\Scope]
-    protected function userFavorites(Builder $baseQuery, array $barMembershipIds): Builder
-    {
-        return $baseQuery->whereIn('cocktails.id', function (\Illuminate\Database\Query\Builder $query) use ($barMembershipIds) {
-            $query->select('cocktail_id')
-                ->from('cocktail_favorites')
-                ->whereIn('bar_membership_id', $barMembershipIds);
-        });
-    }
-
-    /**
-     * Include ratings information
-     *
-     * @param Builder<Cocktail> $query
-     * @param int $userId
-     * @return Builder<Cocktail>
-     */
-    #[\Illuminate\Database\Eloquent\Attributes\Scope]
-    protected function withRatings(Builder $query, int $userId): Builder
-    {
-        $this->loadMissing('ratings');
-
-        return $query->addSelect([
-            'average_rating' => Rating::selectRaw('AVG(rating)')
-                ->whereColumn('rateable_id', 'cocktails.id')
-                ->whereColumn('rateable_type', Cocktail::class),
-            'user_rating' => Rating::select('rating')
-                ->whereColumn('rateable_id', 'cocktails.id')
-                ->whereColumn('rateable_type', Cocktail::class)
-                ->where('bar_memberships.user_id', $userId)
-                ->join('bar_memberships', 'bar_memberships.id', '=', 'ratings.bar_membership_id'),
-        ]);
-    }
-
-    /**
      * @return Collection<int, string>
      */
     public function getIngredientNames(): Collection
@@ -329,25 +290,6 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
             'tags' => $this->tags->pluck('name')->toArray(),
             'bar_id' => $this->bar_id,
         ];
-    }
-
-    public function getNextCocktail(): ?Cocktail
-    {
-        return $this->distinct()->where('bar_id', $this->bar_id)->orderBy('name')->limit(1)->where('name', '>', $this->name)->first();
-    }
-
-    public function getPrevCocktail(): ?Cocktail
-    {
-        return $this->distinct()->where('bar_id', $this->bar_id)->orderBy('name', 'desc')->limit(1)->where('name', '<', $this->name)->first();
-    }
-
-    public function getBarShelfMatchPercentage(): float
-    {
-        $currentShelf = $this->bar->shelfIngredients;
-        $totalIngredients = $this->ingredients->count();
-        $matchIngredients = $this->ingredients->filter(fn (CocktailIngredient $ci) => $currentShelf->contains('ingredient_id', $ci->ingredient_id))->count();
-
-        return ($matchIngredients / $totalIngredients) * 100;
     }
 
     /**
