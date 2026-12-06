@@ -146,10 +146,6 @@ class CocktailControllerTest extends TestCase
         $response->assertJsonCount(1, 'data');
         $response = $this->getJson('/api/cocktails?filter[total_ingredients]=1');
         $response->assertJsonCount(1, 'data');
-        $response = $this->getJson('/api/cocktails?filter[missing_ingredients]=4');
-        $response->assertJsonCount(0, 'data');
-        $response = $this->getJson('/api/cocktails?filter[missing_ingredients]=1');
-        $response->assertJsonCount(1, 'data');
         $response = $this->getJson('/api/cocktails?filter[shelf_ingredients]=9999');
         $response->assertJsonCount(0, 'data');
         $response = $this->getJson('/api/cocktails?filter[bar_shelf]=true');

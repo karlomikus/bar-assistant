@@ -10,6 +10,7 @@ use Kami\Cocktail\Models\Ingredient;
 use Kami\Cocktail\Models\CocktailMethod;
 use Kami\Cocktail\Models\CocktailIngredient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Kami\Cocktail\Services\CocktailCalculationService;
 use BarAssistant\Domain\Cocktail\Event\CocktailMethodUpdated;
 use Kami\Cocktail\Infrastructure\DomainEventSubscriber\CocktailMethodUpdatedRecalculateAbvSubscriber;
 
@@ -32,7 +33,7 @@ final class CocktailMethodUpdatedRecalculateAbvSubscriberTest extends TestCase
             'units' => 'ml',
         ]);
 
-        $subscriber = new CocktailMethodUpdatedRecalculateAbvSubscriber();
+        $subscriber = $this->app->make(CocktailMethodUpdatedRecalculateAbvSubscriber::class);
         $subscriber->handle(new CocktailMethodUpdated(
             barId: $membership->bar_id,
             methodId: $method->id,
@@ -43,7 +44,7 @@ final class CocktailMethodUpdatedRecalculateAbvSubscriberTest extends TestCase
         $cocktail->refresh();
 
         $this->assertNotNull($cocktail->abv);
-        $this->assertSame($cocktail->getABV(), $cocktail->abv);
+        $this->assertSame($this->app->make(CocktailCalculationService::class)->calculateAbv($cocktail), $cocktail->abv);
     }
 
     public function test_it_skips_recalculation_when_dilution_is_unchanged(): void
@@ -55,7 +56,7 @@ final class CocktailMethodUpdatedRecalculateAbvSubscriberTest extends TestCase
             'abv' => 7.77,
         ]);
 
-        $subscriber = new CocktailMethodUpdatedRecalculateAbvSubscriber();
+        $subscriber = $this->app->make(CocktailMethodUpdatedRecalculateAbvSubscriber::class);
         $subscriber->handle(new CocktailMethodUpdated(
             barId: $membership->bar_id,
             methodId: $method->id,

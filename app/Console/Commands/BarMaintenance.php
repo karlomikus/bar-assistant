@@ -8,13 +8,16 @@ use Illuminate\Console\Command;
 use Kami\Cocktail\Models\Cocktail;
 use Illuminate\Support\Facades\Artisan;
 use Kami\Cocktail\Services\Image\ImageCleanupService;
+use Kami\Cocktail\Services\CocktailCalculationService;
 
 #[\Illuminate\Console\Attributes\Description('This will remove unused images, update missing ABVs, fix ingredient sort and refresh cache')]
 #[\Illuminate\Console\Attributes\Signature('bar:maintenance {barId}')]
 class BarMaintenance extends Command
 {
-    public function __construct(private readonly ImageCleanupService $imageCleanupService)
-    {
+    public function __construct(
+        private readonly ImageCleanupService $imageCleanupService,
+        private readonly CocktailCalculationService $cocktailCalculationService,
+    ) {
         parent::__construct();
     }
 
@@ -30,7 +33,7 @@ class BarMaintenance extends Command
         $this->info('Updating cocktail ABVs...');
         Cocktail::where('bar_id', $barId)->with('ingredients.ingredient')->chunk(50, function ($cocktails) {
             foreach ($cocktails as $cocktail) {
-                $calculatedAbv = $cocktail->getABV();
+                $calculatedAbv = $this->cocktailCalculationService->calculateAbv($cocktail);
                 $cocktail->abv = $calculatedAbv;
                 $cocktail->save();
             }

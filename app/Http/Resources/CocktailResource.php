@@ -6,6 +6,7 @@ namespace Kami\Cocktail\Http\Resources;
 
 use OpenApi\Attributes as OAT;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Kami\Cocktail\Services\CocktailCalculationService;
 
 /**
  * @mixin \Kami\Cocktail\Models\Cocktail
@@ -126,9 +127,9 @@ class CocktailResource extends JsonResource
             'updated_at' => $this->updated_at?->toAtomString(),
             'method' => new CocktailMethodResource($this->whenLoaded('method')),
             'abv' => $this->abv,
-            'volume_ml' => $this->when($this->relationLoaded('ingredients'), fn () => $this->getVolume()),
-            'alcohol_units' => $this->when($this->relationLoaded('method'), fn () => $this->getAlcoholUnits()),
-            'calories' => $this->when($this->relationLoaded('method'), fn () => $this->getCalories()),
+            'volume_ml' => $this->when($this->relationLoaded('ingredients'), fn () => app(CocktailCalculationService::class)->calculateVolume($this->resource)),
+            'alcohol_units' => $this->when($this->relationLoaded('method'), fn () => app(CocktailCalculationService::class)->calculateAlcoholUnits($this->resource)),
+            'calories' => $this->when($this->relationLoaded('method'), fn () => app(CocktailCalculationService::class)->calculateCalories($this->resource)),
             'created_user' => new UserBasicResource($this->whenLoaded('createdUser')),
             'updated_user' => new UserBasicResource($this->whenLoaded('updatedUser')),
             'in_bar_shelf' => in_array($this->id, $this->bar->getShelfCocktailsOnce()),

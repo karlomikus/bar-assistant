@@ -6,7 +6,6 @@ namespace Kami\Cocktail\Models;
 
 use Carbon\Carbon;
 use Brick\Money\Money;
-use Kami\Cocktail\Utils;
 use Illuminate\Support\Str;
 use Brick\Math\RoundingMode;
 use Laravel\Scout\Searchable;
@@ -15,7 +14,6 @@ use Symfony\Component\Uid\Ulid;
 use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Collection;
 use Brick\Money\Context\DefaultContext;
-use Illuminate\Database\Eloquent\Builder;
 use Kami\Cocktail\Models\Concerns\HasNotes;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasRating;
@@ -155,75 +153,6 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         $this->deleteFromMenu(); // Fix for missing FK constraints in older versions
 
         return parent::delete();
-    }
-
-    /**
-     * Calculate cocktail ABV
-     *
-     * @return null|float
-     */
-    public function getABV(): ?float
-    {
-        if ($this->cocktail_method_id === null) {
-            return null;
-        }
-
-        $this->loadMissing('ingredients.ingredient');
-
-        $ingredientsForABV = [];
-        foreach ($this->ingredients as $cocktailIngredient) {
-            $volumeInMl = Utils::getVolumeInMl($cocktailIngredient->getAmount());
-            if ($volumeInMl === null) {
-                continue;
-            }
-
-            $ingredientsForABV[] = [
-                'amount' => $volumeInMl,
-                'strength' => $cocktailIngredient->ingredient->strength ?? 0,
-            ];
-        }
-
-        return Utils::calculateAbv($ingredientsForABV, $this->method->dilution_percentage);
-    }
-
-    public function getVolume(): float
-    {
-        $ingredients = $this->ingredients->map(fn ($i) => $i->getAmount())->toArray();
-
-        /** @var CocktailMethod|null $method */
-        $method = $this->method;
-        $dilutionPercentage = $method !== null ? (float) $method->dilution_percentage : 0.0;
-
-        return Utils::calculateVolume($ingredients, dilutionPercentage: $dilutionPercentage);
-    }
-
-    public function getAlcoholUnits(): float
-    {
-        if ($this->cocktail_method_id === null) {
-            return 0.0;
-        }
-
-        $settings = $this->bar?->settings ?? [];
-        $region = is_array($settings) ? ($settings['standard_drink_region'] ?? 'uk') : 'uk';
-        $threshold = $region === 'us' ? 14 : 8;
-
-        $pureAlcoholGrams = $this->getVolume() * ($this->getABV() / 100) * 0.789;
-
-        return (float) number_format($pureAlcoholGrams / $threshold, 2);
-    }
-
-    public function getCalories(): int
-    {
-        if ($this->getABV() === null) {
-            return 0;
-        }
-
-        // It's important to note that the calorie content of mixed drinks can vary significantly
-        // depending on the type and amount of mixers used. Drinks with sugary mixers or syrups
-        // will generally have higher calorie counts.
-        $averageAlcCalories = 7;
-
-        return (int) floor($this->getVolume() * ($this->getABV() / 100) * $averageAlcCalories);
     }
 
     public function getMainIngredient(): ?CocktailIngredient

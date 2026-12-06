@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 class CocktailBuilder extends Builder
 {
     public function withTotalIngredients(): self
     {
         return $this->addSelect([
-            'total_ingredients' => function (Builder $query) {
+            'total_ingredients' => function (QueryBuilder $query) {
                 $query->selectRaw('COUNT(*)')
                     ->from('cocktail_ingredients')
                     ->whereColumn('cocktail_ingredients.cocktail_id', 'cocktails.id');
@@ -22,7 +23,7 @@ class CocktailBuilder extends Builder
     public function withMissingBarIngredients(): self
     {
         return $this->addSelect([
-            'missing_bar_ingredients' => function (Builder $query) {
+            'missing_bar_ingredients' => function (QueryBuilder $query) {
                 $query->selectRaw('(SELECT COUNT(*) FROM cocktail_ingredients WHERE cocktail_ingredients.cocktail_id = cocktails.id) - COUNT(bi.ingredient_id)');
             },
         ]);
@@ -31,7 +32,7 @@ class CocktailBuilder extends Builder
     public function withReviewsCount(): self
     {
         return $this->addSelect([
-            'reviews_count' => function (Builder $query) {
+            'reviews_count' => function (QueryBuilder $query) {
                 $query->selectRaw('(SELECT COUNT(*) FROM cocktail_reviews WHERE cocktail_reviews.cocktail_id = cocktails.id)');
             },
         ]);
@@ -70,7 +71,7 @@ class CocktailBuilder extends Builder
      */
     public function favoritedBy(array $barMembershipIds): self
     {
-        return $this->whereIn('cocktails.id', function (Builder $query) use ($barMembershipIds) {
+        return $this->whereIn('cocktails.id', function (QueryBuilder $query) use ($barMembershipIds) {
             $query->select('cocktail_id')
                 ->from('cocktail_favorites')
                 ->whereIn('bar_membership_id', $barMembershipIds);
