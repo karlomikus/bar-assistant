@@ -40,6 +40,14 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
     use HasBarAwareScope;
     use HasAuthors;
 
+    protected function casts(): array
+    {
+        return [
+            'public_at' => 'datetime',
+            'public_expires_at' => 'datetime',
+        ];
+    }
+
     public function getUploadPath(): string
     {
         return 'cocktails/' . $this->bar_id . '/';
@@ -225,35 +233,5 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         }
 
         return $totalPrice->toContext(new DefaultContext(), RoundingMode::Down);
-    }
-
-    public function loadDefaultRelations(): self
-    {
-        $this->load([
-            'ingredients.ingredient.ingredientParts',
-            'images',
-            'tags',
-            'glass',
-            'ingredients.substitutes',
-            'method',
-            'createdUser',
-            'updatedUser',
-            'collections',
-            'utensils',
-            'ratings',
-            'ingredients.ingredient.bar.shelfIngredients',
-            'ingredients.ingredient.descendants',
-            'parentCocktail.images',
-            'cocktailVarieties.images',
-        ]);
-
-        return $this;
-    }
-    protected function casts(): array
-    {
-        return [
-            'public_at' => 'datetime',
-            'public_expires_at' => 'datetime',
-        ];
     }
 }

@@ -9,6 +9,30 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
 
 class CocktailBuilder extends Builder
 {
+    /**
+     * @return self
+     */
+    public function withDefaultRelations(): self
+    {
+        return $this->with([
+            'ingredients.ingredient.ingredientParts',
+            'images',
+            'tags',
+            'glass',
+            'ingredients.substitutes',
+            'method',
+            'createdUser',
+            'updatedUser',
+            'collections',
+            'utensils',
+            'ratings',
+            'ingredients.ingredient.bar.shelfIngredients',
+            'ingredients.ingredient.descendants',
+            'parentCocktail.images',
+            'cocktailVarieties.images',
+        ]);
+    }
+
     public function withTotalIngredients(): self
     {
         return $this->addSelect([

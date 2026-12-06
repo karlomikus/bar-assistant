@@ -152,13 +152,12 @@ class CocktailController extends Controller
         $cocktail = Cocktail::where('slug', $idOrSlug)
             ->orWhere('id', $idOrSlug)
             ->withRatings($request->user()->id)
+            ->withDefaultRelations()
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $cocktail)) {
             abort(403);
         }
-
-        $cocktail->loadDefaultRelations();
 
         return new CocktailResource($cocktail);
     }
@@ -457,13 +456,12 @@ class CocktailController extends Controller
     {
         $cocktail = Cocktail::where('id', $idOrSlug)
             ->orWhere('slug', $idOrSlug)
+            ->withDefaultRelations()
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $cocktail)) {
             abort(403);
         }
-
-        $cocktail->loadDefaultRelations();
 
         $type = $request->input('type', 'json');
         $units = Units::tryFrom($request->input('units', ''));

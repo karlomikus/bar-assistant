@@ -125,7 +125,7 @@ final class EloquentCocktailRepository implements CocktailRepository
 
     public function findById(CocktailId $id): ?Cocktail
     {
-        $model = Model::find($id->value)?->loadDefaultRelations();
+        $model = Model::query()->withDefaultRelations()->find($id->value);
         if (!$model) {
             return null;
         }
