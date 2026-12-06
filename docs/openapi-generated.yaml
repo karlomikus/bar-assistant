@@ -11655,6 +11655,18 @@ components:
           description: 'The name of the ingredient'
           type: string
           example: Gin
+        color:
+          description: 'The color of the ingredient'
+          type:
+            - string
+            - 'null'
+          example: '#FFFFFF'
+        category:
+          description: 'The category of the ingredient'
+          type:
+            - string
+            - 'null'
+          example: 'Spirits > Gin'
         image:
           $ref: '#/components/schemas/Image'
           description: 'Main resource image'

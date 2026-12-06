@@ -433,6 +433,7 @@ class IngredientController extends Controller
         $similarIngredientIds = $ingredientRepo->getSimilarIngredients($ingredient, $limit);
         // Keep the similarity ranking; hydration must not reorder the results
         $similarIngredients = Ingredient::whereIn('id', $similarIngredientIds)
+            ->with('images', 'ancestors')
             ->get()
             ->keyBy('id');
 
