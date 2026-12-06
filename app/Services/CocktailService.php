@@ -7,15 +7,13 @@ namespace Kami\Cocktail\Services;
 use Illuminate\Support\Collection;
 use Kami\Cocktail\Models\Cocktail;
 use Illuminate\Database\DatabaseManager;
-use BarAssistant\Application\Cocktail\ShelfCocktailService;
-use BarAssistant\Application\Cocktail\DTO\FindShelfCocktails;
 use BarAssistant\Application\Ingredient\IngredientService as IngredientApplicationService;
 
 final readonly class CocktailService
 {
     public function __construct(
         private DatabaseManager $db,
-        private ShelfCocktailService $shelfCocktailService,
+        private BarCocktailInventoryService $barCocktailInventoryService,
         private IngredientApplicationService $ingredientApplicationService,
     ) {
     }
@@ -40,14 +38,12 @@ final readonly class CocktailService
      */
     public function getCocktailsByIngredients(array $ingredientIds, int $barId, ?int $limit = null, bool $matchComplexIngredients = true): Collection
     {
-        $cocktailIds = $this->shelfCocktailService->findShelfCocktails(new FindShelfCocktails(
-            barId: $barId,
-            ingredientIds: $ingredientIds,
-            matchComplexIngredients: $matchComplexIngredients,
-            limit: $limit,
-        ));
-
-        return collect($cocktailIds);
+        return $this->barCocktailInventoryService->getCocktailsByIngredients(
+            $barId,
+            $ingredientIds,
+            $limit,
+            $matchComplexIngredients,
+        );
     }
 
     /**

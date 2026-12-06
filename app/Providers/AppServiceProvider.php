@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\ServiceProvider;
 use BarAssistant\Domain\DomainEventDispatcher;
+use Kami\Cocktail\Services\BarCocktailInventoryService;
 use Kami\Cocktail\Infrastructure\DomainEventSubscriber\CleanupUserAnonymizedSubscriber;
 use Kami\Cocktail\Infrastructure\DomainEventSubscriber\ClearPublicCocktailsCacheSubscriber;
 use Kami\Cocktail\Infrastructure\DomainEventSubscriber\GlassUpdatedSearchReindexSubscriber;
@@ -28,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
     public function register()
     {
         Cashier::ignoreRoutes();
+
+        // Scoped (per-request) so cached shelf cocktail IDs never leak between requests
+        $this->app->scoped(BarCocktailInventoryService::class);
     }
 
     /**

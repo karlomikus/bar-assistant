@@ -7,6 +7,7 @@ namespace Kami\Cocktail\Http\Resources;
 use OpenApi\Attributes as OAT;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Kami\Cocktail\Services\CocktailCalculationService;
+use Kami\Cocktail\Services\BarCocktailInventoryService;
 
 /**
  * @mixin \Kami\Cocktail\Models\Cocktail
@@ -132,7 +133,7 @@ class CocktailResource extends JsonResource
             'calories' => $this->when($this->relationLoaded('method'), fn () => app(CocktailCalculationService::class)->calculateCalories($this->resource)),
             'created_user' => new UserBasicResource($this->whenLoaded('createdUser')),
             'updated_user' => new UserBasicResource($this->whenLoaded('updatedUser')),
-            'in_bar_shelf' => in_array($this->id, $this->bar->getShelfCocktailsOnce()),
+            'in_bar_shelf' => resolve(BarCocktailInventoryService::class)->isCocktailInStock($this->resource),
             'is_favorited' => $request->user()->getBarMembership($this->bar_id)->cocktailFavorites->where('cocktail_id', $this->id)->isNotEmpty(),
             'access' => $this->when(true, fn () => [
                 'can_edit' => $request->user()->can('edit', $this->resource),

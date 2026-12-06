@@ -13,6 +13,7 @@ use Spatie\QueryBuilder\AllowedFilter;
 use Kami\Cocktail\Models\BarMembership;
 use Spatie\QueryBuilder\AllowedInclude;
 use Kami\Cocktail\Services\CocktailService;
+use Kami\Cocktail\Services\BarCocktailInventoryService;
 
 /**
  * @extends \Spatie\QueryBuilder\QueryBuilder<Cocktail>
@@ -99,12 +100,12 @@ final class CocktailQueryFilter extends QueryBuilder
                 }),
                 AllowedFilter::callback('bar_shelf', function ($query, $value) {
                     if ($value === true) {
-                        $query->whereIn('cocktails.id', bar()->getShelfCocktailsOnce());
+                        $query->whereIn('cocktails.id', resolve(BarCocktailInventoryService::class)->getInStockCocktails(bar()));
                     }
                 }),
                 AllowedFilter::callback('locked_bar_cocktails', function ($query, $value) {
                     if ($value === true) {
-                        $query->whereNotIn('cocktails.id', bar()->getShelfCocktailsOnce());
+                        $query->whereNotIn('cocktails.id', resolve(BarCocktailInventoryService::class)->getInStockCocktails(bar()));
                     }
                 }),
                 AllowedFilter::callback('user_shelves', function ($query, $value) use ($cocktailRepo, $barMembership) {
