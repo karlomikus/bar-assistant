@@ -10509,6 +10509,7 @@ components:
         - settings
         - search_host
         - search_token
+        - catalog_version
         - created_at
         - updated_at
         - access
@@ -10556,6 +10557,12 @@ components:
             - string
             - 'null'
           example: my.test.com
+        catalog_version:
+          description: 'Version of the starter media catalog the bar was last synced with'
+          type:
+            - string
+            - 'null'
+          example: 2026.08.21
         search_token:
           description: "Auth token used to access the bar's search engine"
           type:
@@ -13840,6 +13847,7 @@ components:
         - search_host
         - search_version
         - latest_version
+        - latest_catalog_version
         - is_latest
         - is_password_login_enabled
         - is_ai_enabled
@@ -13854,6 +13862,12 @@ components:
           description: 'Latest version available on GitHub'
           type: string
           example: 3.1.0
+        latest_catalog_version:
+          description: 'Latest released version of the default datapack catalog, or null when not available'
+          type:
+            - string
+            - 'null'
+          example: 2026.08.21
         is_latest:
           description: 'Whether the server is running the latest version'
           type: boolean

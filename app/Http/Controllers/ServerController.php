@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use Throwable;
 use Illuminate\Http\Response;
 use OpenApi\Attributes as OAT;
 use Laravel\Scout\EngineManager;
@@ -11,7 +12,9 @@ use Illuminate\Http\JsonResponse;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\App;
 use Kami\Cocktail\GenAI\AiProviders;
+use Illuminate\Support\Facades\Storage;
 use Kami\Cocktail\Services\VersionCheckService;
+use Kami\Cocktail\Services\Image\StarterMediaCatalogService;
 
 class ServerController extends Controller
 {
@@ -33,11 +36,19 @@ class ServerController extends Controller
 
         $githubReleaseVersion = $versionCheckService->getLatestVersion();
 
+        $latestCatalogVersion = null;
+        try {
+            $latestCatalogVersion = resolve(StarterMediaCatalogService::class)->releaseVersion(Storage::disk('data-files'));
+        } catch (Throwable) {
+            // Catalog release manifest is not available on this instance
+        }
+
         return response()->json([
             'data' => [
                 'version' => config('bar-assistant.version'),
                 'latest_version' => $githubReleaseVersion,
                 'is_latest' => $versionCheckService->isLatest($githubReleaseVersion, config('bar-assistant.version')),
+                'latest_catalog_version' => $latestCatalogVersion,
                 'type' => config('app.env'),
                 'search_host' => $searchHost,
                 'search_version' => $searchVersion,
