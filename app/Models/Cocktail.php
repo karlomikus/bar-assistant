@@ -155,11 +155,6 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         return parent::delete();
     }
 
-    public function getMainIngredient(): ?CocktailIngredient
-    {
-        return $this->ingredients->first();
-    }
-
     public function makePublic(Carbon $dateTime): self
     {
         $publicUlid = new Ulid();
@@ -180,11 +175,6 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         $this->save();
 
         return $this;
-    }
-
-    public function addToCollection(CocktailCollection $collection): void
-    {
-        $collection->cocktails()->attach($this);
     }
 
     /**
