@@ -1,6 +1,11 @@
 # v6.17.0
 ## New
 - Added `GET /ingredients/{idOrSlug}/similar` endpoint that returns a ranked list of ingredients similar to the given one, scored from taste descriptors, ingredient family, distillery, origin, strength and substitution links
+- Bars now store the recipe catalog (datapack) version used during import, and the server version endpoint now reports `latest_catalog_version`
+- Basic ingredient payloads now include `color` and `category`
+
+## Fixes
+- Added missing authorization checks on cocktail and ingredient reviews — a review can now only be modified when it belongs to the cocktail or ingredient being accessed
 
 # v6.16.0
 ## New
