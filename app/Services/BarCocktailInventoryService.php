@@ -23,7 +23,7 @@ final class BarCocktailInventoryService
     private array $cocktailInventoryCache = [];
 
     public function __construct(
-        private ShelfCocktailService $shelfCocktailService,
+        private readonly ShelfCocktailService $shelfCocktailService,
     ) {
     }
 

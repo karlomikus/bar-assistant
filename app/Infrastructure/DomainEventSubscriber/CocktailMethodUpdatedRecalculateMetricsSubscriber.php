@@ -10,9 +10,9 @@ use BarAssistant\Domain\Event\EventSubscriber;
 use Kami\Cocktail\Services\CocktailCalculationService;
 use BarAssistant\Domain\Cocktail\Event\CocktailMethodUpdated;
 
-final class CocktailMethodUpdatedRecalculateMetricsSubscriber implements EventSubscriber
+final readonly class CocktailMethodUpdatedRecalculateMetricsSubscriber implements EventSubscriber
 {
-    public function __construct(private readonly CocktailCalculationService $cocktailCalculationService)
+    public function __construct(private CocktailCalculationService $cocktailCalculationService)
     {
     }
 

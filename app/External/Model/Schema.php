@@ -74,7 +74,7 @@ readonly class Schema implements SupportsSchema4, SupportsXML, SupportsMarkdown,
                 'name' => 'Recipe exported from Bar Assistant',
             ],
             'name' => $this->cocktail->name,
-            'datePublished' => $this->cocktail->createdAt !== null ? (new \DateTimeImmutable($this->cocktail->createdAt))->format('Y-m-d') : null,
+            'datePublished' => $this->cocktail->createdAt !== null ? new \DateTimeImmutable($this->cocktail->createdAt)->format('Y-m-d') : null,
             'description' => $this->cocktail->description,
             'image' => [
                 '@type' => 'ImageObject',

@@ -31,14 +31,14 @@ class IngredientImageHandlerTest extends TestCase
 
     public function testPromptRequestsTransparentBackground(): void
     {
-        $prompt = (new IngredientImageHandler(new IngredientImageRequest(ingredientName: 'Vodka')))()->prompt;
+        $prompt = new IngredientImageHandler(new IngredientImageRequest(ingredientName: 'Vodka'))()->prompt;
 
         $this->assertStringContainsString('transparent background', $prompt);
     }
 
     public function testPromptContainsBottleBranchInstructions(): void
     {
-        $prompt = (new IngredientImageHandler(new IngredientImageRequest(ingredientName: 'Vodka')))()->prompt;
+        $prompt = new IngredientImageHandler(new IngredientImageRequest(ingredientName: 'Vodka'))()->prompt;
 
         $this->assertStringContainsString('cylindrical clear glass bottle', $prompt);
         $this->assertStringContainsString('natural cork stopper', $prompt);
@@ -48,7 +48,7 @@ class IngredientImageHandlerTest extends TestCase
 
     public function testPromptContainsNonBottledBranchInstructions(): void
     {
-        $prompt = (new IngredientImageHandler(new IngredientImageRequest(ingredientName: 'Lime')))()->prompt;
+        $prompt = new IngredientImageHandler(new IngredientImageRequest(ingredientName: 'Lime'))()->prompt;
 
         $this->assertStringContainsString('NOT typically sold in a bottle', $prompt);
         $this->assertStringContainsString('depict the ingredient itself', $prompt);
@@ -56,7 +56,7 @@ class IngredientImageHandlerTest extends TestCase
 
     public function testPromptFallsBackToInferredCategory(): void
     {
-        $prompt = (new IngredientImageHandler(new IngredientImageRequest(ingredientName: 'Vodka')))()->prompt;
+        $prompt = new IngredientImageHandler(new IngredientImageRequest(ingredientName: 'Vodka'))()->prompt;
 
         $this->assertStringContainsString('Category: infer the most plausible category', $prompt);
     }

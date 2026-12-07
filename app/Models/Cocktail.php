@@ -57,9 +57,7 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
                 $cocktail->volume_ml = $calculationService->calculateVolume($cocktail);
             }
 
-            if ($cocktail->calories === null) {
-                $cocktail->calories = $calculationService->calculateCalories($cocktail);
-            }
+            $cocktail->calories ??= $calculationService->calculateCalories($cocktail);
         });
     }
 

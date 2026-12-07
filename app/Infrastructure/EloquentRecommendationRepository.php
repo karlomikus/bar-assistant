@@ -20,9 +20,9 @@ use BarAssistant\Domain\Recommendation\WeightedIngredient;
 use BarAssistant\Domain\Recommendation\CocktailWithDetails;
 use BarAssistant\Domain\Recommendation\RecommendationRepository;
 
-final class EloquentRecommendationRepository implements RecommendationRepository
+final readonly class EloquentRecommendationRepository implements RecommendationRepository
 {
-    public function __construct(private readonly CocktailCalculationService $cocktailCalculationService)
+    public function __construct(private CocktailCalculationService $cocktailCalculationService)
     {
     }
 
