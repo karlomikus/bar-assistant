@@ -274,6 +274,7 @@ final class CocktailQueryFilter extends QueryBuilder
             ->withTotalIngredients()
             ->withMissingBarIngredients()
             ->withReviewsCount()
+            ->withIsFavoritedByMember($barMembership->id)
             ->leftJoin('cocktail_ingredients AS ci', 'ci.cocktail_id', '=', 'cocktails.id')
             ->leftJoin('cocktail_ingredient_substitutes AS cis', 'cis.cocktail_ingredient_id', '=', 'ci.id')
             ->leftJoin('bar_ingredients AS bi', function ($query) {

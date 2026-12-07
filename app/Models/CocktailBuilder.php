@@ -6,6 +6,7 @@ namespace Kami\Cocktail\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
 
 class CocktailBuilder extends Builder
 {
@@ -100,5 +101,16 @@ class CocktailBuilder extends Builder
                 ->from('cocktail_favorites')
                 ->whereIn('bar_membership_id', $barMembershipIds);
         });
+    }
+
+    public function withIsFavoritedByMember(int $barMembershipId): self
+    {
+        return $this->addSelect([
+            'is_favorited_by_member' => DB::table('cocktail_favorites')
+                ->selectRaw('1')
+                ->whereColumn('cocktail_favorites.cocktail_id', 'cocktails.id')
+                ->where('cocktail_favorites.bar_membership_id', $barMembershipId)
+                ->limit(1),
+        ]);
     }
 }
