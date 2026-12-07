@@ -102,17 +102,8 @@ class CocktailResource extends JsonResource
             'source' => $this->source,
             'public_id' => $this->public_id,
             'public_at' => $this->public_at?->toAtomString() ?? null,
-            'images' => $this->when(
-                $this->relationLoaded('images'),
-                fn () => ImageResource::collection($this->images)
-            ),
-            'tags' => $this->when(
-                $this->relationLoaded('tags'),
-                fn () => $this->tags->map(fn ($tag) => [
-                    'id' => $tag->id,
-                    'name' => $tag->name,
-                ])
-            ),
+            'images' => ImageResource::collection($this->whenLoaded('images')),
+            'tags' => TagResource::collection($this->whenLoaded('tags')),
             'rating' => $this->when(
                 $this->relationLoaded('ratings'),
                 fn () => [
@@ -135,12 +126,12 @@ class CocktailResource extends JsonResource
             'updated_user' => new UserBasicResource($this->whenLoaded('updatedUser')),
             'in_bar_shelf' => resolve(BarCocktailInventoryService::class)->isCocktailInStock($this->resource),
             'is_favorited' => $this->is_favorited_by_member ?? false,
-            'access' => $this->when(true, fn () => [
+            'access' => [
                 'can_edit' => $request->user()->can('edit', $this->resource),
                 'can_delete' => $request->user()->can('delete', $this->resource),
                 'can_rate' => $request->user()->can('rate', $this->resource),
                 'can_add_note' => $request->user()->can('addNote', $this->resource),
-            ]),
+            ],
             'parent_cocktail' => $this->whenLoaded('parentCocktail', fn () => new CocktailBasicResource($this->parentCocktail)),
             'varieties' => CocktailBasicResource::collection($this->whenLoaded('cocktailVarieties')),
             'year' => $this->year,
