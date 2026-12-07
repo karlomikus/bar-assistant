@@ -11119,6 +11119,9 @@ components:
         - created_at
         - updated_at
         - abv
+        - volume_ml
+        - alcohol_units
+        - calories
       properties:
         id:
           description: 'Cocktail ID'
@@ -11255,19 +11258,18 @@ components:
           format: float
           example: 0.5
         volume_ml:
-          description: 'Cocktail volume in milliliters'
+          description: 'Persisted cocktail volume in milliliters, calculated from the ingredients and the method dilution'
           type: number
           format: float
           example: 200
         alcohol_units:
-          description: "Alcohol content expressed in the bar's standard-drink convention: US standard drinks (14 g of pure alcohol) for `us` bars or UK units (8 g) for `uk` bars"
+          description: "Alcohol content expressed in the bar's standard-drink convention: US standard drinks (14 g of pure alcohol) for `us` bars or UK units (8 g) for `uk` bars. Derived from the persisted ABV and volume"
           type: number
           format: float
           example: 1.5
         calories:
-          description: 'Calories in the cocktail'
-          type: number
-          format: float
+          description: 'Persisted calorie content of the cocktail, counting alcohol calories only'
+          type: integer
           example: 150
         created_user:
           $ref: '#/components/schemas/UserBasic'

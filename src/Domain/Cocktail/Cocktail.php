@@ -151,6 +151,16 @@ final class Cocktail implements Identity
         return CocktailCalculator::calculateAbv($this->ingredients, $this->dilution) ?? ABV::from(0.0);
     }
 
+    public function getVolumeMl(): float
+    {
+        return CocktailCalculator::calculateVolume($this->ingredients, $this->dilution);
+    }
+
+    public function getCalories(): int
+    {
+        return CocktailCalculator::calculateCalories($this->getVolumeMl(), $this->getABV());
+    }
+
     public function addIngredient(CocktailIngredient $ingredient): self
     {
         foreach ($this->ingredients as $existingIngredient) {

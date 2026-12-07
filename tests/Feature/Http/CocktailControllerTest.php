@@ -624,6 +624,27 @@ class CocktailControllerTest extends TestCase
         $response->assertJsonPath('data.alcohol_units', 0);
     }
 
+    public function test_cocktail_metrics_are_present_without_eager_loaded_relations(): void
+    {
+        $membership = $this->setupBarMembership();
+        $this->actingAs($membership->user);
+
+        Cocktail::factory()->recycle($membership->bar)->create([
+            'abv' => 40.0,
+            'volume_ml' => 100.0,
+            'calories' => 196,
+        ]);
+
+        $response = $this->withHeader('Bar-Assistant-Bar-Id', (string) $membership->bar_id)
+            ->getJson('/api/cocktails');
+
+        $response->assertOk();
+        $this->assertEqualsWithDelta(100.0, $response->json('data.0.volume_ml'), 0.001);
+        $response->assertJsonPath('data.0.calories', 196);
+        $expectedUnits = round(100.0 * (40.0 / 100) * 0.789 / 8.0, 2);
+        $this->assertEqualsWithDelta($expectedUnits, $response->json('data.0.alcohol_units'), 0.001);
+    }
+
     public function test_cocktail_create_response(): void
     {
         $membership = $this->setupBarMembership();

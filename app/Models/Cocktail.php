@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Kami\Cocktail\Models\Concerns\HasBarAwareScope;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Kami\Cocktail\Services\CocktailCalculationService;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Kami\Cocktail\Models\Collection as CocktailCollection;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
@@ -40,7 +41,26 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         return [
             'public_at' => 'datetime',
             'public_expires_at' => 'datetime',
+            'volume_ml' => 'float',
+            'calories' => 'integer',
         ];
+    }
+
+    #[\Override]
+    protected static function booted(): void
+    {
+        static::retrieved(function (Cocktail $cocktail) {
+            $calculationService = resolve(CocktailCalculationService::class);
+
+            if ($cocktail->volume_ml === null) {
+                $cocktail->abv = $calculationService->calculateAbv($cocktail);
+                $cocktail->volume_ml = $calculationService->calculateVolume($cocktail);
+            }
+
+            if ($cocktail->calories === null) {
+                $cocktail->calories = $calculationService->calculateCalories($cocktail);
+            }
+        });
     }
 
     public function getUploadPath(): string

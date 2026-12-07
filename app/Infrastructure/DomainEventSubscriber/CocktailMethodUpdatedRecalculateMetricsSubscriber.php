@@ -10,7 +10,7 @@ use BarAssistant\Domain\Event\EventSubscriber;
 use Kami\Cocktail\Services\CocktailCalculationService;
 use BarAssistant\Domain\Cocktail\Event\CocktailMethodUpdated;
 
-final class CocktailMethodUpdatedRecalculateAbvSubscriber implements EventSubscriber
+final class CocktailMethodUpdatedRecalculateMetricsSubscriber implements EventSubscriber
 {
     public function __construct(private readonly CocktailCalculationService $cocktailCalculationService)
     {
@@ -32,6 +32,8 @@ final class CocktailMethodUpdatedRecalculateAbvSubscriber implements EventSubscr
             ->get()
             ->each(function (Cocktail $cocktail): void {
                 $cocktail->abv = $this->cocktailCalculationService->calculateAbv($cocktail);
+                $cocktail->volume_ml = $this->cocktailCalculationService->calculateVolume($cocktail);
+                $cocktail->calories = $this->cocktailCalculationService->calculateCalories($cocktail);
                 $cocktail->save();
             });
     }

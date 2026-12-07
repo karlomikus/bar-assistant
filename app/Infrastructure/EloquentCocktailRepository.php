@@ -48,6 +48,8 @@ final class EloquentCocktailRepository implements CocktailRepository
         $model->glass_id = $cocktail->getGlassId()?->value;
         $model->cocktail_method_id = $cocktail->getMethodId()?->value;
         $model->abv = $cocktail->getABV()->toFloat();
+        $model->volume_ml = $cocktail->getVolumeMl();
+        $model->calories = $cocktail->getCalories();
         $model->public_id = $cocktail->getPublicStatus()->publicId?->value;
         $model->public_at = $cocktail->getPublicStatus()->publicAt;
         $model->public_expires_at = $cocktail->getPublicStatus()->publicExpiresAt;

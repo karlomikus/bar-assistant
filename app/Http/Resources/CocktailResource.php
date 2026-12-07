@@ -42,9 +42,9 @@ use Kami\Cocktail\Services\BarCocktailInventoryService;
         new OAT\Property(property: 'updated_at', type: 'string', format: 'date-time', example: '2023-10-01T12:00:00Z', description: 'Last update date of the cocktail', nullable: true),
         new OAT\Property(property: 'method', type: CocktailMethodResource::class, description: 'Cocktail method', nullable: true),
         new OAT\Property(property: 'abv', type: 'number', format: 'float', example: 0.5, description: 'Alcohol by volume (ABV) percentage', nullable: true),
-        new OAT\Property(property: 'volume_ml', type: 'number', format: 'float', example: 200, description: 'Cocktail volume in milliliters'),
-        new OAT\Property(property: 'alcohol_units', type: 'number', format: 'float', example: 1.5, description: 'Alcohol content expressed in the bar\'s standard-drink convention: US standard drinks (14 g of pure alcohol) for `us` bars or UK units (8 g) for `uk` bars'),
-        new OAT\Property(property: 'calories', type: 'number', format: 'float', example: 150, description: 'Calories in the cocktail'),
+        new OAT\Property(property: 'volume_ml', type: 'number', format: 'float', example: 200, description: 'Persisted cocktail volume in milliliters, calculated from the ingredients and the method dilution'),
+        new OAT\Property(property: 'alcohol_units', type: 'number', format: 'float', example: 1.5, description: 'Alcohol content expressed in the bar\'s standard-drink convention: US standard drinks (14 g of pure alcohol) for `us` bars or UK units (8 g) for `uk` bars. Derived from the persisted ABV and volume'),
+        new OAT\Property(property: 'calories', type: 'integer', example: 150, description: 'Persisted calorie content of the cocktail, counting alcohol calories only'),
         new OAT\Property(property: 'created_user', type: UserBasicResource::class, description: 'User who created the cocktail'),
         new OAT\Property(property: 'updated_user', type: UserBasicResource::class, description: 'User who last updated the cocktail', nullable: true),
         new OAT\Property(property: 'in_bar_shelf', type: 'boolean', example: true, description: 'Is the cocktail in the bar\'s shelf'),
@@ -79,6 +79,9 @@ use Kami\Cocktail\Services\BarCocktailInventoryService;
         'created_at',
         'updated_at',
         'abv',
+        'volume_ml',
+        'alcohol_units',
+        'calories',
     ]
 )]
 class CocktailResource extends JsonResource
@@ -92,6 +95,8 @@ class CocktailResource extends JsonResource
     #[\Override]
     public function toArray($request)
     {
+        $calculationService = resolve(CocktailCalculationService::class);
+
         return [
             'id' => $this->id,
             'name' => $this->name,
@@ -119,9 +124,9 @@ class CocktailResource extends JsonResource
             'updated_at' => $this->updated_at?->toAtomString(),
             'method' => new CocktailMethodResource($this->whenLoaded('method')),
             'abv' => $this->abv,
-            'volume_ml' => $this->when($this->relationLoaded('ingredients'), fn () => app(CocktailCalculationService::class)->calculateVolume($this->resource)),
-            'alcohol_units' => $this->when($this->relationLoaded('method'), fn () => app(CocktailCalculationService::class)->calculateAlcoholUnits($this->resource)),
-            'calories' => $this->when($this->relationLoaded('method'), fn () => app(CocktailCalculationService::class)->calculateCalories($this->resource)),
+            'volume_ml' => $this->volume_ml,
+            'alcohol_units' => $calculationService->calculateAlcoholUnits($this->resource),
+            'calories' => $this->calories,
             'created_user' => new UserBasicResource($this->whenLoaded('createdUser')),
             'updated_user' => new UserBasicResource($this->whenLoaded('updatedUser')),
             'in_bar_shelf' => resolve(BarCocktailInventoryService::class)->isCocktailInStock($this->resource),
