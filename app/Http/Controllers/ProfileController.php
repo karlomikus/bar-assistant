@@ -10,6 +10,8 @@ use Kami\Cocktail\Models\User;
 use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Kami\Cocktail\Mail\ConfirmAccount;
 use BarAssistant\Application\User\UserService;
 use Kami\Cocktail\Services\Auth\OauthProvider;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -56,6 +58,8 @@ class ProfileController extends Controller
         $profileRequest = ProfileRequest::fromIlluminateRequest($request);
         $currentUser = $this->authenticatedUser($request);
 
+        $emailConfirmationRequired = config('bar-assistant.mail_require_confirmation') === true;
+
         try {
             $userService->updateUserProfile(new UpdateUserProfile(
                 userId: $currentUser->id,
@@ -64,7 +68,16 @@ class ProfileController extends Controller
                 theme: $profileRequest->settings?->theme,
             ));
 
-            $userService->changeEmail(new ChangeEmailRequest($currentUser->id, $profileRequest->email));
+            $emailChanged = $currentUser->email !== $profileRequest->email;
+            $userService->changeEmail(new ChangeEmailRequest(
+                userId: $currentUser->id,
+                newEmail: $profileRequest->email,
+                confirmAccount: !$emailConfirmationRequired,
+            ));
+
+            if ($emailConfirmationRequired && $emailChanged) {
+                Mail::to($profileRequest->email)->queue(new ConfirmAccount($currentUser->id, sha1($profileRequest->email)));
+            }
         } catch (EntityNotFoundException) {
             abort(404);
         }

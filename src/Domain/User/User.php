@@ -140,11 +140,17 @@ final class User implements Identity
         return $this;
     }
 
-    public function changeEmail(UserEmail $email): self
+    public function changeEmail(UserEmail $email, bool $confirmAccount = false): self
     {
         $oldEmail = $this->email;
         $this->email = $email;
-        // $this->emailVerifiedAt = null;
+
+        // Only the owner of a mailbox can confirm it, so a changed address
+        // must go through confirmation again before it can be trusted
+        if (!$oldEmail->equals($email)) {
+            $this->emailVerifiedAt = $confirmAccount ? new DateTimeImmutable() : null;
+        }
+
         $this->timestamps = $this->timestamps->updatedNow();
 
         $userId = $this->getId();

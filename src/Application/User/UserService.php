@@ -116,7 +116,7 @@ final readonly class UserService
             throw new EntityNotFoundException('User not found');
         }
 
-        $user->changeEmail(UserEmail::fromString($request->newEmail));
+        $user->changeEmail(UserEmail::fromString($request->newEmail), confirmAccount: $request->confirmAccount);
         $this->userRepository->save($user);
     }
 }
