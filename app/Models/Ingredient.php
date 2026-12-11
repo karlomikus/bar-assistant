@@ -9,8 +9,6 @@ use Laravel\Scout\Searchable;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasRating;
 use Kami\Cocktail\Models\Concerns\HasAuthors;
@@ -19,7 +17,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Kami\Cocktail\Models\Concerns\HasBarAwareScope;
 use Kami\Cocktail\Models\Relations\HasManyAncestors;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Kami\Cocktail\Exceptions\IngredientMoveException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Kami\Cocktail\Models\Relations\HasManyDescendants;
 use Kami\Cocktail\Models\ValueObjects\UnitValueObject;
@@ -282,10 +279,6 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
     #[\Override]
     public function delete(): ?bool
     {
-        foreach ($this->children as $child) {
-            $child->appendAsChildOf(null);
-        }
-
         $this->deleteImages();
         $this->deleteRatings();
 
@@ -332,58 +325,6 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         return $this->parent_ingredient_id === null;
     }
 
-    public function recursiveRebuild(): void
-    {
-        foreach ($this->children as $child) {
-            $child->appendAsChildOf($this);
-            $child->save();
-            $child->recursiveRebuild();
-        }
-    }
-
-    public function appendAsChildOf(?Ingredient $parentIngredient): self
-    {
-        // If we're moving to a root parent and we are already root, do nothing
-        if ($this->parent_ingredient_id === null && $parentIngredient === null) {
-            return $this;
-        }
-
-        // If we're moving to a descendant, throw an exception
-        // In future this could be a valid move, but for now we're just going to throw an exception
-        if ($parentIngredient && $parentIngredient->isDescendantOf($this)) {
-            throw new IngredientMoveException('Cannot move ingredient under its own descendant.');
-        }
-
-        // We want hierarchical moves to be atomic, so we need to wrap this in a transaction
-        if (!DB::connection()->getPdo()->inTransaction()) {
-            Log::warning('Ingredient move called outside of a transaction');
-        }
-
-        // Remember the old path so we can use string replace to update descendants
-        $oldPath = $this->materialized_path;
-        // Remember the original descendants since we will update the path in next step
-        // and this will change our SQL query matching
-        $descendants = $this->descendants;
-        // Update current ingredient materialized path
-        $this->withMaterializedPath($parentIngredient);
-        // Set new path that we'll use to update descendants
-        $newPath = $this->materialized_path;
-
-        foreach ($descendants as $descendant) {
-            if (!blank($oldPath)) {
-                $descendant->materialized_path = str_replace($oldPath, $newPath ?? '', $descendant->materialized_path);
-                $descendant->save();
-            }
-        }
-
-        $this->save();
-
-        // We need to refresh the parent ingredient to make sure it's relations are up to date
-        $parentIngredient?->refresh();
-
-        return $this;
-    }
-
     public function getMaterializedPathAsString(): ?string
     {
         if ($this->materialized_path === null) {
@@ -391,16 +332,6 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         }
 
         return $this->ancestors->map(fn ($i) => $i->name)->implode(' > ');
-    }
-
-    public function isDescendantOf(Ingredient $ingredient): bool
-    {
-        return $this->materialized_path && str_starts_with($this->materialized_path, $ingredient->materialized_path . $ingredient->id);
-    }
-
-    public function isAncestorOf(Ingredient $ingredient): bool
-    {
-        return $ingredient->isDescendantOf($this);
     }
 
     /**
@@ -421,26 +352,5 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         }
 
         return new UnitValueObject($this->units);
-    }
-
-    /**
-     * Sets parent ID and complete materialized path for the ingredient
-     * Does not save the ingredient
-     * Will throw exception if the ingredient has too many descendants
-     */
-    private function withMaterializedPath(?Ingredient $parentIngredient): void
-    {
-        if ($parentIngredient === null) {
-            $this->materialized_path = null;
-            $this->parent_ingredient_id = null;
-
-            return;
-        }
-
-        $path = $parentIngredient->getMaterializedPath();
-        $path = $path->append($parentIngredient->id);
-
-        $this->parent_ingredient_id = $parentIngredient->id;
-        $this->materialized_path = $path->toStringPath();
     }
 }

@@ -330,10 +330,16 @@ class CocktailServiceTest extends TestCase
         $membership = $this->setupBarMembership();
 
         $ing1 = Ingredient::factory()->for($membership->bar)->create();
-        $ing12 = Ingredient::factory()->for($membership->bar)->create();
-        $ing12->appendAsChildOf($ing1);
-        $ing123 = Ingredient::factory()->for($membership->bar)->create();
-        $ing123->appendAsChildOf($ing12);
+        $ing12 = Ingredient::factory()->for($membership->bar)->create([
+            'bar_id' => $membership->bar_id,
+            'parent_ingredient_id' => $ing1->id,
+            'materialized_path' => $ing1->id . '/',
+        ]);
+        $ing123 = Ingredient::factory()->for($membership->bar)->create([
+            'bar_id' => $membership->bar_id,
+            'parent_ingredient_id' => $ing12->id,
+            'materialized_path' => $ing1->id . '/' . $ing12->id . '/',
+        ]);
 
         $cocktail = Cocktail::factory()->for($membership->bar)->has(
             CocktailIngredient::factory()
@@ -354,10 +360,16 @@ class CocktailServiceTest extends TestCase
         $membership = $this->setupBarMembership();
 
         $ing1 = Ingredient::factory()->for($membership->bar)->create();
-        $ing12 = Ingredient::factory()->for($membership->bar)->create();
-        $ing12->appendAsChildOf($ing1);
-        $ing123 = Ingredient::factory()->for($membership->bar)->create();
-        $ing123->appendAsChildOf($ing12);
+        $ing12 = Ingredient::factory()->for($membership->bar)->create([
+            'bar_id' => $membership->bar_id,
+            'parent_ingredient_id' => $ing1->id,
+            'materialized_path' => $ing1->id . '/',
+        ]);
+        $ing123 = Ingredient::factory()->for($membership->bar)->create([
+            'bar_id' => $membership->bar_id,
+            'parent_ingredient_id' => $ing12->id,
+            'materialized_path' => $ing1->id . '/' . $ing12->id . '/',
+        ]);
 
         Cocktail::factory()->for($membership->bar)
             ->has(
