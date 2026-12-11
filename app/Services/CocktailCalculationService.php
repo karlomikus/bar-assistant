@@ -39,16 +39,17 @@ final readonly class CocktailCalculationService
     }
 
     /**
-     * Calculate standard alcohol units, using the region convention
-     * configured on the bar the cocktail belongs to.
+     * Calculate standard alcohol units, derived from the persisted ABV and
+     * volume, using the region convention configured on the bar the
+     * cocktail belongs to.
      */
     public function calculateAlcoholUnits(Cocktail $cocktail): float
     {
-        $cocktail->loadMissing(['ingredients.ingredient', 'method', 'bar']);
+        $cocktail->loadMissing('bar');
 
         return CocktailCalculator::calculateAlcoholUnits(
-            $this->calculateVolume($cocktail),
-            $this->getAbv($cocktail),
+            (float) $cocktail->volume_ml,
+            $cocktail->abv !== null ? ABV::from((float) $cocktail->abv) : null,
             $this->getStandardDrinkRegion($cocktail),
         );
     }

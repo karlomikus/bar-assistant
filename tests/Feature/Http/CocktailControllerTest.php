@@ -549,19 +549,10 @@ class CocktailControllerTest extends TestCase
         $membership = $this->setupBarMembership();
         $this->actingAs($membership->user);
 
-        $method = CocktailMethod::factory()->recycle($membership->bar)->create(['dilution_percentage' => 0]);
-        $ingredient = Ingredient::factory()->recycle($membership->bar)->create(['strength' => 40]);
-
-        $cocktail = Cocktail::factory()
-            ->recycle($membership->bar)
-            ->for($method, 'method')
-            ->has(CocktailIngredient::factory()->state([
-                'amount' => 100,
-                'units' => 'ml',
-                'optional' => false,
-                'ingredient_id' => $ingredient->id,
-            ]), 'ingredients')
-            ->create();
+        $cocktail = Cocktail::factory()->recycle($membership->bar)->create([
+            'abv' => 40.0,
+            'volume_ml' => 100.0,
+        ]);
 
         $membership->bar->settings = ['standard_drink_region' => 'uk'];
         $membership->bar->save();
