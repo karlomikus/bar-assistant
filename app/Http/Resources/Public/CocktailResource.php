@@ -9,6 +9,7 @@ use Kami\Cocktail\Models\CocktailIngredient;
 use Kami\Cocktail\Http\Resources\AmountFormats;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Kami\Cocktail\Models\CocktailIngredientSubstitute;
+use Kami\Cocktail\Services\BarCocktailInventoryService;
 
 /**
  * @mixin \Kami\Cocktail\Models\Cocktail
@@ -102,9 +103,9 @@ class CocktailResource extends JsonResource
             'utensils' => $this->utensils->pluck('name'),
             'method' => $this->method->name ?? null,
             'method_dilution_percentage' => $this->method->dilution_percentage ?? null,
-            'volume_ml' => $this->getVolume(),
+            'volume_ml' => $this->volume_ml,
             'created_at' => $this->created_at->toAtomString(),
-            'in_bar_shelf' => $this->inBarShelf(),
+            'in_bar_shelf' => resolve(BarCocktailInventoryService::class)->isCocktailInStock($this->resource),
             'abv' => $this->abv,
             'year' => $this->year,
             'author' => $this->author,

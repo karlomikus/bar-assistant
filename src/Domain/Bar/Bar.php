@@ -128,7 +128,7 @@ final class Bar implements Identity
     }
 
     /**
-     * Is the bar publically available
+     * Is the bar publicly available
      */
     public function isPublic(): bool
     {

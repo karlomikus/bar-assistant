@@ -141,7 +141,7 @@ final class IngredientQueryFilter extends QueryBuilder
 
                     // TODO: Move to sqlite LIKE ANY when supported
                     foreach ($value as $id) {
-                        $query->descendantsOf($id);
+                        $query->descendantsOf((int) $id);
                     }
                 }),
             ])
@@ -151,8 +151,6 @@ final class IngredientQueryFilter extends QueryBuilder
                 'created_at',
                 'strength',
                 AllowedSort::callback('potential_bar_shelf_cocktails', function ($query, bool $descending) use ($barMembership, $ingredientQuery) {
-                    $direction = $descending ? 'DESC' : 'ASC';
-
                     $barIngredientIds = DB::table('bar_ingredients')
                         ->where('bar_id', $barMembership->bar_id)
                         ->pluck('ingredient_id')
@@ -161,13 +159,7 @@ final class IngredientQueryFilter extends QueryBuilder
 
                     $ingredientIds = array_merge($barIngredientIds, $complexIngredientIds);
 
-                    $query->selectRaw('ingredients.*, COUNT(DISTINCT ci.cocktail_id) AS potential_cocktails_count')
-                        ->leftJoin('cocktail_ingredients AS ci', function ($join) use ($ingredientIds) {
-                            $join->on('ci.ingredient_id', '=', 'ingredients.id')
-                                ->whereNotIn('ci.ingredient_id', $ingredientIds);
-                        })
-                        ->groupBy('ingredients.id')
-                        ->orderBy('potential_cocktails_count', $direction);
+                    $query->orderByPotentialCocktailCount($ingredientIds, $descending);
                 }),
                 AllowedSort::field('total_cocktails', 'cocktails_count'),
             ])

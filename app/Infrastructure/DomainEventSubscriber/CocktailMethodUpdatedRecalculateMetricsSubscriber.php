@@ -7,10 +7,15 @@ namespace Kami\Cocktail\Infrastructure\DomainEventSubscriber;
 use Kami\Cocktail\Models\Cocktail;
 use BarAssistant\Domain\Event\DomainEvent;
 use BarAssistant\Domain\Event\EventSubscriber;
+use Kami\Cocktail\Services\CocktailCalculationService;
 use BarAssistant\Domain\Cocktail\Event\CocktailMethodUpdated;
 
-final class CocktailMethodUpdatedRecalculateAbvSubscriber implements EventSubscriber
+final readonly class CocktailMethodUpdatedRecalculateMetricsSubscriber implements EventSubscriber
 {
+    public function __construct(private CocktailCalculationService $cocktailCalculationService)
+    {
+    }
+
     public function handle(DomainEvent $event): void
     {
         if (!$event instanceof CocktailMethodUpdated) {
@@ -26,7 +31,9 @@ final class CocktailMethodUpdatedRecalculateAbvSubscriber implements EventSubscr
             ->where('cocktail_method_id', $event->methodId)
             ->get()
             ->each(function (Cocktail $cocktail): void {
-                $cocktail->abv = $cocktail->getABV();
+                $cocktail->abv = $this->cocktailCalculationService->calculateAbv($cocktail);
+                $cocktail->volume_ml = $this->cocktailCalculationService->calculateVolume($cocktail);
+                $cocktail->calories = $this->cocktailCalculationService->calculateCalories($cocktail);
                 $cocktail->save();
             });
     }

@@ -11,6 +11,7 @@ use Kami\Cocktail\Services\Image\SafeImageHttpClient;
 
 class SafeImageHttpClientTest extends TestCase
 {
+    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
     public function test_rejects_internal_and_malformed_destinations(): void
     {
         $cases = [
@@ -30,10 +31,9 @@ class SafeImageHttpClientTest extends TestCase
 
         foreach ($cases as $label => $url) {
             try {
-                (new SafeImageHttpClient())->get($url);
+                new SafeImageHttpClient()->get($url);
                 $this->fail('A request to "' . $url . '" must not be attempted (' . $label . ').');
             } catch (ImageFetchException) {
-                $this->addToAssertionCount(1);
             }
         }
     }
@@ -42,21 +42,20 @@ class SafeImageHttpClientTest extends TestCase
     {
         $this->expectException(ImageFetchException::class);
 
-        (new SafeImageHttpClient())->get('http://does-not-exist.invalid/secret.png');
+        new SafeImageHttpClient()->get('http://does-not-exist.invalid/secret.png');
     }
 
+    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
     public function test_allowlisted_host_bypasses_private_range_check(): void
     {
         config(['bar-assistant.image_fetch.allowed_hosts' => ['127.0.0.1']]);
 
         try {
-            (new SafeImageHttpClient())->get('http://127.0.0.1:1/x.png');
+            new SafeImageHttpClient()->get('http://127.0.0.1:1/x.png');
             $this->fail('A closed local port must not resolve to a successful fetch.');
         } catch (ImageFetchException $e) {
             $this->fail('Allowlisted hosts must not be rejected by the private range check: ' . $e->getMessage());
         } catch (Throwable) {
-            // The guard passed and the connection attempt failed as expected (nothing listens on port 1).
-            $this->addToAssertionCount(1);
         }
     }
 }

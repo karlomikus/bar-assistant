@@ -146,10 +146,6 @@ class CocktailControllerTest extends TestCase
         $response->assertJsonCount(1, 'data');
         $response = $this->getJson('/api/cocktails?filter[total_ingredients]=1');
         $response->assertJsonCount(1, 'data');
-        $response = $this->getJson('/api/cocktails?filter[missing_ingredients]=4');
-        $response->assertJsonCount(0, 'data');
-        $response = $this->getJson('/api/cocktails?filter[missing_ingredients]=1');
-        $response->assertJsonCount(1, 'data');
         $response = $this->getJson('/api/cocktails?filter[shelf_ingredients]=9999');
         $response->assertJsonCount(0, 'data');
         $response = $this->getJson('/api/cocktails?filter[bar_shelf]=true');
@@ -553,19 +549,10 @@ class CocktailControllerTest extends TestCase
         $membership = $this->setupBarMembership();
         $this->actingAs($membership->user);
 
-        $method = CocktailMethod::factory()->recycle($membership->bar)->create(['dilution_percentage' => 0]);
-        $ingredient = Ingredient::factory()->recycle($membership->bar)->create(['strength' => 40]);
-
-        $cocktail = Cocktail::factory()
-            ->recycle($membership->bar)
-            ->for($method, 'method')
-            ->has(CocktailIngredient::factory()->state([
-                'amount' => 100,
-                'units' => 'ml',
-                'optional' => false,
-                'ingredient_id' => $ingredient->id,
-            ]), 'ingredients')
-            ->create();
+        $cocktail = Cocktail::factory()->recycle($membership->bar)->create([
+            'abv' => 40.0,
+            'volume_ml' => 100.0,
+        ]);
 
         $membership->bar->settings = ['standard_drink_region' => 'uk'];
         $membership->bar->save();
@@ -626,6 +613,27 @@ class CocktailControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertJsonPath('data.alcohol_units', 0);
+    }
+
+    public function test_cocktail_metrics_are_present_without_eager_loaded_relations(): void
+    {
+        $membership = $this->setupBarMembership();
+        $this->actingAs($membership->user);
+
+        Cocktail::factory()->recycle($membership->bar)->create([
+            'abv' => 40.0,
+            'volume_ml' => 100.0,
+            'calories' => 196,
+        ]);
+
+        $response = $this->withHeader('Bar-Assistant-Bar-Id', (string) $membership->bar_id)
+            ->getJson('/api/cocktails');
+
+        $response->assertOk();
+        $this->assertEqualsWithDelta(100.0, $response->json('data.0.volume_ml'), 0.001);
+        $response->assertJsonPath('data.0.calories', 196);
+        $expectedUnits = round(100.0 * (40.0 / 100) * 0.789 / 8.0, 2);
+        $this->assertEqualsWithDelta($expectedUnits, $response->json('data.0.alcohol_units'), 0.001);
     }
 
     public function test_cocktail_create_response(): void

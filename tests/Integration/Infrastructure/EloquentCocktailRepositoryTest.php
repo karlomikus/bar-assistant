@@ -104,6 +104,8 @@ class EloquentCocktailRepositoryTest extends TestCase
             'public_expires_at' => '2020-02-01 00:00:00',
             'parent_cocktail_id' => $parentCocktail->id,
             'abv' => 40.91,
+            'volume_ml' => 33.0,
+            'calories' => 94,
             'year' => 2020,
         ]);
 

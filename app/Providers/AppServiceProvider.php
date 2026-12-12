@@ -12,10 +12,11 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\ServiceProvider;
 use BarAssistant\Domain\DomainEventDispatcher;
+use Kami\Cocktail\Services\BarCocktailInventoryService;
 use Kami\Cocktail\Infrastructure\DomainEventSubscriber\CleanupUserAnonymizedSubscriber;
 use Kami\Cocktail\Infrastructure\DomainEventSubscriber\ClearPublicCocktailsCacheSubscriber;
 use Kami\Cocktail\Infrastructure\DomainEventSubscriber\GlassUpdatedSearchReindexSubscriber;
-use Kami\Cocktail\Infrastructure\DomainEventSubscriber\CocktailMethodUpdatedRecalculateAbvSubscriber;
+use Kami\Cocktail\Infrastructure\DomainEventSubscriber\CocktailMethodUpdatedRecalculateMetricsSubscriber;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
     public function register()
     {
         Cashier::ignoreRoutes();
+
+        // Scoped (per-request) so cached shelf cocktail IDs never leak between requests
+        $this->app->scoped(BarCocktailInventoryService::class);
     }
 
     /**
@@ -68,7 +72,7 @@ class AppServiceProvider extends ServiceProvider
 
         DomainEventDispatcher::instance()->subscribe(app(GlassUpdatedSearchReindexSubscriber::class));
         DomainEventDispatcher::instance()->subscribe(app(ClearPublicCocktailsCacheSubscriber::class));
-        DomainEventDispatcher::instance()->subscribe(app(CocktailMethodUpdatedRecalculateAbvSubscriber::class));
+        DomainEventDispatcher::instance()->subscribe(app(CocktailMethodUpdatedRecalculateMetricsSubscriber::class));
         DomainEventDispatcher::instance()->subscribe(app(CleanupUserAnonymizedSubscriber::class));
 
         if (DB::getDriverName() === 'sqlite') {

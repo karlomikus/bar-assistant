@@ -103,6 +103,7 @@ class FromDataPack
             $this->importBaseCocktails($dataDisk, $bar, $user, $mediaMode, $catalogVersion, $existingResourcePolicy);
         }
 
+        $bar->catalog_version = $catalogVersion;
         $bar->setStatus(BarStatusEnum::Active)->save();
 
         if (!empty(config('scout.driver'))) {
