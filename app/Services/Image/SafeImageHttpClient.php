@@ -15,7 +15,7 @@ use Kami\Cocktail\Exceptions\ImageFetchException;
 /**
  * Fetches untrusted image URLs while restricting access to internal networks.
  *
- * Hostnames are resolved before the connection and the validated address is
+ * Hostnames are resolved before the connection and the validated addresses are
  * pinned in cURL to prevent DNS rebinding. Redirects are followed manually
  * and every hop is re-validated against the same rules. The configured proxy
  * is intentionally not used because it may resolve destinations independently.
@@ -45,16 +45,21 @@ final class SafeImageHttpClient
         $response = null;
 
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
-            [$host, $port, $address] = $this->resolveDestination($url);
-            $resolvedAddress = str_contains($address, ':') ? '[' . $address . ']' : $address;
+            [$host, $port, $addresses] = $this->resolveDestination($url);
+            $resolvedAddresses = array_map(
+                static fn (string $address): string => str_contains($address, ':') ? '[' . $address . ']' : $address,
+                $addresses,
+            );
+            $resolveHost = str_contains($host, ':') ? '[' . $host . ']' : $host;
 
-            // Pin the validated address for direct connections so cURL cannot resolve it again.
+            // Pin all validated addresses for direct connections so cURL cannot resolve the host again,
+            // while still allowing IPv4/IPv6 fallback across the validated records.
             $response = Http::setHandler(new CurlHandler())
                 ->withOptions([
                     'allow_redirects' => false,
                     'decode_content' => false,
                     'proxy' => '',
-                    'curl' => [CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $resolvedAddress]],
+                    'curl' => [CURLOPT_RESOLVE => [$resolveHost . ':' . $port . ':' . implode(',', $resolvedAddresses)]],
                     'progress' => static function (int $total, int $downloaded): void {
                         if ($downloaded > self::MAX_RESPONSE_BYTES) {
                             throw new ImageFetchException('Image response exceeds the maximum size.');
@@ -94,7 +99,7 @@ final class SafeImageHttpClient
      * Hosts can be explicitly allowed with the `IMAGE_FETCH_ALLOWED_HOSTS` option
      * so self-hosted instances can fetch images from private networks.
      *
-     * @return array{string, int, string} Hostname, port, and validated IP address to pin
+     * @return array{string, int, non-empty-list<string>} Hostname, port, and validated IP addresses to pin
      * @throws ImageFetchException if the URL or any resolved address is unsafe
      */
     private function resolveDestination(string $url): array
@@ -142,7 +147,7 @@ final class SafeImageHttpClient
             throw new ImageFetchException('Unable to resolve image URL hostname.');
         }
 
-        return [$host, $port, $validatedAddresses[0]];
+        return [$host, $port, array_values(array_unique($validatedAddresses))];
     }
 
     /**
