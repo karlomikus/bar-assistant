@@ -3,9 +3,15 @@
 - Added `GET /ingredients/{idOrSlug}/similar` endpoint that returns a ranked list of ingredients similar to the given one, scored from taste descriptors, ingredient family, distillery, origin, strength and substitution links
 - Bars now store the recipe catalog (datapack) version used during import, and the server version endpoint now reports `latest_catalog_version`
 - Basic ingredient payloads now include `color` and `category`
+- Cocktails now store computed volume and calories, included in cocktail API responses and recalculated when the cocktail or its method changes
+
+## Changes
+- Changing your email address now requires confirming the new address again before it can be trusted — when mail confirmation is enabled, a confirmation mail is sent to the new address and the account stays unverified until it's confirmed
 
 ## Fixes
 - Added missing authorization checks on cocktail and ingredient reviews — a review can now only be modified when it belongs to the cocktail or ingredient being accessed
+- Scraper and image fetching now validate all resolved DNS addresses instead of only the first one (#662)
+- Bar maintenance now recalculates and saves cocktail ABV, volume and calories
 
 # v6.16.0
 ## New
