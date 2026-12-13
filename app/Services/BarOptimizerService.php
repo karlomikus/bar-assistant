@@ -15,6 +15,7 @@ final readonly class BarOptimizerService
 {
     public function __construct(
         private IngredientService $ingredientRepository,
+        private CocktailCalculationService $cocktailCalculationService,
     ) {
     }
 
@@ -29,14 +30,15 @@ final readonly class BarOptimizerService
         $this->ingredientRepository->rebuildMaterializedPath($barId);
         Log::info('[' . $barId . '] Finished rebuilding materialized path for ingredients.');
 
-        // Cocktail::where('bar_id', $barId)->with('ingredients.ingredient')->chunk(50, function ($cocktails) {
-        //     foreach ($cocktails as $cocktail) {
-        //         $calculatedAbv = $cocktail->getABV();
-        //         $cocktail->abv = $calculatedAbv;
-        //         $cocktail->save();
-        //     }
-        // });
-        // Log::info('[' . $barId . '] Finished updating cocktail ABVs.');
+        Cocktail::where('bar_id', $barId)->with('ingredients.ingredient')->chunk(50, function ($cocktails) {
+            foreach ($cocktails as $cocktail) {
+                $cocktail->abv = $this->cocktailCalculationService->calculateAbv($cocktail);
+                $cocktail->volume_ml = $this->cocktailCalculationService->calculateVolume($cocktail);
+                $cocktail->calories = $this->cocktailCalculationService->calculateCalories($cocktail);
+                $cocktail->save();
+            }
+        });
+        Log::info('[' . $barId . '] Finished updating cocktail ABVs, volumes and calories.');
 
         // Find the most used unit per ingredient
         $unitsPerIngredient = DB::table('cocktail_ingredients')

@@ -8,13 +8,16 @@ use Illuminate\Console\Command;
 use Kami\Cocktail\Models\Cocktail;
 use Illuminate\Support\Facades\Artisan;
 use Kami\Cocktail\Services\Image\ImageCleanupService;
+use Kami\Cocktail\Services\CocktailCalculationService;
 
-#[\Illuminate\Console\Attributes\Description('This will remove unused images, update missing ABVs, fix ingredient sort and refresh cache')]
+#[\Illuminate\Console\Attributes\Description('This will remove unused images, update missing ABVs, volumes and calories, fix ingredient sort and refresh cache')]
 #[\Illuminate\Console\Attributes\Signature('bar:maintenance {barId}')]
 class BarMaintenance extends Command
 {
-    public function __construct(private readonly ImageCleanupService $imageCleanupService)
-    {
+    public function __construct(
+        private readonly ImageCleanupService $imageCleanupService,
+        private readonly CocktailCalculationService $cocktailCalculationService,
+    ) {
         parent::__construct();
     }
 
@@ -27,11 +30,13 @@ class BarMaintenance extends Command
     {
         $barId = (int) $this->argument('barId');
 
-        $this->info('Updating cocktail ABVs...');
+        $this->info('Updating cocktail ABVs, volumes and calories...');
         Cocktail::where('bar_id', $barId)->with('ingredients.ingredient')->chunk(50, function ($cocktails) {
             foreach ($cocktails as $cocktail) {
-                $calculatedAbv = $cocktail->getABV();
+                $calculatedAbv = $this->cocktailCalculationService->calculateAbv($cocktail);
                 $cocktail->abv = $calculatedAbv;
+                $cocktail->volume_ml = $this->cocktailCalculationService->calculateVolume($cocktail);
+                $cocktail->calories = $this->cocktailCalculationService->calculateCalories($cocktail);
                 $cocktail->save();
             }
         });

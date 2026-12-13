@@ -38,10 +38,14 @@ final class ScraperHttpClient
             throw new ScraperMissingException('The cURL extension is required for safe scraping.');
         }
 
-        [$host, $port, $address] = $this->resolveDestination($url);
-        $resolvedAddress = str_contains($address, ':') ? '[' . $address . ']' : $address;
-        // Pin the validated address for direct connections so cURL cannot resolve it again.
-        $curlOptions = [CURLOPT_RESOLVE => [$host . ':' . $port . ':' . $resolvedAddress]];
+        [$host, $port, $addresses] = $this->resolveDestination($url);
+        $resolvedAddresses = array_map(
+            static fn (string $address): string => str_contains($address, ':') ? '[' . $address . ']' : $address,
+            $addresses,
+        );
+        // Pin all validated addresses for direct connections so cURL cannot resolve the host again,
+        // while still allowing IPv4/IPv6 fallback across the validated records.
+        $curlOptions = [CURLOPT_RESOLVE => [$host . ':' . $port . ':' . implode(',', $resolvedAddresses)]];
         $proxy = config('bar-assistant.scraping_client.proxy');
         if ($proxy) {
             Log::warning('Scraping through a proxy may bypass destination address checks; configure the proxy to block non-public addresses.');
@@ -88,7 +92,7 @@ final class ScraperHttpClient
      * Additional IPv6 transition and multicast ranges are blocked because they
      * can route traffic to addresses that would otherwise be rejected.
      *
-     * @return array{string, int, string} Hostname, default port, and validated IP to pin
+     * @return array{string, int, non-empty-list<string>} Hostname, default port, and validated IPs to pin
      * @throws ScraperMissingException if the URL or any resolved address is unsafe
      */
     private function resolveDestination(string $url): array
@@ -141,6 +145,6 @@ final class ScraperHttpClient
             }
         }
 
-        return [$host, $port, $addresses[0]];
+        return [$host, $port, array_values(array_unique($addresses))];
     }
 }

@@ -25,7 +25,7 @@ class EloquentRecommendationRepositoryTest extends TestCase
         CocktailFavorite::factory()->for($cocktails->first())->for($barMembership)->create();
         $cocktails[1]->rate(3, $barMembership->user_id);
 
-        $repository = new EloquentRecommendationRepository();
+        $repository = $this->app->make(EloquentRecommendationRepository::class);
         $results = $repository->getApplicableCocktails(new MemberId($barMembership->id));
 
         $this->assertCount(8, $results);
@@ -48,7 +48,7 @@ class EloquentRecommendationRepositoryTest extends TestCase
         $cocktail2->rate(1, $barMembership->user_id);
         $cocktail3->rate(1, $barMembership->user_id);
 
-        $repository = new EloquentRecommendationRepository();
+        $repository = $this->app->make(EloquentRecommendationRepository::class);
         $results = $repository->getNegativeTags(new MemberId($barMembership->id));
 
         $this->assertCount(1, $results);
@@ -72,7 +72,7 @@ class EloquentRecommendationRepositoryTest extends TestCase
         CocktailFavorite::factory()->for($cocktail2)->for($barMembership)->create();
         CocktailFavorite::factory()->for($cocktail3)->for($barMembership)->create();
 
-        $repository = new EloquentRecommendationRepository();
+        $repository = $this->app->make(EloquentRecommendationRepository::class);
         $results = $repository->getFavoriteTags(new MemberId($barMembership->id));
 
         $this->assertCount(3, $results);
@@ -97,7 +97,7 @@ class EloquentRecommendationRepositoryTest extends TestCase
         CocktailFavorite::factory()->for($cocktail2)->for($barMembership)->create();
         CocktailFavorite::factory()->for($cocktail3)->for($barMembership)->create();
 
-        $repository = new EloquentRecommendationRepository();
+        $repository = $this->app->make(EloquentRecommendationRepository::class);
         $results = $repository->getFavoriteIngredients(new MemberId($barMembership->id));
 
         $this->assertCount(2, $results);

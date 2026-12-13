@@ -11,7 +11,6 @@ use BarAssistant\Domain\Bar\BarId;
 use BarAssistant\Domain\Common\ABV;
 use BarAssistant\Domain\Common\Name;
 use BarAssistant\Domain\Common\Slug;
-use BarAssistant\Domain\Common\Unit;
 use BarAssistant\Domain\User\UserId;
 use BarAssistant\Domain\Image\ImageId;
 use BarAssistant\Domain\Common\Authors;
@@ -149,44 +148,17 @@ final class Cocktail implements Identity
 
     public function getABV(): ABV
     {
-        if ($this->dilution === null) {
-            return ABV::from(0.0);
-        }
-
-        $amountUsed = 0.0;
-        $alcoholVolume = 0.0;
-        foreach ($this->ingredients as $ingredient) {
-            $volumeInMl = self::getIngredientVolumeInMl($ingredient);
-            if ($volumeInMl === null) {
-                continue;
-            }
-
-            $amountUsed += $volumeInMl;
-            $alcoholVolume += ($volumeInMl * $ingredient->abv->toFloat()) / 100;
-        }
-
-        $afterDilution = ($amountUsed * $this->dilution->toDecimal()) + $amountUsed;
-
-        if ($afterDilution <= 0) {
-            return ABV::from(0.0);
-        }
-
-        return ABV::from(round(($alcoholVolume / $afterDilution) * 100, 2));
+        return CocktailCalculator::calculateAbv($this->ingredients, $this->dilution) ?? ABV::from(0.0);
     }
 
-    private static function getIngredientVolumeInMl(CocktailIngredient $ingredient): ?float
+    public function getVolumeMl(): float
     {
-        $amountWithUnits = $ingredient->amountWithUnits;
+        return CocktailCalculator::calculateVolume($this->ingredients, $this->dilution);
+    }
 
-        if ($amountWithUnits->units->isTopup()) {
-            return Unit::TOPUP_VOLUME_ML;
-        }
-
-        if ($amountWithUnits->units->getAsEnum() === null) {
-            return null;
-        }
-
-        return $amountWithUnits->convertTo(Unit::from('ml'))->amountMin;
+    public function getCalories(): int
+    {
+        return CocktailCalculator::calculateCalories($this->getVolumeMl(), $this->getABV());
     }
 
     public function addIngredient(CocktailIngredient $ingredient): self

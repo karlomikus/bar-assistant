@@ -9,6 +9,6 @@ use OpenApi\Attributes as OAT;
 #[OAT\Schema(required: ['content'])]
 class ReviewRequest
 {
-    #[OAT\Property(example: 'A great cocktail, well balanced.')]
+    #[OAT\Property(type: 'string', maxLength: 5000, example: 'A great cocktail, well balanced.')]
     public string $content;
 }

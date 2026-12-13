@@ -9,24 +9,20 @@ use Laravel\Scout\Searchable;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Database\Eloquent\Builder;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasRating;
 use Kami\Cocktail\Models\Concerns\HasAuthors;
 use Kami\Cocktail\Models\Concerns\IsExternalized;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Kami\Cocktail\Models\Concerns\HasBarAwareScope;
 use Kami\Cocktail\Models\Relations\HasManyAncestors;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Kami\Cocktail\Exceptions\IngredientMoveException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Kami\Cocktail\Models\Relations\HasManyDescendants;
 use Kami\Cocktail\Models\ValueObjects\UnitValueObject;
 use Kami\Cocktail\Models\ValueObjects\MaterializedPath;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 
 #[\Illuminate\Database\Eloquent\Attributes\Fillable([
     'name',
@@ -37,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
     'color',
     'parent_ingredient_id',
 ])]
+#[UseEloquentBuilder(IngredientBuilder::class)]
 class Ingredient extends BaseModel implements UploadableInterface, IsExternalized
 {
     /** @use \Illuminate\Database\Eloquent\Factories\HasFactory<\Database\Factories\IngredientFactory> */
@@ -256,14 +253,7 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
      */
     public function getCanBeSubstitutedWithIngredients(): Collection
     {
-        return Ingredient::query()
-            ->select('ingredients.*')
-            ->distinct()
-            ->from('cocktail_ingredient_substitutes')
-            ->join('cocktail_ingredients', 'cocktail_ingredients.id', 'cocktail_ingredient_substitutes.cocktail_ingredient_id')
-            ->join('ingredients', 'ingredients.id', 'cocktail_ingredient_substitutes.ingredient_id')
-            ->where('cocktail_ingredients.ingredient_id', $this->id)
-            ->get();
+        return Ingredient::query()->substitutableFor($this->id)->get();
     }
 
     /**
@@ -289,10 +279,6 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
     #[\Override]
     public function delete(): ?bool
     {
-        foreach ($this->children as $child) {
-            $child->appendAsChildOf(null);
-        }
-
         $this->deleteImages();
         $this->deleteRatings();
 
@@ -339,58 +325,6 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         return $this->parent_ingredient_id === null;
     }
 
-    public function recursiveRebuild(): void
-    {
-        foreach ($this->children as $child) {
-            $child->appendAsChildOf($this);
-            $child->save();
-            $child->recursiveRebuild();
-        }
-    }
-
-    public function appendAsChildOf(?Ingredient $parentIngredient): self
-    {
-        // If we're moving to a root parent and we are already root, do nothing
-        if ($this->parent_ingredient_id === null && $parentIngredient === null) {
-            return $this;
-        }
-
-        // If we're moving to a descendant, throw an exception
-        // In future this could be a valid move, but for now we're just going to throw an exception
-        if ($parentIngredient && $parentIngredient->isDescendantOf($this)) {
-            throw new IngredientMoveException('Cannot move ingredient under its own descendant.');
-        }
-
-        // We want hierarchical moves to be atomic, so we need to wrap this in a transaction
-        if (!DB::connection()->getPdo()->inTransaction()) {
-            Log::warning('Ingredient move called outside of a transaction');
-        }
-
-        // Remember the old path so we can use string replace to update descendants
-        $oldPath = $this->materialized_path;
-        // Remember the original descendants since we will update the path in next step
-        // and this will change our SQL query matching
-        $descendants = $this->descendants;
-        // Update current ingredient materialized path
-        $this->withMaterializedPath($parentIngredient);
-        // Set new path that we'll use to update descendants
-        $newPath = $this->materialized_path;
-
-        foreach ($descendants as $descendant) {
-            if (!blank($oldPath)) {
-                $descendant->materialized_path = str_replace($oldPath, $newPath ?? '', $descendant->materialized_path);
-                $descendant->save();
-            }
-        }
-
-        $this->save();
-
-        // We need to refresh the parent ingredient to make sure it's relations are up to date
-        $parentIngredient?->refresh();
-
-        return $this;
-    }
-
     public function getMaterializedPathAsString(): ?string
     {
         if ($this->materialized_path === null) {
@@ -398,16 +332,6 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         }
 
         return $this->ancestors->map(fn ($i) => $i->name)->implode(' > ');
-    }
-
-    public function isDescendantOf(Ingredient $ingredient): bool
-    {
-        return $this->materialized_path && str_starts_with($this->materialized_path, $ingredient->materialized_path . $ingredient->id);
-    }
-
-    public function isAncestorOf(Ingredient $ingredient): bool
-    {
-        return $ingredient->isDescendantOf($this);
     }
 
     /**
@@ -428,112 +352,5 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         }
 
         return new UnitValueObject($this->units);
-    }
-
-    /**
-     * @param Builder<self> $query
-     */
-    #[Scope]
-    public function onShoppingList(Builder $query, int $barMembershipId): void
-    {
-        $query->join('user_shopping_lists', 'user_shopping_lists.ingredient_id', '=', 'ingredients.id')
-            ->where('user_shopping_lists.bar_membership_id', $barMembershipId);
-    }
-
-    /**
-     * @param Builder<self> $query
-     */
-    #[Scope]
-    public function inUserShelf(Builder $query, int $barMembershipId): void
-    {
-        $query->join('user_ingredients', 'user_ingredients.ingredient_id', '=', 'ingredients.id')
-            ->where('user_ingredients.bar_membership_id', $barMembershipId);
-    }
-
-    /**
-     * @param Builder<self> $query
-     */
-    #[Scope]
-    public function onlyRootIngredients(Builder $query, int $barId): void
-    {
-        $query->whereNull('parent_ingredient_id')->whereExists(function ($query) use ($barId) {
-            $query->select('1')
-                ->from('ingredients as children')
-                ->where('children.bar_id', $barId)
-                ->whereColumn('children.parent_ingredient_id', 'ingredients.id');
-        });
-    }
-
-    /**
-     * @param Builder<self> $query
-     */
-    #[Scope]
-    public function descendantsOf(Builder $query, int $ingredientId): void
-    {
-        $query->orWhere('ingredients.materialized_path', 'LIKE', function ($query) use ($ingredientId) {
-            $query->selectRaw("COALESCE(materialized_path, '') || id || '/%'")
-                ->from('ingredients')
-                ->where('id', $ingredientId);
-        });
-    }
-
-    /**
-     * Include ratings information
-     *
-     * @param Builder<self> $query
-     * @param int $userId
-     * @return Builder<self>
-     */
-    #[\Illuminate\Database\Eloquent\Attributes\Scope]
-    protected function withRatings(Builder $query, int $userId): Builder
-    {
-        $this->loadMissing('ratings');
-
-        return $query->addSelect([
-            'average_rating' => Rating::selectRaw('AVG(rating)')
-                ->whereColumn('rateable_id', 'ingredients.id')
-                ->whereColumn('rateable_type', Ingredient::class),
-            'user_rating' => Rating::select('rating')
-                ->whereColumn('rateable_id', 'ingredients.id')
-                ->whereColumn('rateable_type', Ingredient::class)
-                ->where('bar_memberships.user_id', $userId)
-                ->join('bar_memberships', 'bar_memberships.id', '=', 'ratings.bar_membership_id'),
-        ]);
-    }
-
-    /**
-     * @param Builder<self> $query
-     */
-    #[\Illuminate\Database\Eloquent\Attributes\Scope]
-    protected function withInBarShelfColumn(Builder $query): void
-    {
-        $query
-            ->leftJoin('bar_ingredients AS bi', function ($join) {
-                $join->on('ingredients.id', '=', 'bi.ingredient_id')
-                    ->on('ingredients.bar_id', '=', 'bi.bar_id');
-            })
-            ->addSelect(DB::raw('CASE WHEN bi.id IS NOT NULL THEN true ELSE false END AS in_bar_shelf'))
-            ->groupBy('ingredients.id');
-    }
-
-    /**
-     * Sets parent ID and complete materialized path for the ingredient
-     * Does not save the ingredient
-     * Will throw exception if the ingredient has too many descendants
-     */
-    private function withMaterializedPath(?Ingredient $parentIngredient): void
-    {
-        if ($parentIngredient === null) {
-            $this->materialized_path = null;
-            $this->parent_ingredient_id = null;
-
-            return;
-        }
-
-        $path = $parentIngredient->getMaterializedPath();
-        $path = $path->append($parentIngredient->id);
-
-        $this->parent_ingredient_id = $parentIngredient->id;
-        $this->materialized_path = $path->toStringPath();
     }
 }

@@ -40,11 +40,12 @@ class ReviewController extends Controller
     {
         $cocktail = Cocktail::findOrFail($id);
 
-        if ($request->user()->cannot('review', $cocktail)) {
+        $user = $request->user();
+        if ($user === null || $user->cannot('review', $cocktail)) {
             abort(403);
         }
 
-        $perPage = (int) $request->query('per_page', '15');
+        $perPage = max(1, min(100, (int) $request->query('per_page', '15')));
 
         $reviews = CocktailReview::queryReviewsForCocktail($id)->paginate(perPage: $perPage);
 
@@ -59,18 +60,21 @@ class ReviewController extends Controller
             new OAT\JsonContent(ref: BAO\Schemas\ReviewRequest::class),
         ]
     ))]
-    #[BAO\SuccessfulResponse]
+    #[BAO\SuccessfulResponse(response: 201)]
+    #[OAT\Response(response: 409, description: 'A review for this cocktail already exists')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
+    #[BAO\ValidationFailedResponse]
     public function store(ReviewRequest $request, int $id): Response
     {
         $cocktail = Cocktail::findOrFail($id);
 
-        if ($request->user()->cannot('review', $cocktail)) {
+        $user = $request->user();
+        if ($user === null || $user->cannot('review', $cocktail)) {
             abort(403);
         }
 
-        $barMembership = $request->user()->getBarMembership((int) $cocktail->bar_id);
+        $barMembership = $user->getBarMembership((int) $cocktail->bar_id);
         if ($barMembership === null) {
             abort(403);
         }
@@ -79,13 +83,13 @@ class ReviewController extends Controller
             $this->reviewService->createReview(new CreateReviewRequest(
                 barMembershipId: $barMembership->id,
                 cocktailId: $cocktail->id,
-                content: $request->input('content'),
+                content: (string) $request->input('content'),
             ));
         } catch (\BarAssistant\Application\Review\Exception\ReviewAlreadyExistsException) {
             abort(409, 'A review for this cocktail already exists.');
         }
 
-        return new Response();
+        return new Response(null, 201);
     }
 
     #[OAT\Delete(path: '/cocktails/{id}/reviews/{reviewId}', tags: ['Reviews'], operationId: 'deleteCocktailReview', description: 'Delete a review for a single cocktail', summary: 'Delete cocktail review', parameters: [
@@ -104,7 +108,8 @@ class ReviewController extends Controller
             abort(404);
         }
 
-        if ($request->user()->cannot('delete', [$review, $cocktail])) {
+        $user = $request->user();
+        if ($user === null || $user->cannot('delete', [$review, $cocktail])) {
             abort(403);
         }
 

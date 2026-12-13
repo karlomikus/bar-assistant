@@ -7,6 +7,7 @@ namespace Kami\Cocktail\Models\ValueObjects;
 use Kami\Cocktail\Models\MenuCocktail;
 use Kami\Cocktail\Models\MenuIngredient;
 use Kami\Cocktail\Models\Enums\MenuItemTypeEnum;
+use Kami\Cocktail\Services\BarCocktailInventoryService;
 
 readonly class MenuItem
 {
@@ -39,7 +40,7 @@ readonly class MenuItem
             publicId: $menuCocktail->cocktail->public_id,
             image: $thumbnail,
             slug: $menuCocktail->cocktail->slug,
-            inShelf: $menuCocktail->cocktail->inBarShelf(),
+            inShelf: resolve(BarCocktailInventoryService::class)->isCocktailInStock($menuCocktail->cocktail),
             isBarInventoryAware: $menuCocktail->is_bar_inventory_aware,
         );
     }

@@ -101,7 +101,13 @@ class MemberController extends Controller
         $roleId = $request->integer('role_id');
         $email = $request->string('email')->toString();
 
-        $user = User::where('email', $email)->first();
+        $userQuery = User::where('email', $email);
+        if (config('bar-assistant.mail_require_confirmation') === true) {
+            // Never grant bar access to an account whose current mailbox is unconfirmed
+            $userQuery->whereNotNull('email_verified_at');
+        }
+
+        $user = $userQuery->first();
         if ($user === null) {
             abort(404);
         }

@@ -5495,6 +5495,83 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/APIError' }
                 type: object
+  '/ingredients/{idOrSlug}/similar':
+    get:
+      tags:
+        - Ingredients
+      summary: 'Show similar ingredients'
+      description: 'Shows a ranked list of ingredients similar to the given one. Similarity is scored from taste descriptors, ingredient family (parent), distillery, origin, strength and substitution links in cocktail recipes. Returns up to 5 ingredients by default.'
+      operationId: showSimilarIngredients
+      parameters:
+        -
+          name: idOrSlug
+          in: path
+          description: 'Database id or slug of a resource'
+          required: true
+          schema:
+            type: string
+        -
+          name: limit
+          in: query
+          description: 'Maximum number of similar ingredients to return'
+          schema:
+            type: integer
+            default: 5
+            maximum: 50
+      responses:
+        '200':
+          description: 'Successful response'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                required:
+                  - data
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/IngredientBasic' } }
+                type: object
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '404':
+          description: 'Resource record not found.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
   '/ingredients/{id}/tree':
     get:
       tags:
@@ -8751,7 +8828,7 @@ paths:
             schema:
               $ref: '#/components/schemas/ReviewRequest'
       responses:
-        '200':
+        '201':
           description: 'Successful response'
           headers:
             x-ratelimit-limit:
@@ -8762,6 +8839,8 @@ paths:
               description: 'Remaining number of attempts.'
               schema:
                 type: integer
+        '409':
+          description: 'A review for this cocktail already exists'
         '403':
           description: 'You are not authorized for this action.'
           headers:
@@ -8796,6 +8875,21 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/APIError' }
                 type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
   '/cocktails/{id}/reviews/{reviewId}':
     delete:
       tags:
@@ -10509,6 +10603,7 @@ components:
         - settings
         - search_host
         - search_token
+        - catalog_version
         - created_at
         - updated_at
         - access
@@ -10556,6 +10651,12 @@ components:
             - string
             - 'null'
           example: my.test.com
+        catalog_version:
+          description: 'Version of the starter media catalog the bar was last synced with'
+          type:
+            - string
+            - 'null'
+          example: 2026.08.21
         search_token:
           description: "Auth token used to access the bar's search engine"
           type:
@@ -11018,6 +11119,9 @@ components:
         - created_at
         - updated_at
         - abv
+        - volume_ml
+        - alcohol_units
+        - calories
       properties:
         id:
           description: 'Cocktail ID'
@@ -11154,19 +11258,18 @@ components:
           format: float
           example: 0.5
         volume_ml:
-          description: 'Cocktail volume in milliliters'
+          description: 'Persisted cocktail volume in milliliters, calculated from the ingredients and the method dilution'
           type: number
           format: float
           example: 200
         alcohol_units:
-          description: "Alcohol content expressed in the bar's standard-drink convention: US standard drinks (14 g of pure alcohol) for `us` bars or UK units (8 g) for `uk` bars"
+          description: "Alcohol content expressed in the bar's standard-drink convention: US standard drinks (14 g of pure alcohol) for `us` bars or UK units (8 g) for `uk` bars. Derived from the persisted ABV and volume"
           type: number
           format: float
           example: 1.5
         calories:
-          description: 'Calories in the cocktail'
-          type: number
-          format: float
+          description: 'Persisted calorie content of the cocktail, counting alcohol calories only'
+          type: integer
           example: 150
         created_user:
           $ref: '#/components/schemas/UserBasic'
@@ -11571,6 +11674,18 @@ components:
           description: 'The name of the ingredient'
           type: string
           example: Gin
+        color:
+          description: 'The color of the ingredient'
+          type:
+            - string
+            - 'null'
+          example: '#FFFFFF'
+        category:
+          description: 'The category of the ingredient'
+          type:
+            - string
+            - 'null'
+          example: 'Spirits > Gin'
         image:
           $ref: '#/components/schemas/Image'
           description: 'Main resource image'
@@ -13831,6 +13946,7 @@ components:
       properties:
         content:
           type: string
+          maxLength: 5000
           example: 'A great cocktail, well balanced.'
       type: object
     ServerVersion:
@@ -13840,6 +13956,7 @@ components:
         - search_host
         - search_version
         - latest_version
+        - latest_catalog_version
         - is_latest
         - is_password_login_enabled
         - is_ai_enabled
@@ -13854,6 +13971,12 @@ components:
           description: 'Latest version available on GitHub'
           type: string
           example: 3.1.0
+        latest_catalog_version:
+          description: 'Latest released version of the default datapack catalog, or null when not available'
+          type:
+            - string
+            - 'null'
+          example: 2026.08.21
         is_latest:
           description: 'Whether the server is running the latest version'
           type: boolean

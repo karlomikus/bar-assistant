@@ -8,7 +8,6 @@ use Spatie\Sluggable\HasSlug;
 use Laravel\Scout\EngineManager;
 use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Facades\Log;
-use Kami\Cocktail\Services\CocktailService;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasAuthors;
 use Kami\Cocktail\Models\Enums\BarStatusEnum;
@@ -197,21 +196,6 @@ class Bar extends BaseModel implements UploadableInterface
         return 'ingredients/' . $this->id . '/';
     }
 
-    /**
-     * @return array<int>
-     */
-    public function getShelfCocktailsOnce(): array
-    {
-        return once(function () {
-            $cocktailRepo = resolve(CocktailService::class);
-            $userShelfIngredients = $this->shelfIngredients->pluck('ingredient_id')->toArray();
-
-            return $cocktailRepo->getCocktailsByIngredients(
-                ingredientIds: $userShelfIngredients,
-                barId: $this->id,
-            )->values()->toArray();
-        });
-    }
     protected function casts(): array
     {
         return [

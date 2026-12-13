@@ -25,6 +25,10 @@ class IngredientReviewPolicy
 
     private function isAuthorOrAdmin(User $user, IngredientReview $review, Ingredient $ingredient): bool
     {
+        if ($review->getIngredientId() !== $ingredient->id) {
+            return false;
+        }
+
         $membership = $user->getBarMembership((int) $ingredient->bar_id);
 
         if ($membership === null) {

@@ -11,6 +11,7 @@ use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\Enums\FilterOperator;
+use Kami\Cocktail\Services\BarCocktailInventoryService;
 
 /**
  * @extends \Spatie\QueryBuilder\QueryBuilder<Cocktail>
@@ -55,7 +56,7 @@ final class PublicCocktailQueryFilter extends QueryBuilder
                 }),
                 AllowedFilter::callback('bar_shelf', function ($query, $value) use ($bar) {
                     if ($value === true) {
-                        $query->whereIn('cocktails.id', $bar->getShelfCocktailsOnce());
+                        $query->whereIn('cocktails.id', resolve(BarCocktailInventoryService::class)->getInStockCocktails($bar));
                     }
                 }),
                 AllowedFilter::operator('abv', FilterOperator::DYNAMIC),

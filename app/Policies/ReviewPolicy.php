@@ -15,6 +15,10 @@ class ReviewPolicy
 
     public function update(User $user, Review $review, Cocktail $cocktail): bool
     {
+        if ($review->getCocktailId() !== $cocktail->id) {
+            return false;
+        }
+
         $membership = $user->getBarMembership($cocktail->bar_id);
 
         return $membership !== null
@@ -23,6 +27,10 @@ class ReviewPolicy
 
     public function delete(User $user, Review $review, Cocktail $cocktail): bool
     {
+        if ($review->getCocktailId() !== $cocktail->id) {
+            return false;
+        }
+
         $membership = $user->getBarMembership($cocktail->bar_id);
 
         if ($membership === null) {

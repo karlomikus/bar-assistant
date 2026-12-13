@@ -13,14 +13,19 @@ use BarAssistant\Domain\Cocktail\CocktailId;
 use BarAssistant\Domain\Ingredient\IngredientId;
 use BarAssistant\Domain\Recommendation\WeightedTag;
 use BarAssistant\Domain\Recommendation\AbvBucketStat;
+use Kami\Cocktail\Services\CocktailCalculationService;
 use BarAssistant\Domain\Recommendation\CocktailTagCount;
 use BarAssistant\Domain\Recommendation\UserAbvPreference;
 use BarAssistant\Domain\Recommendation\WeightedIngredient;
 use BarAssistant\Domain\Recommendation\CocktailWithDetails;
 use BarAssistant\Domain\Recommendation\RecommendationRepository;
 
-final class EloquentRecommendationRepository implements RecommendationRepository
+final readonly class EloquentRecommendationRepository implements RecommendationRepository
 {
+    public function __construct(private CocktailCalculationService $cocktailCalculationService)
+    {
+    }
+
     public function getApplicableCocktails(MemberId $memberId): array
     {
         $barMembership = BarMembership::findOrFail($memberId->value);
@@ -192,7 +197,7 @@ final class EloquentRecommendationRepository implements RecommendationRepository
         $abvValues = Cocktail::whereIn('id', $preferredCocktailIds)
             ->with('method', 'ingredients.ingredient')
             ->get()
-            ->map(fn (Cocktail $cocktail) => $cocktail->getABV())
+            ->map(fn (Cocktail $cocktail) => $this->cocktailCalculationService->calculateAbv($cocktail))
             ->filter(fn (?float $abv) => $abv !== null)
             ->values();
 

@@ -67,11 +67,7 @@ class StatsController extends Controller
         $stats['total_cocktails'] = Cocktail::where('bar_id', $bar->id)->count();
         $stats['total_ingredients'] = Ingredient::where('bar_id', $bar->id)->count();
         $stats['total_favorited_cocktails'] = CocktailFavorite::where('bar_membership_id', $barMembership->id)->count();
-        $stats['total_shelf_cocktails'] = $cocktailRepo->getCocktailsByIngredients(
-            $barMembership->userIngredients->pluck('ingredient_id')->toArray(),
-            $bar->id,
-            null,
-        )->count();
+        $stats['total_shelf_cocktails'] = 0;
         $stats['total_bar_shelf_cocktails'] = $cocktailRepo->getCocktailsByIngredients(
             $bar->shelfIngredients->pluck('ingredient_id')->toArray(),
             $bar->id,

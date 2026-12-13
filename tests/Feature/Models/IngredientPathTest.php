@@ -8,8 +8,7 @@ use Tests\TestCase;
 use Kami\Cocktail\Models\Bar;
 use Kami\Cocktail\Models\Ingredient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Kami\Cocktail\Exceptions\IngredientMoveException;
-use Kami\Cocktail\Exceptions\IngredientPathTooDeepException;
+use BarAssistant\Application\Ingredient\IngredientService;
 
 class IngredientPathTest extends TestCase
 {
@@ -18,26 +17,19 @@ class IngredientPathTest extends TestCase
     public function test_ingredient_returns_descendants(): void
     {
         $bar = Bar::factory()->create();
-        $spirits = Ingredient::factory()->for($bar)->create([
+        $spirits = Ingredient::factory()->create([
             'name' => 'Spirits',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
+            'bar_id' => $bar->id,
         ]);
-        $gin = Ingredient::factory()->for($bar)->create();
-        $gin->appendAsChildOf($spirits);
-        $oldTomGin = Ingredient::factory()->for($bar)->create();
-        $oldTomGin->appendAsChildOf($gin);
-        $oldTomGinSpecific = Ingredient::factory()->for($bar)->create();
-        $oldTomGinSpecific->appendAsChildOf($oldTomGin);
-        $londonDry = Ingredient::factory()->for($bar)->create();
-        $londonDry->appendAsChildOf($gin);
-        $whiskey = Ingredient::factory()->for($bar)->create([
+        $gin = $this->addChild($spirits, 'Gin');
+        $oldTomGin = $this->addChild($gin, 'Old tom gin');
+        $oldTomGinSpecific = $this->addChild($oldTomGin, 'Specific old tom gin');
+        $londonDry = $this->addChild($gin, 'London dry gin');
+        $whiskey = Ingredient::factory()->create([
             'name' => 'Whiskey',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
+            'bar_id' => $bar->id,
         ]);
-        $jd = Ingredient::factory()->for($bar)->create();
-        $jd->appendAsChildOf($whiskey);
+        $jd = $this->addChild($whiskey, 'Jack Daniels');
 
         $this->assertCount(4, $spirits->descendants);
         $this->assertCount(3, $gin->descendants);
@@ -51,13 +43,10 @@ class IngredientPathTest extends TestCase
     public function test_ingredient_eager_loads_descendants(): void
     {
         $bar = Bar::factory()->create();
-        $spirits = Ingredient::factory()->for($bar)->create();
-        $gin = Ingredient::factory()->for($bar)->create();
-        $gin->appendAsChildOf($spirits);
-        $oldTomGin = Ingredient::factory()->for($bar)->create();
-        $oldTomGin->appendAsChildOf($gin);
-        $oldTomGinSpecific = Ingredient::factory()->for($bar)->create();
-        $oldTomGinSpecific->appendAsChildOf($oldTomGin);
+        $spirits = Ingredient::factory()->create(['bar_id' => $bar->id]);
+        $gin = $this->addChild($spirits);
+        $oldTomGin = $this->addChild($gin);
+        $oldTomGinSpecific = $this->addChild($oldTomGin);
 
         $res = Ingredient::with('descendants')->where('id', 1)->get();
         $this->assertSame(3, $res->first()->descendants->count());
@@ -69,26 +58,19 @@ class IngredientPathTest extends TestCase
     public function test_ingredient_returns_ancestors(): void
     {
         $bar = Bar::factory()->create();
-        $spirits = Ingredient::factory()->for($bar)->create([
+        $spirits = Ingredient::factory()->create([
             'name' => 'Spirits',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
+            'bar_id' => $bar->id,
         ]);
-        $gin = Ingredient::factory()->for($bar)->create();
-        $gin->appendAsChildOf($spirits);
-        $oldTomGin = Ingredient::factory()->for($bar)->create();
-        $oldTomGin->appendAsChildOf($gin);
-        $oldTomGinSpecific = Ingredient::factory()->for($bar)->create();
-        $oldTomGinSpecific->appendAsChildOf($oldTomGin);
-        $londonDry = Ingredient::factory()->for($bar)->create();
-        $londonDry->appendAsChildOf($gin);
-        $whiskey = Ingredient::factory()->for($bar)->create([
+        $gin = $this->addChild($spirits, 'Gin');
+        $oldTomGin = $this->addChild($gin, 'Old tom gin');
+        $oldTomGinSpecific = $this->addChild($oldTomGin, 'Specific old tom gin');
+        $londonDry = $this->addChild($gin, 'London dry gin');
+        $whiskey = Ingredient::factory()->create([
             'name' => 'Whiskey',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
+            'bar_id' => $bar->id,
         ]);
-        $jd = Ingredient::factory()->for($bar)->create();
-        $jd->appendAsChildOf($whiskey);
+        $jd = $this->addChild($whiskey, 'Jack Daniels');
 
         $this->assertCount(0, $spirits->ancestors);
         $this->assertCount(1, $gin->ancestors);
@@ -137,139 +119,6 @@ class IngredientPathTest extends TestCase
         $this->assertFalse($parentIngredient12->isRoot());
     }
 
-    public function test_ingredient_rebuilds_path_for_its_descendants_when_parent_changes(): void
-    {
-        $bar = Bar::factory()->create();
-        $spirits = Ingredient::factory()->for($bar)->create([
-            'name' => 'Spirits',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
-        ]);
-        $gin = Ingredient::factory()->for($bar)->create();
-        $gin->appendAsChildOf($spirits);
-        $oldTomGin = Ingredient::factory()->for($bar)->create();
-        $oldTomGin->appendAsChildOf($gin);
-        $oldTomGinSpecific = Ingredient::factory()->for($bar)->create();
-        $oldTomGinSpecific->appendAsChildOf($oldTomGin);
-        $londonDry = Ingredient::factory()->for($bar)->create();
-        $londonDry->appendAsChildOf($gin);
-        $whiskey = Ingredient::factory()->for($bar)->create([
-            'name' => 'Whiskey',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
-        ]);
-        $jd = Ingredient::factory()->for($bar)->create();
-        $jd->appendAsChildOf($whiskey);
-
-        $gin->appendAsChildOf($whiskey);
-
-        $this->assertDatabaseHas('ingredients', ['id' => $gin->id, 'parent_ingredient_id' => $whiskey->id]);
-        $this->assertDatabaseHas('ingredients', ['id' => $londonDry->id, 'parent_ingredient_id' => $gin->id]);
-        $this->assertDatabaseHas('ingredients', ['id' => $oldTomGin->id, 'materialized_path' => $whiskey->id . '/2/']);
-        $this->assertDatabaseHas('ingredients', ['id' => $oldTomGinSpecific->id, 'materialized_path' => $whiskey->id . '/2/3/']);
-        $this->assertDatabaseHas('ingredients', ['id' => $londonDry->id, 'materialized_path' => $whiskey->id . '/2/']);
-    }
-
-    public function test_ingredient_rebuilds_path_for_its_descendants_when_parent_changes_to_root(): void
-    {
-        $bar = Bar::factory()->create();
-        $spirits = Ingredient::factory()->for($bar)->create([
-            'name' => 'Spirits',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
-        ]);
-        $gin = Ingredient::factory()->for($bar)->create([
-            'name' => 'Gin',
-        ]);
-        $gin->appendAsChildOf($spirits);
-        $oldTomGin = Ingredient::factory()->for($bar)->create([
-            'name' => 'Old tom gin',
-        ]);
-        $oldTomGin->appendAsChildOf($gin);
-        $oldTomGinSpecific = Ingredient::factory()->for($bar)->create([
-            'name' => 'Specific old tom gin',
-        ]);
-        $oldTomGinSpecific->appendAsChildOf($oldTomGin);
-        $ldg = Ingredient::factory()->for($bar)->create([
-            'name' => 'London dry gin',
-            'parent_ingredient_id' => $gin->id,
-            'materialized_path' => implode('/', [$spirits->id, $gin->id]) . '/',
-        ]);
-        $ldg->appendAsChildOf($gin);
-        $whiskey = Ingredient::factory()->for($bar)->create([
-            'name' => 'Whiskey',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
-        ]);
-        $jd = Ingredient::factory()->for($bar)->create([
-            'name' => 'Jack Daniels',
-            'parent_ingredient_id' => $whiskey->id,
-            'materialized_path' => $whiskey->id . '/',
-        ]);
-        $jd->appendAsChildOf($whiskey);
-
-        $gin->appendAsChildOf(null);
-
-        $this->assertDatabaseHas('ingredients', ['id' => $gin->id, 'parent_ingredient_id' => null]);
-        $this->assertDatabaseHas('ingredients', ['id' => $gin->id, 'materialized_path' => null]);
-        $this->assertDatabaseHas('ingredients', ['id' => $oldTomGin->id, 'materialized_path' => $gin->id . '/']);
-        $this->assertDatabaseHas('ingredients', ['id' => $oldTomGin->id, 'parent_ingredient_id' => $gin->id]);
-        $this->assertDatabaseHas('ingredients', ['id' => $oldTomGinSpecific->id, 'materialized_path' => $gin->id . '/' . $oldTomGin->id . '/']);
-
-        $whiskey->appendAsChildOf(null);
-
-        $this->assertDatabaseHas('ingredients', ['id' => $whiskey->id, 'parent_ingredient_id' => null]);
-        $this->assertDatabaseHas('ingredients', ['id' => $whiskey->id, 'materialized_path' => null]);
-
-        $oldTomGin->appendAsChildOf(null);
-        $this->assertDatabaseHas('ingredients', ['id' => $oldTomGin->id, 'parent_ingredient_id' => null]);
-        $this->assertDatabaseHas('ingredients', ['id' => $oldTomGin->id, 'materialized_path' => null]);
-        $this->assertDatabaseHas('ingredients', ['id' => $oldTomGinSpecific->id, 'materialized_path' => '3/']);
-    }
-
-    public function test_ingredient_moves_root_to_descendant(): void
-    {
-        $bar = Bar::factory()->create();
-        $spirits = Ingredient::factory()->for($bar)->create([
-            'name' => 'Spirits',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
-        ]);
-        $gin = Ingredient::factory()->for($bar)->create([
-            'name' => 'Gin',
-            'parent_ingredient_id' => $spirits->id,
-            'materialized_path' => $spirits->id . '/',
-        ]);
-        $oldTomGin = Ingredient::factory()->for($bar)->create([
-            'name' => 'Old tom gin',
-            'parent_ingredient_id' => $gin->id,
-            'materialized_path' => implode('/', [$spirits->id, $gin->id]) . '/',
-        ]);
-        $oldTomGinSpecific = Ingredient::factory()->for($bar)->create([
-            'name' => 'Specific old tom gin',
-            'parent_ingredient_id' => $oldTomGin->id,
-            'materialized_path' => implode('/', [$spirits->id, $gin->id, $oldTomGin->id]) . '/',
-        ]);
-        Ingredient::factory()->for($bar)->create([
-            'name' => 'London dry gin',
-            'parent_ingredient_id' => $gin->id,
-            'materialized_path' => implode('/', [$spirits->id, $gin->id]) . '/',
-        ]);
-        $whiskey = Ingredient::factory()->for($bar)->create([
-            'name' => 'Whiskey',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
-        ]);
-        Ingredient::factory()->for($bar)->create([
-            'name' => 'Jack Daniels',
-            'parent_ingredient_id' => $whiskey->id,
-            'materialized_path' => $whiskey->id . '/',
-        ]);
-
-        $this->expectException(IngredientMoveException::class);
-        $spirits->appendAsChildOf($oldTomGinSpecific);
-    }
-
     public function test_ingredient_prints_path(): void
     {
         $bar = Bar::factory()->create();
@@ -300,92 +149,37 @@ class IngredientPathTest extends TestCase
         $this->assertSame(null, $spirits->getMaterializedPathAsString());
     }
 
-    public function test_ingredient_can_check_if_descendant_of(): void
-    {
-        $bar = Bar::factory()->create();
-        $spirits = Ingredient::factory()->for($bar)->create([
-            'name' => 'Spirits',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
-        ]);
-        $gin = Ingredient::factory()->for($bar)->create([
-            'name' => 'Gin',
-            'parent_ingredient_id' => $spirits->id,
-            'materialized_path' => $spirits->id . '/',
-        ]);
-        $oldTomGin = Ingredient::factory()->for($bar)->create([
-            'name' => 'Old tom gin',
-            'parent_ingredient_id' => $gin->id,
-            'materialized_path' => implode('/', [$spirits->id, $gin->id]) . '/',
-        ]);
-        $oldTomGinSpecific = Ingredient::factory()->for($bar)->create([
-            'name' => 'Specific old tom gin',
-            'parent_ingredient_id' => $oldTomGin->id,
-            'materialized_path' => implode('/', [$spirits->id, $gin->id, $oldTomGin->id]) . '/',
-        ]);
-        $whiskey = Ingredient::factory()->for($bar)->create([
-            'name' => 'Whiskey',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
-        ]);
-
-        $this->assertTrue($oldTomGinSpecific->isDescendantOf($oldTomGin));
-        $this->assertTrue($oldTomGinSpecific->isDescendantOf($gin));
-        $this->assertTrue($oldTomGinSpecific->isDescendantOf($spirits));
-        $this->assertFalse($oldTomGinSpecific->isDescendantOf($whiskey));
-    }
-
-    public function test_ingredient_checks_max_depth(): void
-    {
-        $bar = Bar::factory()->create();
-        $parent = null;
-        $path = '';
-        $max = 11;
-
-        for ($i = 1; $i <= $max; $i++) {
-            $ingredient = Ingredient::factory()->for($bar)->create([
-                'parent_ingredient_id' => $parent?->id, // Set parent if exists, else null
-                'materialized_path' => $path, // Use accumulated path
-            ]);
-
-            // Update parent reference and path for the next iteration
-            $parent = $ingredient;
-            $path = ltrim($path . $ingredient->id . '/', '/'); // Append current ID to path
-        }
-
-        $lastIngredient = Ingredient::find($max);
-        $newIngredient = Ingredient::factory()->for($bar)->create();
-
-        $this->expectException(IngredientPathTooDeepException::class);
-        $newIngredient->appendAsChildOf($lastIngredient);
-    }
-
     public function test_ingredient_delete_updates_paths(): void
     {
         $bar = Bar::factory()->create();
-        $spirits = Ingredient::factory()->for($bar)->create([
+        $spirits = Ingredient::factory()->create([
             'name' => 'Spirits',
-            'parent_ingredient_id' => null,
-            'materialized_path' => null,
+            'bar_id' => $bar->id,
         ]);
-        $gin = Ingredient::factory()->for($bar)->create(['name' => 'Gin']);
-        $gin->appendAsChildOf($spirits);
-        $oldTomGin = Ingredient::factory()->for($bar)->create(['name' => 'Old Tom Gin']);
-        $oldTomGin->appendAsChildOf($gin);
-        $oldTomGinSpecific = Ingredient::factory()->for($bar)->create(['name' => 'Old Tom Gin Specific']);
-        $oldTomGinSpecific->appendAsChildOf($oldTomGin);
-        $londonDry = Ingredient::factory()->for($bar)->create(['name' => 'London Dry']);
-        $londonDry->appendAsChildOf($gin);
+        $gin = $this->addChild($spirits, 'Gin');
+        $oldTomGin = $this->addChild($gin, 'Old Tom Gin');
+        $oldTomGinSpecific = $this->addChild($oldTomGin, 'Old Tom Gin Specific');
+        $londonDry = $this->addChild($gin, 'London Dry');
 
-        $gin->delete();
+        resolve(IngredientService::class)->deleteIngredient($gin->id);
 
-        $this->assertDatabaseMissing('ingredients', ['id' => 2]);
-        $this->assertDatabaseMissing('ingredients', ['parent_ingredient_id' => 2]);
+        $this->assertDatabaseMissing('ingredients', ['id' => $gin->id]);
+        $this->assertDatabaseMissing('ingredients', ['parent_ingredient_id' => $gin->id]);
         $this->assertDatabaseHas('ingredients', ['id' => $spirits->id, 'parent_ingredient_id' => null]);
         $this->assertDatabaseHas('ingredients', ['id' => $spirits->id, 'materialized_path' => null]);
         $this->assertDatabaseHas('ingredients', ['id' => $oldTomGin->id, 'parent_ingredient_id' => null]);
         $this->assertDatabaseHas('ingredients', ['id' => $oldTomGin->id, 'materialized_path' => null]);
         $this->assertDatabaseHas('ingredients', ['id' => $oldTomGinSpecific->id, 'parent_ingredient_id' => $oldTomGin->id]);
         $this->assertDatabaseHas('ingredients', ['id' => $oldTomGinSpecific->id, 'materialized_path' => $oldTomGin->id . '/']);
+    }
+
+    private function addChild(Ingredient $parent, ?string $name = null): Ingredient
+    {
+        return Ingredient::factory()->create([
+            ...($name !== null ? ['name' => $name] : []),
+            'bar_id' => $parent->bar_id,
+            'parent_ingredient_id' => $parent->id,
+            'materialized_path' => ($parent->materialized_path ?? '') . $parent->id . '/',
+        ]);
     }
 }

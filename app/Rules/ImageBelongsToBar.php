@@ -9,9 +9,9 @@ use Kami\Cocktail\Models\Bar;
 use Kami\Cocktail\Models\Image;
 use Illuminate\Contracts\Validation\ValidationRule;
 
-final class ImageBelongsToBar implements ValidationRule
+final readonly class ImageBelongsToBar implements ValidationRule
 {
-    public function __construct(private readonly ?int $barId, private readonly int $userId)
+    public function __construct(private ?int $barId, private int $userId)
     {
     }
 
