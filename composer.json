@@ -40,6 +40,7 @@
         "zircote/swagger-php": "^5.0"
     },
     "require-dev": {
+        "baer-software/larabeacon": "^3.6",
         "driftingly/rector-laravel": "^2.1",
         "fakerphp/faker": "^1.9.1",
         "fruitcake/laravel-debugbar": "^4.4",
