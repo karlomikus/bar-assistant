@@ -2946,6 +2946,708 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/APIError' }
                 type: object
+  /cocktails/workshops:
+    get:
+      tags:
+        - Workshop
+      summary: 'List workshop drafts'
+      description: 'List all workshop drafts owned by the current bar member'
+      operationId: listCocktailWorkshops
+      parameters:
+        -
+          name: Bar-Assistant-Bar-Id
+          in: header
+          description: 'Database id of a bar.'
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'Successful response'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                required:
+                  - data
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/CocktailWorkshop' } }
+                type: object
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+    post:
+      tags:
+        - Workshop
+      summary: 'Create workshop draft'
+      description: 'Create a new workshop draft owned by the current bar member'
+      operationId: saveCocktailWorkshop
+      parameters:
+        -
+          name: Bar-Assistant-Bar-Id
+          in: header
+          description: 'Database id of a bar.'
+          required: false
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CocktailWorkshopRequest'
+      responses:
+        '201':
+          description: 'Successful response'
+          headers:
+            Location:
+              description: 'URL of the new resource'
+              schema:
+                type: string
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  /cocktails/workshops/analyze:
+    post:
+      tags:
+        - Workshop
+      summary: 'Analyze workshop draft'
+      description: 'Stateless live analysis of an unsaved workshop draft: metrics, similar cocktails and co-occurrence ingredient suggestions'
+      operationId: analyzeCocktailWorkshop
+      parameters:
+        -
+          name: Bar-Assistant-Bar-Id
+          in: header
+          description: 'Database id of a bar.'
+          required: false
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CocktailWorkshopAnalyzeRequest'
+      responses:
+        '200':
+          description: 'Successful response'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                required:
+                  - data
+                properties:
+                  data: { $ref: '#/components/schemas/CocktailWorkshopAnalysis' }
+                type: object
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  '/cocktails/workshops/{id}':
+    get:
+      tags:
+        - Workshop
+      summary: 'Show workshop draft'
+      description: 'Show a specific workshop draft with ingredients, method, glass and iterations'
+      operationId: getCocktailWorkshop
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Database id of a resource'
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'Successful response'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                required:
+                  - data
+                properties:
+                  data: { $ref: '#/components/schemas/CocktailWorkshop' }
+                type: object
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '404':
+          description: 'Resource record not found.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+    put:
+      tags:
+        - Workshop
+      summary: 'Update workshop draft'
+      description: 'Update a workshop draft metadata and ingredients'
+      operationId: updateCocktailWorkshop
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Database id of a resource'
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CocktailWorkshopRequest'
+      responses:
+        '200':
+          description: 'Successful response'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                required:
+                  - data
+                properties:
+                  data: { $ref: '#/components/schemas/CocktailWorkshop' }
+                type: object
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '404':
+          description: 'Resource record not found.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+    delete:
+      tags:
+        - Workshop
+      summary: 'Delete workshop draft'
+      description: 'Delete a workshop draft and all of its trial iterations'
+      operationId: deleteCocktailWorkshop
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Database id of a resource'
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: 'Successful response'
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '404':
+          description: 'Resource record not found.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+  '/cocktails/workshops/{id}/iterations':
+    post:
+      tags:
+        - Workshop
+      summary: 'Log workshop trial iteration'
+      description: 'Log an immutable snapshot of the current draft spec as a new trial version'
+      operationId: logCocktailWorkshopIteration
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Database id of a resource'
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CocktailWorkshopIterationRequest'
+      responses:
+        '200':
+          description: 'Successful response'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                required:
+                  - data
+                properties:
+                  data: { $ref: '#/components/schemas/CocktailWorkshop' }
+                type: object
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '404':
+          description: 'Resource record not found.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  '/cocktails/workshops/{id}/iterations/{iterationId}':
+    put:
+      tags:
+        - Workshop
+      summary: 'Update workshop trial iteration'
+      description: 'Update a trial iteration tasting notes or rating'
+      operationId: updateCocktailWorkshopIteration
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Database id of a resource'
+          required: true
+          schema:
+            type: integer
+        -
+          name: iterationId
+          in: path
+          description: 'Iteration version'
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CocktailWorkshopIterationRequest'
+      responses:
+        '200':
+          description: 'Successful response'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                required:
+                  - data
+                properties:
+                  data: { $ref: '#/components/schemas/CocktailWorkshop' }
+                type: object
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '404':
+          description: 'Resource record not found.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+    delete:
+      tags:
+        - Workshop
+      summary: 'Delete workshop trial iteration'
+      description: 'Delete a trial iteration from the workshop draft'
+      operationId: deleteCocktailWorkshopIteration
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Database id of a resource'
+          required: true
+          schema:
+            type: integer
+        -
+          name: iterationId
+          in: path
+          description: 'Iteration version'
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: 'Successful response'
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '404':
+          description: 'Resource record not found.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+  '/cocktails/workshops/{id}/promote':
+    post:
+      tags:
+        - Workshop
+      summary: 'Promote workshop draft to cocktail'
+      description: 'Save the workshop draft as a real cocktail and link it back to the draft'
+      operationId: promoteCocktailWorkshop
+      parameters:
+        -
+          name: id
+          in: path
+          description: 'Database id of a resource'
+          required: true
+          schema:
+            type: integer
+      responses:
+        '201':
+          description: 'Successful response'
+          headers:
+            Location:
+              description: 'URL of the new cocktail'
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { properties: { id: { type: integer, example: 123 }, slug: { type: string, example: my-negroni-riff-1 } }, type: object }
+                type: object
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '404':
+          description: 'Resource record not found.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
   /collections:
     get:
       tags:
@@ -11347,6 +12049,364 @@ components:
             - 'null'
           example: 'American Bar, London'
       type: object
+    CocktailWorkshopAnalysis:
+      description: 'Live analysis result of a cocktail workshop draft'
+      required:
+        - metrics
+        - similar_cocktails
+        - suggested_ingredients
+      properties:
+        metrics:
+          properties:
+            abv:
+              description: 'Null when no method (dilution) is selected'
+              type:
+                - number
+                - 'null'
+              format: float
+              example: 24.5
+            volume_ml:
+              description: 'Total volume before dilution'
+              type: number
+              format: float
+              example: 105
+            diluted_volume_ml:
+              type: number
+              format: float
+              example: 126
+            alcohol_units:
+              type: number
+              format: float
+              example: 2.4
+            calories:
+              type: integer
+              example: 165
+            ratio_bar:
+              type: array
+              items:
+                properties:
+                  ingredient_id: { type: [integer, 'null'] }
+                  name: { type: string }
+                  color: { type: [string, 'null'], example: '#f0a30a' }
+                  volume_ml: { type: number, format: float, example: 45 }
+                  percentage: { type: number, format: float, example: 42.8 }
+                type: object
+            trace_ingredients:
+              description: 'Ingredients with non-convertible units (dashes, drops, ...) not included in the ratio bar'
+              type: array
+              items:
+                properties:
+                  ingredient_id: { type: [integer, 'null'] }
+                  name: { type: string }
+                  amount: { type: number, format: float, example: 2 }
+                  units: { type: string, example: dash }
+                type: object
+            glass_fit:
+              properties:
+                glass_volume_ml:
+                  type: number
+                  format: float
+                  example: 240
+                diluted_volume_ml:
+                  type: number
+                  format: float
+                  example: 126
+                fill_percentage:
+                  type: number
+                  format: float
+                  example: 52.5
+                status:
+                  type: string
+                  enum: [under, good, overflow]
+              type:
+                - object
+                - 'null'
+            taste_descriptors:
+              type: array
+              items:
+                type: string
+            missing_from_shelf_ingredient_ids:
+              type: array
+              items:
+                type: integer
+          type: object
+        similar_cocktails:
+          type: array
+          items:
+            properties:
+              cocktail_id:
+                type: integer
+                example: 42
+              name:
+                type: string
+                example: Negroni
+              score:
+                type: number
+                format: float
+                example: 0.8732
+              shared_ingredient_ids:
+                type: array
+                items:
+                  type: integer
+              missing_from_draft:
+                description: 'Ingredient IDs of the matched cocktail that are not in the draft'
+                type: array
+                items:
+                  type: integer
+              extra_in_draft:
+                description: 'Draft ingredient IDs not present in the matched cocktail'
+                type: array
+                items:
+                  type: integer
+            type: object
+        suggested_ingredients:
+          type: array
+          items:
+            properties:
+              ingredient_id:
+                type: integer
+                example: 12
+              name:
+                type: string
+                example: 'Angostura Bitters'
+              score:
+                type: number
+                format: float
+                example: 1.51
+              typical_amount:
+                type:
+                  - number
+                  - 'null'
+                format: float
+                example: 15
+              typical_units:
+                type:
+                  - string
+                  - 'null'
+                example: ml
+              root_category_id:
+                type:
+                  - integer
+                  - 'null'
+              root_category_name:
+                type:
+                  - string
+                  - 'null'
+                example: Bitters
+              in_bar_shelf:
+                type: boolean
+            type: object
+      type: object
+    CocktailWorkshopIngredient:
+      description: 'Cocktail workshop draft ingredient line'
+      required:
+        - id
+        - ingredient_id
+        - amount
+        - units
+        - sort
+        - optional
+      properties:
+        id:
+          type: integer
+          example: 1
+        ingredient_id:
+          description: 'Null for unfilled template slots'
+          type:
+            - integer
+            - 'null'
+        amount:
+          type: number
+          format: float
+          example: 45
+        units:
+          type: string
+          example: ml
+        sort:
+          type: integer
+          example: 1
+        optional:
+          type: boolean
+        note:
+          type:
+            - string
+            - 'null'
+        ingredient:
+          oneOf:
+            -
+              $ref: '#/components/schemas/IngredientBasic'
+            -
+              type: 'null'
+      type: object
+    CocktailWorkshopIteration:
+      description: 'Immutable trial snapshot of a workshop draft'
+      required:
+        - id
+        - version
+        - ingredients_snapshot
+        - created_at
+      properties:
+        id:
+          type: integer
+          example: 1
+        version:
+          type: integer
+          example: 1
+        cocktail_method_id:
+          type:
+            - integer
+            - 'null'
+        glass_id:
+          type:
+            - integer
+            - 'null'
+        abv:
+          type:
+            - number
+            - 'null'
+          format: float
+          example: 24.5
+        volume_ml:
+          type:
+            - number
+            - 'null'
+          format: float
+          example: 135
+        rating:
+          type:
+            - number
+            - 'null'
+          format: float
+          maximum: 5
+          minimum: 0.5
+          example: 4
+        tasting_notes:
+          type:
+            - string
+            - 'null'
+        ingredients_snapshot:
+          type: array
+          items:
+            properties:
+              ingredient_id:
+                type:
+                  - integer
+                  - 'null'
+              ingredient_name:
+                type:
+                  - string
+                  - 'null'
+              amount:
+                type: number
+                format: float
+              units:
+                type: string
+              sort:
+                type: integer
+              optional:
+                type: boolean
+              note:
+                type:
+                  - string
+                  - 'null'
+            type: object
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      type: object
+    CocktailWorkshop:
+      description: 'Cocktail workshop draft resource'
+      required:
+        - id
+        - name
+        - ingredients
+        - iterations_count
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: 'My Negroni Riff'
+        notes:
+          type:
+            - string
+            - 'null'
+        cocktail_method_id:
+          type:
+            - integer
+            - 'null'
+        glass_id:
+          type:
+            - integer
+            - 'null'
+        parent_cocktail_id:
+          type:
+            - integer
+            - 'null'
+        promoted_cocktail_id:
+          description: 'Set once the draft has been saved as a real cocktail'
+          type:
+            - integer
+            - 'null'
+        template_key:
+          type:
+            - string
+            - 'null'
+        method:
+          oneOf:
+            -
+              $ref: '#/components/schemas/CocktailMethod'
+            -
+              type: 'null'
+        glass:
+          oneOf:
+            -
+              $ref: '#/components/schemas/Glass'
+            -
+              type: 'null'
+        parent_cocktail:
+          oneOf:
+            -
+              $ref: '#/components/schemas/CocktailBasic'
+            -
+              type: 'null'
+        promoted_cocktail:
+          oneOf:
+            -
+              $ref: '#/components/schemas/CocktailBasic'
+            -
+              type: 'null'
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/CocktailWorkshopIngredient'
+        iterations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CocktailWorkshopIteration'
+        iterations_count:
+          type: integer
+          example: 3
+        access:
+          properties:
+            can_edit:
+              type: boolean
+            can_delete:
+              type: boolean
+          type: object
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      type: object
     Collection:
       description: 'Collection resource'
       required:
@@ -13455,6 +14515,114 @@ components:
             - 'null'
           example: 'American Bar, London'
       type: object
+    CocktailWorkshopAnalyzeRequest:
+      properties:
+        cocktail_method_id:
+          type:
+            - integer
+            - 'null'
+          example: 1
+        glass_id:
+          type:
+            - integer
+            - 'null'
+          example: 1
+        only_bar_shelf:
+          description: 'Only suggest ingredients that are available in the bar shelf'
+          type: boolean
+          example: false
+        similarLimit:
+          type: integer
+          example: 10
+        suggestionsLimit:
+          type: integer
+          example: 20
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/CocktailWorkshopIngredientRequest'
+      type: object
+    CocktailWorkshopIngredientRequest:
+      required:
+        - amount
+        - units
+      properties:
+        ingredient_id:
+          description: 'Unfilled template slots have no ingredient ID'
+          type:
+            - integer
+            - 'null'
+        amount:
+          type: number
+          format: float
+          example: 30
+        units:
+          type: string
+          example: ml
+        sort:
+          type: integer
+        optional:
+          type: boolean
+        note:
+          type:
+            - string
+            - 'null'
+      type: object
+    CocktailWorkshopIterationRequest:
+      description: 'Workshop trial iteration request body'
+      properties:
+        tastingNotes:
+          type:
+            - string
+            - 'null'
+          example: 'Too sweet, reduce syrup next round'
+        rating:
+          description: 'Rating on a 0.5 step scale'
+          type:
+            - number
+            - 'null'
+          format: float
+          maximum: 5
+          minimum: 0.5
+          example: 4
+      type: object
+    CocktailWorkshopRequest:
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          example: 'My Negroni Riff'
+        notes:
+          type:
+            - string
+            - 'null'
+          example: 'Batch 3 tasting notes...'
+        cocktail_method_id:
+          type:
+            - integer
+            - 'null'
+          example: 1
+        glass_id:
+          type:
+            - integer
+            - 'null'
+          example: 1
+        parent_cocktail_id:
+          type:
+            - integer
+            - 'null'
+          example: 1
+        template_key:
+          type:
+            - string
+            - 'null'
+          example: negroni
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/CocktailWorkshopIngredientRequest'
+      type: object
     CollectionRequest:
       required:
         - name
@@ -14130,6 +15298,9 @@ tags:
   -
     name: 'Cocktail method'
     description: 'Cocktail method'
+  -
+    name: Workshop
+    description: Workshop
   -
     name: Collections
     description: Collections

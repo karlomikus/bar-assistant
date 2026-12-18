@@ -39,6 +39,8 @@ use Kami\Cocktail\Infrastructure\EloquentRatingRepository;
 use Kami\Cocktail\Infrastructure\EloquentReviewRepository;
 use BarAssistant\Domain\Ingredient\PriceCategoryRepository;
 use Kami\Cocktail\Infrastructure\EloquentUtensilRepository;
+use BarAssistant\Domain\Workshop\CocktailWorkshopRepository;
+use BarAssistant\Domain\Workshop\WorkshopAnalysisRepository;
 use Kami\Cocktail\Infrastructure\EloquentCocktailRepository;
 use Kami\Cocktail\Infrastructure\EloquentTransactionManager;
 use BarAssistant\Domain\Ingredient\ComplexIngredientResolver;
@@ -56,7 +58,9 @@ use Kami\Cocktail\Infrastructure\EloquentRecommendationRepository;
 use Kami\Cocktail\Infrastructure\EloquentComplexIngredientResolver;
 use Kami\Cocktail\Infrastructure\EloquentIngredientMatchRepository;
 use Kami\Cocktail\Infrastructure\EloquentMemberInventoryRepository;
+use Kami\Cocktail\Infrastructure\EloquentCocktailWorkshopRepository;
 use Kami\Cocktail\Infrastructure\EloquentIngredientReviewRepository;
+use Kami\Cocktail\Infrastructure\EloquentWorkshopAnalysisRepository;
 use Kami\Cocktail\Infrastructure\EloquentCocktailCollectionRepository;
 use Kami\Cocktail\Infrastructure\EloquentShelfCocktailQueryRepository;
 use Kami\Cocktail\Infrastructure\EloquentIngredientHierarchyRepository;
@@ -93,6 +97,8 @@ class InfrastructureServiceProvider extends ServiceProvider
         $this->app->bind(RecommendationRepository::class, EloquentRecommendationRepository::class);
         $this->app->bind(ExportRepository::class, EloquentExportRepository::class);
         $this->app->bind(TransactionManager::class, EloquentTransactionManager::class);
+        $this->app->bind(CocktailWorkshopRepository::class, EloquentCocktailWorkshopRepository::class);
+        $this->app->bind(WorkshopAnalysisRepository::class, EloquentWorkshopAnalysisRepository::class);
         $this->app->bind(FileTokenService::class, fn () => new FileTokenService(config('app.key')));
         $this->app->bind(ExportService::class);
     }

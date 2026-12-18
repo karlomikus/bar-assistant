@@ -39,6 +39,7 @@ use Kami\Cocktail\Http\Controllers\CocktailMethodController;
 use Kami\Cocktail\Http\Middleware\EnsureUserIsNotAnonymized;
 use Kami\Cocktail\Http\Controllers\MemberInventoryController;
 use Kami\Cocktail\Http\Controllers\TasteDescriptorController;
+use Kami\Cocktail\Http\Controllers\CocktailWorkshopController;
 use Kami\Cocktail\Http\Controllers\IngredientRatingController;
 use Kami\Cocktail\Http\Controllers\IngredientReviewController;
 use Kami\Cocktail\Http\Middleware\AiImageProviderIsConfigured;
@@ -141,6 +142,21 @@ Route::middleware($apiMiddleware)->group(function () {
 
     Route::prefix('cocktails')->group(function () {
         Route::get('/', [CocktailController::class, 'index'])->name('cocktails.index')->middleware([EnsureRequestHasBarQuery::class, 'ability:cocktails.read']);
+
+        // Register workshop routes before the /{idOrSlug} wildcard routes
+        Route::prefix('workshops')->group(function () {
+            Route::get('/', [CocktailWorkshopController::class, 'index'])->name('workshops.index')->middleware([EnsureRequestHasBarQuery::class, 'ability:cocktails.read']);
+            Route::post('/analyze', [CocktailWorkshopController::class, 'analyze'])->name('workshops.analyze')->middleware([EnsureRequestHasBarQuery::class, 'abilities:cocktails.read,ingredients.read']);
+            Route::post('/', [CocktailWorkshopController::class, 'store'])->name('workshops.store')->middleware([EnsureRequestHasBarQuery::class, 'ability:cocktails.write']);
+            Route::get('/{id}', [CocktailWorkshopController::class, 'show'])->name('workshops.show')->middleware(['ability:cocktails.read']);
+            Route::put('/{id}', [CocktailWorkshopController::class, 'update'])->name('workshops.update')->middleware(['ability:cocktails.write']);
+            Route::delete('/{id}', [CocktailWorkshopController::class, 'delete'])->name('workshops.delete')->middleware(['ability:cocktails.write']);
+            Route::post('/{id}/iterations', [CocktailWorkshopController::class, 'storeIteration'])->name('workshops.iterations.store')->middleware(['ability:cocktails.write']);
+            Route::put('/{id}/iterations/{iterationId}', [CocktailWorkshopController::class, 'updateIteration'])->name('workshops.iterations.update')->middleware(['ability:cocktails.write']);
+            Route::delete('/{id}/iterations/{iterationId}', [CocktailWorkshopController::class, 'deleteIteration'])->name('workshops.iterations.delete')->middleware(['ability:cocktails.write']);
+            Route::post('/{id}/promote', [CocktailWorkshopController::class, 'promote'])->name('workshops.promote')->middleware([EnsureRequestHasBarQuery::class, 'ability:cocktails.write']);
+        });
+
         Route::get('/{idOrSlug}', [CocktailController::class, 'show'])->name('cocktails.show')->middleware(['ability:cocktails.read']);
         Route::get('/{idOrSlug}/share', [CocktailController::class, 'share'])->name('cocktails.share')->middleware(['ability:cocktails.read']);
         Route::post('/{id}/toggle-favorite', [CocktailController::class, 'toggleFavorite'])->name('cocktails.favorite');
