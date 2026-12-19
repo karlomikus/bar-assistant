@@ -24,8 +24,8 @@ This repository only contains the API server. If you are looking for an easy-to-
 </p>
 
 ## Features
-- [Includes over 500 cocktail recipes with detailed information](https://github.com/bar-assistant/data)
-- Includes over 250 base ingredients with categories
+- [Includes over 800 cocktail recipes with detailed information](https://github.com/bar-assistant/data)
+- Includes over 300 base ingredients with categories
 - Add and manage multiple bars and bar members
 - Fine-grained user control with user roles
 - Endpoints for managing and filtering ingredients and cocktails

@@ -16,7 +16,7 @@ class CocktailPolicy
     {
         $barId = bar()->id;
 
-        $cocktailsLimit = $user->hasActiveSubscription() ? 1500 : 750;
+        $cocktailsLimit = $user->hasActiveSubscription() ? 2000 : 1000;
         $hasReachedCocktailNumberLimit = bar()->cocktails()->count() >= $cocktailsLimit;
         if (!config('bar-assistant.enable_billing')) {
             $hasReachedCocktailNumberLimit = false;
