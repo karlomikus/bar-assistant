@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kami\Cocktail\External\Import;
 
 use Throwable;
+use Kami\Cocktail\Models\User;
 use Kami\Cocktail\Models\Cocktail;
 use Illuminate\Support\Facades\Log;
 use Kami\Cocktail\External\Model\Schema;
@@ -51,6 +52,13 @@ final readonly class FromSchema
         $existingCocktail = $this->cocktailMatcher->matchByName(new CocktailMatchRequest($barId, $schema->cocktail->name));
         if ($duplicateAction === DuplicateActionsEnum::Skip && $existingCocktail !== null) {
             return Cocktail::find($existingCocktail);
+        }
+
+        if ($duplicateAction === DuplicateActionsEnum::Overwrite && $existingCocktail !== null) {
+            $existingCocktailModel = Cocktail::findOrFail($existingCocktail);
+            if (User::findOrFail($userId)->cannot('edit', $existingCocktailModel)) {
+                abort(403);
+            }
         }
 
         // Add images
