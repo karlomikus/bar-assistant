@@ -33,6 +33,14 @@ jobs:
       with:
         persist-credentials: false
 
+    - name: Check out the starter catalog for integration tests
+      uses: actions/checkout@v7.0.1
+      with:
+        repository: bar-assistant/data
+        ref: v5
+        path: resources/data
+        persist-credentials: false
+
     - name: Meilisearch (latest version) setup with Docker
       run: docker run -d -p 7700:7700 getmeili/meilisearch:latest meilisearch --master-key=masterKeyThatIsReallyReallyLong4Real --no-analytics
 
