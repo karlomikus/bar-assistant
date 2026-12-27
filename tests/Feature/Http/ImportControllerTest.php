@@ -8,6 +8,9 @@ use Tests\TestCase;
 use Illuminate\Http\UploadedFile;
 use Kami\Cocktail\Models\Cocktail;
 use Illuminate\Support\Facades\Http;
+use Kami\Cocktail\Models\Ingredient;
+use Kami\Cocktail\Models\CocktailMethod;
+use Tests\Infrastructure\ScraperFixture;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class ImportControllerTest extends TestCase
@@ -16,15 +19,59 @@ class ImportControllerTest extends TestCase
 
     public function test_import_scrapes_from_url(): void
     {
+        ScraperFixture::fake('barassistant.app', [
+            'https://barassistant.app/robots.txt' => Http::response("User-agent: *\nAllow: /"),
+            'https://barassistant.app/recipe' => Http::response('<!DOCTYPE html><script type="application/ld+json">' . file_get_contents(base_path('tests/fixtures/external/json-ld.json')) . '</script>'),
+        ]);
         $membership = $this->setupBarMembership();
         $this->actingAs($membership->user);
 
         $this->withHeader('Bar-Assistant-Bar-Id', (string) $membership->bar_id);
         $response = $this->postJson('/api/import/scrape', [
-            'source' => 'https://barassistant.app'
+            'source' => 'https://barassistant.app/recipe'
         ]);
 
-        $response->assertSuccessful();
+        $this->assertSame(200, $response->status(), $response->getContent());
+        $response->assertJsonPath('data.schema.name', 'Gin and Tonic')
+            ->assertJsonPath('data.schema.instructions', '1. Cocktail instructions go here');
+        Http::assertSentCount(2);
+    }
+
+    public function test_import_uses_local_bottle_strengths_and_flags_unnamed_strengths_in_schema_v4(): void
+    {
+        $member = $this->setupBarMembership();
+        $this->actingAs($member->user);
+        $this->withHeader('Bar-Assistant-Bar-Id', (string) $member->bar_id);
+        Ingredient::factory()->for($member->bar)->create(['name' => '基酒', 'strength' => 40]);
+        Ingredient::factory()->for($member->bar)->create(['name' => '辅料', 'strength' => 0]);
+        CocktailMethod::factory()->for($member->bar)->create(['name' => 'Build', 'dilution_percentage' => 0]);
+
+        $recipe = ['name' => '回归测试', 'instructions' => '直调', 'method' => 'Build', 'ingredients' => [
+            ['name' => '基酒', 'amount' => 45, 'units' => 'ml'],
+            ['name' => '辅料', 'amount' => 15, 'units' => 'ml'],
+        ]];
+        $this->postJson('/api/import/cocktail', ['source' => json_encode($recipe)])->assertCreated();
+        $this->assertEquals(30, Cocktail::sole()->abv);
+
+        $recipe['ingredients'][0]['name'] = '新原料';
+        $this->postJson('/api/import/cocktail', ['source' => $recipe, 'duplicate_actions' => 'overwrite'])->assertCreated();
+        $ingredient = Ingredient::where('name', '新原料')->sole();
+        $this->assertTrue($ingredient->zh['strength_unverified']);
+        $this->assertNull(Cocktail::sole()->abv);
+        $this->assertNotContains('无酒精', Cocktail::sole()->preparation['flavors']);
+        $this->putJson('/api/ingredients/' . $ingredient->id, ['name' => '新原料', 'strength' => 36])->assertNoContent();
+        $this->assertFalse($ingredient->refresh()->zh['strength_unverified'] ?? false);
+        $this->assertEquals(27, Cocktail::sole()->abv);
+    }
+
+    public function test_invalid_import_returns_validation_errors_without_creating_records(): void
+    {
+        $member = $this->setupBarMembership();
+        $this->actingAs($member->user);
+        $this->withHeader('Bar-Assistant-Bar-Id', (string) $member->bar_id);
+        $this->postJson('/api/import/cocktail', ['source' => '{'])->assertUnprocessable();
+        $this->postJson('/api/import/cocktail', ['source' => ['name' => '缺少必要字段']])->assertUnprocessable();
+        $this->assertDatabaseCount('cocktails', 0);
     }
 
     public function test_import_cocktail(): void

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: 'Bar Assistant API'
-  description: "**Bar Assistant** is all-in-one solution for managing your home bar. Compared to other recipe management software that usually tries to be more for general use, Bar Assistant is made specifically for managing cocktail recipes. This means that there are a lot of cocktail-oriented features, like ingredient substitutes, first-class ingredients, ABV calculations, unit switching and more.\n\n[Homepage](https://barassistant.app/) &middot; [Official Documentation](https://bar-assistant.github.io/docs/) &middot; [GitHub Repository](https://github.com/karlomikus/bar-assistant)\n\n## Authentication\n\nTo use the API, you need to generate a token. If you have an account you can use the login endpoint to get a token, or if you have a personal access token you can use it directly. Keep in mind personal access tokens can be limited to certain scopes. Login tokens expire after a configurable duration, set by the instance operator via the `AUTH_TOKEN_EXPIRATION_DAYS` environment variable (it affects only newly issued tokens). Setting it to `0` or a negative value disables login token expiry entirely.\n\nTreat your token like a password and don't share it with anyone.\n\nInclude your login token in the header of every request, using the following format: `Authorization: Bearer 1|dvWHLWuZbmWWFbjaUDla393Q9jK5Ou9ujWYPcvII`.\n\nA `401 Unauthorized` status code will be returned if you attempt to access a resource without token.\n\n## Rate Limiting\n\nThe rate limit is set to 1,000 requests per minute per IP address, or per user ID if authenticated. Certain endpoints have specific rate limits, such as importing and exporting data. Exporting is limited to 1 request per minute, while importing is restricted to 2 requests per minute for users without a subscription (applicable to cloud-hosted instances).\n\n## Content-Type\n\nEnsure that requests include the `Accept: application/json` header.\n\n## Bar context\n\nFor requests that require a reference to a specific bar, use `Bar-Assistant-Bar-Id` header with the value set to bar id in your request.\n\n## Authorization\n\nA `403 Forbidden` status code will be returned if you attempt to access a resource without the necessary permissions.\n\n## Sorting\n\nCertain endpoints support sorting by specific attributes. Prepend `-` to an attribute for descending order, or omit it for ascending order. For example, `?sort=name` sorts by the `name` attribute in ascending order. Multiple sorts can be applied by separating attributes with a comma.\n\n## Includes\n\nSome endpoints support the inclusion of related data on demand. To include multiple relationships, separate them with a comma. For example, `?include=notes,user` will include additional data for both notes and the user.\n\n## Pagination\n\nTo paginate results, use the `?per_page=30` parameter to limit the number of results per request. To navigate to a specific page, use `?page=3`.\n\n## Filtering\n\nCertain endpoints allow filtering by specific attributes. For example, `?filter[attribute_name]=value` filters results based on the given attribute. Multiple filter values can be separated by commas, e.g., `?filter[attribute_name]=value1,value2`."
+  description: "**Bar Assistant** is all-in-one solution for managing your home bar. Compared to other recipe management software that usually tries to be more for general use, Bar Assistant is made specifically for managing cocktail recipes. This means that there are a lot of cocktail-oriented features, like ingredient substitutes, first-class ingredients, ABV calculations, unit switching and more.\n\n[Homepage](https://barassistant.app/) &middot; [Official Documentation](https://bar-assistant.github.io/docs/) &middot; [GitHub Repository](https://github.com/karlomikus/bar-assistant)\n\n## Authentication\n\nTo use the API, you need to generate a token. If you have an account you can use the login endpoint to get a token, or if you have a personal access token you can use it directly. Keep in mind personal access tokens can be limited to certain scopes. Login tokens expire after a configurable duration, set by the instance operator via the `AUTH_TOKEN_EXPIRATION_DAYS` environment variable (it affects only newly issued tokens). Setting it to `0` or a negative value disables login token expiry entirely.\n\nTreat your token like a password and don't share it with anyone.\n\nInclude your login token in the header of every request, using the following format: `Authorization: Bearer <token>`.\n\nA `401 Unauthorized` status code will be returned if you attempt to access a resource without token.\n\n## Rate Limiting\n\nThe rate limit is set to 1,000 requests per minute per IP address, or per user ID if authenticated. Certain endpoints have specific rate limits, such as importing and exporting data. Exporting is limited to 1 request per minute, while importing is restricted to 2 requests per minute for users without a subscription (applicable to cloud-hosted instances).\n\n## Content-Type\n\nEnsure that requests include the `Accept: application/json` header.\n\n## Languages and local knowledge\n\nSet `Accept-Language` for validation and authentication messages. Supported languages are `zh-CN`, `en`, `cs`, `de`, `fi`, `fr`, `hr`, `it`, `nl`, `pl` and `sv`. The API uses English when the header is absent. The language setting never overwrites the original recipe. Resources include localized fields under `zh`, alongside the original values.\n\nThe stable identifier `catalog_id` links each bar's official entries to the local knowledge catalog. Cocktail preparation steps refer to the current bar's ingredient IDs. Use `filter[catalog_id]` for exact comma-separated lookups within the selected bar. To rank exact bilingual titles before related matches, combine `filter[name]` with `sort=relevance`.\n\n## Bar context\n\nFor requests that require a reference to a specific bar, use `Bar-Assistant-Bar-Id` header with the value set to bar id in your request.\n\n## Authorization\n\nA `403 Forbidden` status code will be returned if you attempt to access a resource without the necessary permissions.\n\n## Sorting\n\nCertain endpoints support sorting by specific attributes. Prepend `-` to an attribute for descending order, or omit it for ascending order. For example, `?sort=name` sorts by the `name` attribute in ascending order. Multiple sorts can be applied by separating attributes with a comma.\n\n## Includes\n\nSome endpoints support the inclusion of related data on demand. To include multiple relationships, separate them with a comma. For example, `?include=notes,user` will include additional data for both notes and the user.\n\n## Pagination\n\nTo paginate results, use the `?per_page=30` parameter to limit the number of results per request. To navigate to a specific page, use `?page=3`.\n\n## Filtering\n\nCertain endpoints allow filtering by specific attributes. For example, `?filter[attribute_name]=value` filters results based on the given attribute. Multiple filter values can be separated by commas, e.g., `?filter[attribute_name]=value1,value2`."
   contact:
     name: 'Bar Assistant'
     url: 'https://barassistant.app'
@@ -12,11 +12,8 @@ info:
   version: '{{VERSION}}'
 servers:
   -
-    url: 'http://localhost:8000/api'
-    description: 'Local docker development'
-  -
-    url: 'https://api.barassistant.app/api'
-    description: Production
+    url: /bar/api
+    description: 'Local Docker Compose'
 paths:
   /auth/login:
     post:
@@ -1731,8 +1728,32 @@ paths:
               id:
                 description: 'Filter by cocktail ID(s)'
                 type: string
+              catalog_id:
+                description: 'Stable official recipe ID(s), comma separated'
+                type: string
+              difficulty:
+                description: 'One or more levels 1–3'
+                type: string
+              technique:
+                description: 'Preparation technique IDs, for example shake or doubleStrain'
+                type: string
+              flavor:
+                description: 'Chinese flavor terms'
+                type: string
+              tool:
+                description: 'English utensil names, including those inferred from the recipe'
+                type: string
+              utensil_id:
+                description: 'Utensil IDs in this bar, including inferred utensils'
+                type: string
+              base:
+                description: 'Primary spirit or ancestor catalog IDs, for example gin or whiskey'
+                type: string
+              simulation:
+                description: 'Simulation support level (guided, assisted, manual)'
+                type: string
               name:
-                description: 'Filter by cocktail names(s) (fuzzy search)'
+                description: 'Fuzzy Chinese or English name, alias or related term'
                 type: string
               ingredient_name:
                 description: 'Filter by cocktail ingredient names(s) (fuzzy search)'
@@ -1792,10 +1813,10 @@ paths:
                 description: 'Filter by less than or equal average rating'
                 type: number
               abv_min:
-                description: 'Filter by greater than or equal ABV'
+                description: 'Minimum recipe ABV in percentage points, inclusive (e.g. 20 for 20% vol)'
                 type: number
               abv_max:
-                description: 'Filter by less than or equal ABV'
+                description: 'Maximum recipe ABV in percentage points, inclusive (e.g. 20 for 20% vol)'
                 type: number
               year_min:
                 description: 'Filter by greater than or equal recipe year'
@@ -1834,7 +1855,7 @@ paths:
         -
           name: sort
           in: query
-          description: 'Sort by attributes. Available attributes: `name`, `created_at`, `average_rating`, `user_rating`, `abv`, `year`, `total_ingredients`, `reviews_count`, `missing_ingredients`, `missing_bar_ingredients`, `favorited_at`, `random`.'
+          description: 'Sort by attributes. Available attributes: `relevance` (exact and partial Chinese/English name matches for `filter[name]`), `name`, `difficulty`, `created_at`, `average_rating`, `user_rating`, `abv`, `year`, `total_ingredients`, `reviews_count`, `missing_ingredients`, `missing_bar_ingredients`, `favorited_at`, `random`.'
           schema:
             type: string
         -
@@ -2030,7 +2051,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CocktailRequest'
       responses:
-        '200':
+        '204':
           description: 'Successful response'
           headers:
             x-ratelimit-limit:
@@ -2041,14 +2062,6 @@ paths:
               description: 'Remaining number of attempts.'
               schema:
                 type: integer
-          content:
-            application/json:
-              schema:
-                required:
-                  - data
-                properties:
-                  data: { $ref: '#/components/schemas/Cocktail' }
-                type: object
         '403':
           description: 'You are not authorized for this action.'
           headers:
@@ -3532,7 +3545,7 @@ paths:
       tags:
         - Exports
       summary: 'Generate link'
-      description: 'Generates a publicly accessible download link for the export. The link will be valid for 1 minute by default.'
+      description: 'Generates a publicly accessible download link for the export. The link will be valid for 1 hour.'
       operationId: generateExportDownloadLink
       parameters:
         -
@@ -4843,6 +4856,21 @@ paths:
               description: 'Remaining number of attempts.'
               schema:
                 type: integer
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
   /import/scrape:
     post:
       tags:
@@ -4997,8 +5025,11 @@ paths:
               id:
                 description: 'Filter by ingredient id(s)'
                 type: string
+              catalog_id:
+                description: 'Stable official ingredient ID(s), comma separated'
+                type: string
               name:
-                description: 'Filter by ingredient name(s) (fuzzy search)'
+                description: 'Fuzzy Chinese or English name, alias or related term'
                 type: string
               name_exact:
                 description: 'Filter by ingredient name(s) (exact match)'
@@ -5031,11 +5062,11 @@ paths:
                 description: 'Show only ingredients that are on the bar shelf'
                 type: boolean
               strength_min:
-                description: 'Show only ingredients with strength greater than or equal to given value'
+                description: 'Minimum ABV in percentage points, inclusive (e.g. 40 for 40% vol)'
                 type: number
                 format: float
               strength_max:
-                description: 'Show only ingredients with strength less than or equal to given value'
+                description: 'Maximum ABV in percentage points, inclusive (e.g. 40 for 40% vol)'
                 type: number
                 format: float
               user_rating_min:
@@ -5065,15 +5096,16 @@ paths:
         -
           name: sort
           in: query
-          description: 'Sort by attributes. Available attributes: `name`, `created_at`, `strength`, `total_cocktails`.'
+          description: 'Sort by attributes. Available attributes: `relevance` (exact and partial Chinese/English name matches for `filter[name]`), `name`, `created_at`, `strength`, `total_cocktails`.'
           schema:
             type: string
         -
           name: include
           in: query
-          description: 'Include additional relationships. Available relations: `parentIngredient`, `varieties`, `prices`, `ingredientParts`, `descendants`, `ancestors`, `images`.'
+          description: 'Comma-separated parentIngredient, prices, tasteDescriptors, substitutes (can_be_substituted_with and used_as_substitute_for), ingredientParts, descendants, ancestors, images.'
           schema:
             type: string
+          example: 'prices,tasteDescriptors,substitutes'
       responses:
         '200':
           description: 'Successful response'
@@ -5156,6 +5188,21 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/APIError' }
                 type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
   '/ingredients/{id}':
     get:
       tags:
@@ -5282,6 +5329,21 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/APIError' }
                 type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
     delete:
       tags:
         - Ingredients
@@ -6032,6 +6094,211 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/APIError' }
                 type: object
+  '/cocktails/{id}/knowledge':
+    patch:
+      tags:
+        - Cocktails
+      summary: 'Correct the bar’s Chinese text, difficulty or preparation steps'
+      description: 'Omitted sections are retained. Send null for a section to revert to automatic generation. Steps must account for the recipe exactly, in any order.'
+      operationId: editCocktailKnowledge
+      parameters:
+        -
+          name: Bar-Assistant-Bar-Id
+          in: header
+          description: 'Database id of a bar.'
+          required: false
+          schema:
+            type: integer
+        -
+          name: id
+          in: path
+          description: 'Database id of a resource'
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                difficulty:
+                  type: [integer, 'null']
+                  enum: [1, 2, 3, null]
+                steps:
+                  oneOf: [{ type: array, items: { $ref: '#/components/schemas/PreparationStep' } }, { type: 'null' }]
+                zh:
+                  oneOf: [{ $ref: '#/components/schemas/CocktailTranslation' }, { type: 'null' }]
+              type: object
+      responses:
+        '200':
+          description: 'Successful response'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                required:
+                  - data
+                properties:
+                  data: { $ref: '#/components/schemas/Cocktail' }
+                type: object
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '404':
+          description: 'Resource record not found.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+  '/ingredients/{id}/knowledge':
+    patch:
+      tags:
+        - Ingredients
+      summary: 'Correct Chinese ingredient text in a single bar'
+      description: 'Send null to reset the translation to the catalog entry. Other source fields remain untouched.'
+      operationId: editIngredientKnowledge
+      parameters:
+        -
+          name: Bar-Assistant-Bar-Id
+          in: header
+          description: 'Database id of a bar.'
+          required: false
+          schema:
+            type: integer
+        -
+          name: id
+          in: path
+          description: 'Database id of a resource'
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              properties:
+                zh:
+                  oneOf: [{ $ref: '#/components/schemas/IngredientTranslation' }, { type: 'null' }]
+              type: object
+      responses:
+        '200':
+          description: 'Successful response'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                required:
+                  - data
+                properties:
+                  data: { $ref: '#/components/schemas/Ingredient' }
+                type: object
+        '403':
+          description: 'You are not authorized for this action.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '404':
+          description: 'Resource record not found.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                properties:
+                  data: { $ref: '#/components/schemas/APIError' }
+                type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
   /members:
     get:
       tags:
@@ -7214,7 +7481,7 @@ paths:
             schema:
               $ref: '#/components/schemas/MenuRequest'
       responses:
-        '200':
+        '204':
           description: 'Successful response'
           headers:
             x-ratelimit-limit:
@@ -7225,14 +7492,6 @@ paths:
               description: 'Remaining number of attempts.'
               schema:
                 type: integer
-          content:
-            application/json:
-              schema:
-                required:
-                  - data
-                properties:
-                  data: { $ref: '#/components/schemas/Menu' }
-                type: object
         '403':
           description: 'You are not authorized for this action.'
           headers:
@@ -7725,7 +7984,7 @@ paths:
         - 'Price category'
       summary: 'Show price category'
       description: 'Show a single price category'
-      operationId: 10017aa4f043f641c210bafc56092997
+      operationId: showPriceCategory
       parameters:
         -
           name: id
@@ -8358,7 +8617,7 @@ paths:
                 properties:
                   data: { description: 'The data for the current page', type: array, items: { $ref: '#/components/schemas/PublicCocktailResource' } }
                   links: { description: 'Links for pagination', properties: { first: { description: 'Link to the first page', type: [string, 'null'] }, last: { description: 'Link to the last page', type: [string, 'null'] }, prev: { description: 'Link to the previous page', type: [string, 'null'] }, next: { description: 'Link to the next page', type: [string, 'null'] } }, type: object }
-                  meta: { properties: { current_page: { description: 'The current page number', type: integer }, from: { description: 'The starting index of the current page', type: integer }, last_page: { description: 'The last page number', type: integer }, links: { type: array, items: { description: 'Links for pagination', properties: { url: { description: 'The URL of the link', type: [string, 'null'] }, label: { description: 'The label of the link', type: [string, 'null'] }, active: { description: 'Whether the link is active', type: [boolean, 'null'] } }, type: object } }, path: { description: 'The path of the current page', type: string }, per_page: { description: 'The number of items per page', type: integer }, to: { description: 'The ending index of the current page', type: integer }, total: { description: 'The total number of items', type: integer }, filters: { required: [collections, tags, glasses, methods], properties: { collections: { required: [id, name], type: array, items: { properties: { id: { type: integer }, name: { type: string } }, type: object } }, tags: { required: [id, name], type: array, items: { properties: { id: { type: integer }, name: { type: string } }, type: object } }, glasses: { required: [id, name], type: array, items: { properties: { id: { type: integer }, name: { type: string } }, type: object } }, methods: { required: [id, name], type: array, items: { properties: { id: { type: integer }, name: { type: string } }, type: object } } }, type: object } }, type: object }
+                  meta: { properties: { current_page: { description: 'The current page number', type: integer }, from: { description: 'The starting index of the current page', type: integer }, last_page: { description: 'The last page number', type: integer }, links: { type: array, items: { description: 'Links for pagination', properties: { url: { description: 'The URL of the link', type: [string, 'null'] }, label: { description: 'The label of the link', type: [string, 'null'] }, active: { description: 'Whether the link is active', type: [boolean, 'null'] } }, type: object } }, path: { description: 'The path of the current page', type: string }, per_page: { description: 'The number of items per page', type: integer }, to: { description: 'The ending index of the current page', type: integer }, total: { description: 'The total number of items', type: integer }, filters: { required: [collections, tags, glasses, methods], properties: { collections: { type: array, items: { required: [id, name], properties: { id: { type: integer }, name: { type: string } }, type: object } }, tags: { type: array, items: { required: [id, name], properties: { id: { type: integer }, name: { type: string } }, type: object } }, glasses: { type: array, items: { required: [id, name], properties: { id: { type: integer }, name: { type: string } }, type: object } }, methods: { type: array, items: { required: [id, name], properties: { id: { type: integer }, name: { type: string } }, type: object } } }, type: object } }, type: object }
                 type: object
         '404':
           description: 'Resource record not found.'
@@ -9249,6 +9508,21 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/APIError' }
                 type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
   '/members/{id}/shopping-list/batch-delete':
     post:
       tags:
@@ -9318,6 +9592,21 @@ paths:
                 properties:
                   data: { $ref: '#/components/schemas/APIError' }
                 type: object
+        '422':
+          description: 'Request validation failed.'
+          headers:
+            x-ratelimit-limit:
+              description: 'Max number of attempts.'
+              schema:
+                type: integer
+            x-ratelimit-remaining:
+              description: 'Remaining number of attempts.'
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
   '/members/{id}/shopping-list/share':
     get:
       tags:
@@ -10549,6 +10838,7 @@ components:
               - id
               - slug
               - name
+              - name_zh
               - ingredients_count
             properties:
               id:
@@ -10560,6 +10850,11 @@ components:
               name:
                 type: string
                 example: Spirits
+              name_zh:
+                type:
+                  - string
+                  - 'null'
+                example: 烈酒
               ingredients_count:
                 type: integer
                 example: 12
@@ -10732,6 +11027,7 @@ components:
               - id
               - slug
               - name
+              - name_zh
               - avg_rating
               - votes
             properties:
@@ -10740,10 +11036,15 @@ components:
                 example: 1
               slug:
                 type: string
-                example: gin
+                example: old-fashioned
               name:
                 type: string
-                example: Gin
+                example: 'Old Fashioned'
+              name_zh:
+                type:
+                  - string
+                  - 'null'
+                example: 古典
               avg_rating:
                 type: number
                 example: 1
@@ -10758,6 +11059,7 @@ components:
               - id
               - slug
               - name
+              - name_zh
               - cocktails_count
             properties:
               id:
@@ -10765,10 +11067,15 @@ components:
                 example: 1
               slug:
                 type: string
-                example: old-fashioned
+                example: gin
               name:
                 type: string
-                example: 'Old Fashioned'
+                example: Gin
+              name_zh:
+                type:
+                  - string
+                  - 'null'
+                example: 金酒
               cocktails_count:
                 type: integer
                 example: 3
@@ -10902,6 +11209,45 @@ components:
         - slug
         - name
       properties:
+        catalog_id:
+          description: 'Stable upstream identifier within the bar'
+          type:
+            - string
+            - 'null'
+        zh:
+          oneOf:
+            -
+              $ref: '#/components/schemas/CocktailTranslation'
+            -
+              type: 'null'
+        difficulty:
+          type: integer
+          enum:
+            - 1
+            - 2
+            - 3
+        techniques:
+          type: array
+          items:
+            type: string
+        bases:
+          type: array
+          items:
+            type: string
+        flavors:
+          type: array
+          items:
+            type: string
+        tools:
+          type: array
+          items:
+            type: string
+        simulation:
+          type: string
+          enum:
+            - guided
+            - assisted
+            - manual
         id:
           description: 'The ID of the cocktail'
           type: integer
@@ -10920,6 +11266,12 @@ components:
           items:
             type: string
             example: Vodka
+        short_ingredients_zh:
+          description: 'Chinese ingredient names in recipe order, retaining untranslated original names'
+          type: array
+          items:
+            type: string
+            example: 伏特加
         image:
           $ref: '#/components/schemas/Image'
       type: object
@@ -11039,6 +11391,12 @@ components:
         - description
         - dilution_percentage
       properties:
+        zh:
+          oneOf:
+            -
+              $ref: '#/components/schemas/GearTranslation'
+            -
+              type: 'null'
         id:
           description: 'Cocktail method ID'
           type: integer
@@ -11110,6 +11468,20 @@ components:
         - id
         - name
         - slug
+        - catalog_id
+        - zh
+        - difficulty
+        - techniques
+        - bases
+        - flavors
+        - tools
+        - simulation
+        - difficulty_profile
+        - steps
+        - practice_water_ml
+        - steps_manual
+        - steps_stale
+        - simulation_notes
         - garnish
         - description
         - instructions
@@ -11123,6 +11495,66 @@ components:
         - alcohol_units
         - calories
       properties:
+        catalog_id:
+          description: 'Stable upstream identifier within the bar'
+          type:
+            - string
+            - 'null'
+        zh:
+          oneOf:
+            -
+              $ref: '#/components/schemas/CocktailTranslation'
+            -
+              type: 'null'
+        difficulty:
+          type: integer
+          enum:
+            - 1
+            - 2
+            - 3
+        techniques:
+          type: array
+          items:
+            type: string
+        bases:
+          type: array
+          items:
+            type: string
+        flavors:
+          type: array
+          items:
+            type: string
+        tools:
+          type: array
+          items:
+            type: string
+        simulation:
+          type: string
+          enum:
+            - guided
+            - assisted
+            - manual
+        difficulty_profile:
+          $ref: '#/components/schemas/DifficultyProfile'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreparationStep'
+        practice_water_ml:
+          description: 'Practice-only estimate in ml, independent of the bar method dilution. Invalidated by ingredient or method changes.'
+          type:
+            - number
+            - 'null'
+          maximum: 100000
+          minimum: 0
+        steps_manual:
+          type: boolean
+        steps_stale:
+          type: boolean
+        simulation_notes:
+          type: array
+          items:
+            type: string
         id:
           description: 'Cocktail ID'
           type: integer
@@ -11571,6 +12003,12 @@ components:
         - volume
         - volume_units
       properties:
+        zh:
+          oneOf:
+            -
+              $ref: '#/components/schemas/GearTranslation'
+            -
+              type: 'null'
         id:
           description: 'The ID of the glassware'
           type: integer
@@ -11661,7 +12099,29 @@ components:
         - id
         - slug
         - name
+        - catalog_id
+        - zh
+        - strength
+        - units
+        - color
       properties:
+        catalog_id:
+          description: 'Stable upstream identifier within the bar'
+          type:
+            - string
+            - 'null'
+        zh:
+          oneOf:
+            -
+              $ref: '#/components/schemas/IngredientTranslation'
+            -
+              type: 'null'
+        strength:
+          type: number
+        units:
+          type:
+            - string
+            - 'null'
         id:
           description: 'The ID of the ingredient'
           type: integer
@@ -11765,15 +12225,29 @@ components:
         - id
         - slug
         - name
+        - catalog_id
+        - zh
         - description
         - origin
         - color
         - created_at
         - updated_at
         - strength
+        - units
         - hierarchy
         - materialized_path
       properties:
+        catalog_id:
+          description: 'Stable upstream identifier within the bar'
+          type:
+            - string
+            - 'null'
+        zh:
+          oneOf:
+            -
+              $ref: '#/components/schemas/IngredientTranslation'
+            -
+              type: 'null'
         id:
           description: 'The ID of the ingredient'
           type: integer
@@ -12039,7 +12513,6 @@ components:
         - id
         - name
         - ingredient_count
-        - created_at
       properties:
         id:
           type: integer
@@ -12134,14 +12607,23 @@ components:
               price:
                 $ref: '#/components/schemas/Price'
               name:
-                description: 'Cocktail name'
                 type: string
                 example: 'Cocktail name'
+              name_zh:
+                type:
+                  - string
+                  - 'null'
+              description_zh:
+                type:
+                  - string
+                  - 'null'
               description:
                 type:
                   - string
                   - 'null'
                 example: 'Cocktail description'
+              in_shelf:
+                type: boolean
               is_bar_inventory_aware:
                 description: 'Indicates if the item is in the bar inventory'
                 type: boolean
@@ -12214,7 +12696,7 @@ components:
                 type: array
                 items:
                   required: [in_bar_shelf, type, sort, price, public_id, name, description]
-                  properties: { in_bar_shelf: { type: boolean, example: false }, type: { $ref: '#/components/schemas/MenuItemTypeEnum' }, sort: { type: integer, example: 1 }, price: { $ref: '#/components/schemas/Price' }, public_id: { type: [string, 'null'], example: 01ARZ3NDEKTSV4RRFFQ69G5FAV }, slug: { type: [string, 'null'], example: cocktail-slug }, name: { type: string, example: 'Cocktail name' }, description: { type: [string, 'null'] }, image: { description: 'Image URL', type: [string, 'null'] } }
+                  properties: { in_bar_shelf: { type: boolean, example: false }, type: { $ref: '#/components/schemas/MenuItemTypeEnum' }, sort: { type: integer, example: 1 }, price: { $ref: '#/components/schemas/Price' }, public_id: { type: [string, 'null'], example: 01ARZ3NDEKTSV4RRFFQ69G5FAV }, slug: { type: [string, 'null'], example: cocktail-slug }, name: { type: string, example: 'Cocktail name' }, name_zh: { type: [string, 'null'] }, description_zh: { type: [string, 'null'] }, description: { type: [string, 'null'] }, image: { description: 'Image URL', type: [string, 'null'] } }
                   type: object
             type: object
       type: object
@@ -12494,6 +12976,12 @@ components:
         - year
         - ingredients
       properties:
+        zh:
+          oneOf:
+            -
+              $ref: '#/components/schemas/CocktailTranslation'
+            -
+              type: 'null'
         slug:
           description: 'Unique string that can be used to reference a specific cocktail.'
           type: string
@@ -12616,6 +13104,10 @@ components:
               - note
               - substitutes
             properties:
+              name_zh:
+                type:
+                  - string
+                  - 'null'
               name:
                 description: 'Name of the ingredient'
                 type: string
@@ -12654,7 +13146,7 @@ components:
                 type: array
                 items:
                   required: [name, amount, amount_max, units]
-                  properties: { name: { description: 'Name of the substitute ingredient', type: string, example: Vodka }, amount: { description: 'Amount of the substitute ingredient', type: number, format: float, example: 50 }, amount_max: { description: 'Maximum amount of the substitute ingredient that can be used', type: [number, 'null'], format: float, example: null }, units: { description: 'Units of measurement for the substitute ingredient amount', type: string, example: ml } }
+                  properties: { name_zh: { type: [string, 'null'] }, name: { description: 'Name of the substitute ingredient', type: string, example: Vodka }, amount: { description: 'Amount of the substitute ingredient', type: number, format: float, example: 50 }, amount_max: { description: 'Maximum amount of the substitute ingredient that can be used', type: [number, 'null'], format: float, example: null }, units: { description: 'Units of measurement for the substitute ingredient amount', type: string, example: ml } }
                   type: object
             type: object
       type: object
@@ -12994,11 +13486,10 @@ components:
               type: 'null'
       type: object
     UserTasteProfile:
-      description: 'Represents a user taste profile with favorite and negative tags, and favorite ingredients'
+      description: 'Represents a user taste profile with favorite and disliked tags and the ABV distribution of preferred cocktails'
       required:
         - favorite_tags
-        - negative_tags
-        - favorite_ingredients
+        - disliked_tags
         - average_abv
         - abv_distribution
       properties:
@@ -13041,7 +13532,7 @@ components:
               - ratio
             properties:
               bucket:
-                description: 'low: 0–10%, medium: >10–20%, high: >20%'
+                description: 'low: 0–13%, medium: >13–20%, high: >20%'
                 type: string
                 enum:
                   - low
@@ -13071,6 +13562,12 @@ components:
         - name
         - description
       properties:
+        zh:
+          oneOf:
+            -
+              $ref: '#/components/schemas/GearTranslation'
+            -
+              type: 'null'
         id:
           description: 'The ID of the utensil'
           type: integer
@@ -13085,6 +13582,117 @@ components:
             - string
             - 'null'
           example: 'Used to shake ingredients'
+      type: object
+    PreparationStep:
+      description: 'An instruction referencing an ingredient in this bar. Transfer after measuring moves the jigger contents and does not consume the ingredient twice. Duration is in seconds only when specified.'
+      required:
+        - step
+        - action
+        - ingredient_id
+        - amount
+        - amount_max
+        - units
+        - source
+        - target
+        - tool
+        - duration
+        - description_zh
+        - caution
+        - optional
+        - alternatives
+      properties:
+        step:
+          type: integer
+          minimum: 1
+        action:
+          type: string
+          enum:
+            - measure
+            - pour
+            - transfer
+            - ice
+            - shake
+            - dryShake
+            - stir
+            - muddle
+            - blend
+            - layer
+            - strain
+            - doubleStrain
+            - chill
+            - rim
+            - top
+            - express
+            - garnish
+            - finish
+        ingredient_id:
+          type:
+            - integer
+            - 'null'
+        amount:
+          type:
+            - number
+            - 'null'
+        amount_max:
+          type:
+            - number
+            - 'null'
+        units:
+          type:
+            - string
+            - 'null'
+        source:
+          type:
+            - string
+            - 'null'
+          enum:
+            - glass
+            - jigger
+            - shaker
+            - mixing
+            - blender
+            - null
+        target:
+          type: string
+          enum:
+            - glass
+            - jigger
+            - shaker
+            - mixing
+            - blender
+        tool:
+          type:
+            - string
+            - 'null'
+        duration:
+          type:
+            - number
+            - 'null'
+        ice_ml:
+          description: 'Practice ice displacement in ml. Only for ice actions without an ingredient. Not a recipe quantity or melted water.'
+          type: number
+          maximum: 1200
+          minimum: 0.1
+        ice_kind:
+          description: 'Simulated ice shape. Only for ice actions without an ingredient.'
+          type: string
+          enum:
+            - cube
+            - block
+            - crushed
+            - sphere
+        description_zh:
+          type: string
+        caution:
+          type:
+            - string
+            - 'null'
+        optional:
+          type: boolean
+        alternatives:
+          type: array
+          items:
+            type: string
       type: object
     AbilityEnum:
       type: string
@@ -13169,6 +13777,9 @@ components:
             - us
             - uk
           example: uk
+        academy_enabled:
+          description: 'Enable Academy for this bar. Enabled on creation by default. Omit on update to keep the current setting.'
+          type: boolean
         enable_invites:
           description: 'Enable users with invite code to join this bar. Default `false`.'
           type: boolean
@@ -13190,6 +13801,8 @@ components:
           type: boolean
       type: object
     BarSettings:
+      required:
+        - academy_enabled
       properties:
         default_units:
           type:
@@ -13206,6 +13819,10 @@ components:
             - us
             - uk
           example: uk
+        academy_enabled:
+          description: 'Whether Academy, the bar studio and the recipe lab are available in this bar.'
+          type: boolean
+          default: true
       type: object
     CalculatorBlockRequest:
       required:
@@ -13411,7 +14028,7 @@ components:
             - integer
             - 'null'
           example: 1
-        method_id:
+        cocktail_method_id:
           type:
             - integer
             - 'null'
@@ -13454,6 +14071,54 @@ components:
             - string
             - 'null'
           example: 'American Bar, London'
+        preparation_steps:
+          description: 'POST only. Store a complete plan atomically with its recipe. Every ingredient, amount, unit and optional flag must match the recipe. To edit an existing plan use PATCH /cocktails/{id}/knowledge.'
+          type: array
+          items:
+            $ref: '#/components/schemas/PreparationStep'
+          maxItems: 200
+          minItems: 1
+        practice_water_ml:
+          description: 'POST only. Optional estimated water from the practice session in ml. Does not alter the recipe ABV or method.'
+          type:
+            - number
+            - 'null'
+          maximum: 100000
+          minimum: 0
+      type: object
+    CocktailTranslation:
+      description: 'Simplified Chinese text. Missing fields use the bar’s original text.'
+      properties:
+        name:
+          type: string
+        aliases:
+          type: array
+          items:
+            type: string
+        naming:
+          type: string
+          enum:
+            - common
+            - editorial
+            - retained
+        description:
+          type: string
+        instructions:
+          type: string
+        garnish:
+          type:
+            - string
+            - 'null'
+        tip:
+          type: string
+        flavor:
+          type: array
+          items:
+            type: string
+        ingredient_notes:
+          type: object
+          additionalProperties:
+            type: string
       type: object
     CollectionRequest:
       required:
@@ -13511,6 +14176,35 @@ components:
             - 'null'
           example: 'freshly squeezed'
       type: object
+    DifficultyProfile:
+      description: 'The automatic score is retained even after a manual level correction.'
+      required:
+        - score
+        - level
+        - reasons
+        - version
+        - manual
+        - insufficient
+      properties:
+        score:
+          type: integer
+        level:
+          type: integer
+          enum:
+            - 1
+            - 2
+            - 3
+        reasons:
+          type: array
+          items:
+            type: string
+        version:
+          type: string
+        manual:
+          type: boolean
+        insufficient:
+          type: boolean
+      type: object
     ExportRequest:
       properties:
         type:
@@ -13532,6 +14226,19 @@ components:
         expires:
           type: string
           example: '2024-08-12T16:40:26+00:00'
+      type: object
+    GearTranslation:
+      required:
+        - name
+        - model
+        - description
+      properties:
+        name:
+          type: string
+        model:
+          type: string
+        description:
+          type: string
       type: object
     GlassRequest:
       required:
@@ -13641,16 +14348,27 @@ components:
       type: object
     IngredientRecommend:
       description: 'Ingredient recommendation with number of potential cocktails'
+      required:
+        - id
+        - slug
+        - name
+        - name_zh
+        - potential_cocktails
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        name_zh:
+          type:
+            - string
+            - 'null'
+        potential_cocktails:
+          type: integer
+          example: 10
       type: object
-      allOf:
-        -
-          $ref: '#/components/schemas/IngredientBasic'
-        -
-          properties:
-            potential_cocktails:
-              type: integer
-              example: 10
-          type: object
     IngredientRequest:
       required:
         - name
@@ -13661,6 +14379,8 @@ components:
         strength:
           type: number
           format: float
+          maximum: 100
+          minimum: 0
           example: 40
         description:
           type:
@@ -13751,6 +14471,52 @@ components:
             - recommend
           example: recommend
       type: object
+    IngredientTranslation:
+      description: 'Simplified Chinese text and illustrative properties. Estimated colors are not ingredient measurements.'
+      properties:
+        name:
+          type: string
+        aliases:
+          type: array
+          items:
+            type: string
+        naming:
+          type: string
+          enum:
+            - common
+            - editorial
+            - retained
+        description:
+          type: string
+        category:
+          type: string
+        uses:
+          type: string
+        storage:
+          type: string
+        flavor:
+          type: array
+          items:
+            type: string
+        estimated_color:
+          type:
+            - string
+            - 'null'
+        strength_unverified:
+          type: boolean
+        vessel:
+          type: string
+          enum:
+            - spirit
+            - liqueur
+            - bitters
+            - juice
+            - syrup
+            - soda
+            - wine
+            - solid
+            - other
+      type: object
     LoginRequest:
       required:
         - email
@@ -13788,7 +14554,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MenuItemRequest'
-        isEnabled:
+        is_enabled:
           type: boolean
       type: object
     MenuItemRequest:
@@ -14021,6 +14787,7 @@ components:
                 type: integer
               quantity:
                 type: integer
+                minimum: 1
             type: object
       type: object
     TagRequest:

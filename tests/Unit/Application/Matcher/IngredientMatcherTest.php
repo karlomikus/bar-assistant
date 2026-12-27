@@ -49,6 +49,17 @@ final class IngredientMatcherTest extends TestCase
         return new IngredientMatcher($this->ingredientRepository, new InMemoryIngredientMatchRepository($matches));
     }
 
+    public function testCachedNamesCannotResolveAnIngredientInAnotherBar(): void
+    {
+        $repository = $this->createStub(\BarAssistant\Domain\Ingredient\IngredientMatchRepository::class);
+        $repository->method('findManyByBarId')->willReturnCallback(static fn (BarId $bar) => [
+            IngredientMatch::create(new IngredientId($bar->value * 10), Name::fromString('Gin')),
+        ]);
+        $matcher = new IngredientMatcher($this->ingredientRepository, $repository);
+        $this->assertSame(650, $matcher->matchByName($this->makeRequest('Gin')));
+        $this->assertSame(240, $matcher->matchByName(new IngredientMatchRequest(24, 45, 'Gin')));
+    }
+
     public function testMatchByNameReturnsIdForExistingIngredient(): void
     {
         $matcher = $this->makeMatcher();

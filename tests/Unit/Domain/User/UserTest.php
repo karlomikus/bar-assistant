@@ -15,6 +15,13 @@ use BarAssistant\Domain\Common\RecordTimestamps;
 
 final class UserTest extends TestCase
 {
+    public function test_language_defaults_to_chinese_and_respects_an_explicit_choice(): void
+    {
+        $this->assertSame('zh-CN', UserSettings::default()->language);
+        $this->assertSame('zh-CN', UserSettings::fromArray(['theme' => 'dark'])->language);
+        $this->assertSame('en-US', UserSettings::fromArray(['language' => 'en-US'])->language);
+    }
+
     public function test_from_persistence_hydrates_full_state(): void
     {
         $user = $this->reconstitutedUser();

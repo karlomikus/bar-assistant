@@ -25,7 +25,7 @@ class IngredientServiceTest extends TestCase
         $this->actingAs($membership->user);
 
         $vodka = Ingredient::factory()->for($membership->bar)->create(['name' => 'Vodka']);
-        $gin = Ingredient::factory()->for($membership->bar)->create(['name' => 'Gin']);
+        $gin = Ingredient::factory()->for($membership->bar)->create(['name' => 'Gin', 'zh' => ['name' => '金酒']]);
         $limeJuice = Ingredient::factory()->for($membership->bar)->create(['name' => 'Lime Juice']);
         $tonic = Ingredient::factory()->for($membership->bar)->create(['name' => 'Tonic Water']);
         Ingredient::factory()->for($membership->bar)->create(['name' => 'Unused Ingredient']);
@@ -52,6 +52,7 @@ class IngredientServiceTest extends TestCase
 
         // Lime Juice and Gin both appear in 2 cocktails; Gin sorts first by name among ties
         $this->assertEquals($gin->id, $results[0]->id);
+        $this->assertSame('金酒', $results[0]->name_zh);
         $this->assertEquals(2, $results[0]->potential_cocktails);
 
         $this->assertEquals($limeJuice->id, $results[1]->id);

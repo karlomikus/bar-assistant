@@ -470,8 +470,9 @@ class MenuControllerTest extends TestCase
         $bar->is_public = true;
         $bar->save();
 
-        $cocktail = Cocktail::factory()->recycle($bar, $this->barMembership->user)->create(['name' => 'Gin Tonic']);
-        $ingredient = Ingredient::factory()->recycle($bar)->create(['name' => 'Gin']);
+        $cocktail = Cocktail::factory()->recycle($bar, $this->barMembership->user)->create(['name' => 'Gin Tonic', 'zh' => ['name' => '金汤力']]);
+        $ingredient = Ingredient::factory()->recycle($bar)->create(['name' => 'Gin', 'zh' => ['name' => '金酒']]);
+        CocktailIngredient::factory()->for($cocktail)->for($ingredient)->create();
 
         $menu = Menu::factory()->for($bar)->create(['is_enabled' => true]);
         $category = MenuCategory::factory()->for($menu)->create([
@@ -504,6 +505,9 @@ class MenuControllerTest extends TestCase
                         ->has('items', 2)
                         ->where('items.0.type', MenuItemTypeEnum::Cocktail->value)
                         ->where('items.0.slug', $cocktail->slug)
+                        ->where('items.0.name_zh', '金汤力')
+                        ->where('items.0.description_zh', '金酒')
+                        ->where('items.1.name_zh', '金酒')
                         ->where('items.1.type', MenuItemTypeEnum::Ingredient->value)
                         ->where('items.1.slug', null)
                         ->etc()

@@ -16,6 +16,29 @@ class PATControllerTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_sqlite_coalesces_usage_timestamps_without_skipping_token_changes(): void
+    {
+        $this->freezeSecond();
+        $token = User::factory()->create()->createToken('Reading')->accessToken;
+        $when = now();
+        $token->forceFill(['last_used_at' => $when])->save();
+        $this->assertTrue($token->refresh()->last_used_at->equalTo($when));
+
+        $this->travel(45)->seconds();
+        $token->forceFill(['last_used_at' => now()])->save();
+        $this->assertTrue($token->refresh()->last_used_at->equalTo($when));
+
+        $this->travel(15)->seconds();
+        $token->forceFill(['last_used_at' => now()])->save();
+        $this->assertTrue($token->refresh()->last_used_at->equalTo(now()));
+
+        $this->travel(1)->second();
+        $token->forceFill(['last_used_at' => now(), 'name' => 'Renamed'])->save();
+        $this->assertSame('Renamed', $token->refresh()->name);
+        $token->delete();
+        $this->assertModelMissing($token);
+    }
+
     public function test_list_tokens(): void
     {
         $anotherUser = User::factory()->create();

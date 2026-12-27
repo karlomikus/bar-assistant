@@ -935,7 +935,7 @@ class IngredientControllerTest extends TestCase
         // Ranked by shared descriptors, reference and unrelated excluded
         $this->assertSame([$closeMatch->id, $distantMatch->id], $ids);
         // Basic ingredient resources: minimal shape, no similarity metadata
-        $this->assertSame(['id', 'slug', 'name', 'color', 'image'], array_keys($response->json('data.0')));
+        $this->assertSame(['catalog_id', 'zh', 'strength', 'units', 'id', 'slug', 'name', 'color', 'image'], array_keys($response->json('data.0')));
         // Plain ingredient resources carry no similarity metadata
         $this->assertArrayNotHasKey('similarity_score', $response->json('data.0'));
         $this->assertArrayNotHasKey('substitute', $response->json('data.0'));

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http;
 
 use Tests\TestCase;
@@ -8,6 +10,7 @@ use Kami\Cocktail\Models\Image;
 use Illuminate\Http\UploadedFile;
 use Kami\Cocktail\Models\Cocktail;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -158,11 +161,14 @@ class ImageControllerTest extends TestCase
     {
         $s = Storage::fake('uploads');
         File::ensureDirectoryExists($s->path('temp'));
+        $url = 'https://93.184.216.34/readme-header.png';
+        Http::preventStrayRequests();
+        Http::fake([$url => Http::response($this->getFakeImageContent(), 200, ['Content-Type' => 'image/png'])]);
 
         $response = $this->post('/api/images', [
             'images' => [
                 [
-                    'image' => 'https://raw.githubusercontent.com/karlomikus/bar-assistant/master/resources/art/readme-header.png',
+                    'image' => $url,
                     'copyright' => 'BA 1',
                     'sort' => 1,
                 ],

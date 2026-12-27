@@ -73,6 +73,12 @@ class BarControllerTest extends TestCase
         Queue::assertPushed(SetupBar::class);
     }
 
+    public function test_create_empty_bar_with_explicit_null_catalog(): void
+    {
+        $this->postJson('/api/bars', ['name' => '本地空酒吧', 'options' => null])->assertCreated();
+        Queue::assertPushed(SetupBar::class);
+    }
+
     public function test_create_bar_with_slug(): void
     {
         $response = $this->postJson('/api/bars', [
@@ -164,6 +170,64 @@ class BarControllerTest extends TestCase
 
         $bar = Bar::find(3);
         $this->assertSame('original-slug', $bar->slug);
+    }
+
+    public function test_academy_is_enabled_by_default_and_can_be_disabled_at_creation(): void
+    {
+        $this->getJson('/api/bars/3')->assertOk()->assertJsonPath('data.settings.academy_enabled', true);
+        $this->postJson('/api/bars', ['name' => 'Default'])->assertCreated();
+        $this->postJson('/api/bars', ['name' => 'Without Academy', 'academy_enabled' => false])->assertCreated();
+
+        $bars = $this->getJson('/api/bars')->assertOk()->collect('data')->keyBy('name');
+        $this->assertTrue($bars['Default']['settings']['academy_enabled']);
+        $this->assertFalse($bars['Without Academy']['settings']['academy_enabled']);
+    }
+
+    public function test_academy_setting_persists_per_bar_and_preserves_other_settings(): void
+    {
+        $bar = Bar::findOrFail(3);
+        $bar->settings = ['standard_drink_region' => 'us', 'default_units' => 'oz'];
+        $bar->invite_code = (string) \Illuminate\Support\Str::ulid();
+        $bar->save();
+        $this->getJson('/api/bars/3')->assertOk()->assertJsonPath('data.settings.academy_enabled', true);
+
+        $data = ['name' => $bar->name, 'enable_invites' => true];
+        $this->putJson('/api/bars/3', $data + ['academy_enabled' => false])->assertNoContent();
+        $this->getJson('/api/bars/3')->assertOk()->assertJsonPath('data.settings.academy_enabled', false);
+        $this->putJson('/api/bars/3', $data)->assertNoContent();
+        $this->getJson('/api/bars/3')->assertOk()->assertJsonPath('data.settings.academy_enabled', false)
+            ->assertJsonPath('data.settings.standard_drink_region', 'us')
+            ->assertJsonPath('data.settings.default_units', 'oz')
+            ->assertJsonPath('data.invite_code', $bar->invite_code);
+
+        $this->putJson('/api/bars/3', $data + ['academy_enabled' => true])->assertNoContent();
+        $this->getJson('/api/bars/3')->assertOk()->assertJsonPath('data.settings.academy_enabled', true);
+    }
+
+    public function test_only_editors_of_this_bar_can_change_its_academy_setting(): void
+    {
+        $bar = Bar::findOrFail(3);
+        $payload = ['name' => $bar->name, 'academy_enabled' => false];
+        $this->putJson('/api/bars/1', $payload)->assertForbidden();
+        foreach ([UserRoleEnum::Guest, UserRoleEnum::General] as $role) {
+            $user = User::factory()->create();
+            $user->joinBarAs($bar, $role);
+            $this->actingAs($user)->putJson('/api/bars/3', $payload)->assertForbidden();
+            $this->getJson('/api/bars/3')->assertOk()->assertJsonPath('data.settings.academy_enabled', true);
+        }
+
+        $admin = User::factory()->create();
+        $admin->joinBarAs($bar, UserRoleEnum::Admin);
+        $this->actingAs($admin)->putJson('/api/bars/3', $payload)->assertNoContent();
+        $this->actingAs($user)->getJson('/api/bars/3')->assertOk()->assertJsonPath('data.settings.academy_enabled', false);
+    }
+
+    public function test_reject_invalid_academy_setting(): void
+    {
+        $this->postJson('/api/bars', ['name' => 'Test', 'academy_enabled' => 'maybe'])
+            ->assertUnprocessable()->assertJsonValidationErrors('academy_enabled');
+        $this->putJson('/api/bars/3', ['name' => 'Test', 'academy_enabled' => null])
+            ->assertUnprocessable()->assertJsonValidationErrors('academy_enabled');
     }
 
     public function test_create_bar_with_standard_drink_region(): void

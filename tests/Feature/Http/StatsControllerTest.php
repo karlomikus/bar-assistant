@@ -68,7 +68,7 @@ class StatsControllerTest extends TestCase
         $membership = $this->setupBarMembership();
         $this->actingAs($membership->user);
 
-        $ingredient = Ingredient::factory()->for($membership->bar)->create(['name' => 'Lime Juice']);
+        $ingredient = Ingredient::factory()->for($membership->bar)->create(['name' => 'Lime Juice', 'zh' => ['name' => '青柠汁']]);
         $cocktail = $this->createFavoritedCocktailWithIngredient(
             membership: $membership,
             ingredient: $ingredient,
@@ -80,15 +80,21 @@ class StatsControllerTest extends TestCase
             ->for($membership)
             ->create();
 
+        Cocktail::factory()->for($membership->bar)
+            ->hasRatings(1, ['rating' => 4, 'bar_membership_id' => $membership->id])
+            ->create(['name' => 'Daiquiri', 'zh' => ['name' => '代基里']]);
+
         $response = $this->getJson('/api/bars/' . $membership->bar_id . '/stats/top');
 
         $response->assertSuccessful();
         $response->assertJson(
             fn (AssertableJson $json) =>
             $json
-                ->where('data.top_bar_cocktails', [])
+                ->where('data.top_bar_cocktails.0.name', 'Daiquiri')
+                ->where('data.top_bar_cocktails.0.name_zh', '代基里')
                 ->has('data.top_member_ingredients', 1)
                 ->where('data.top_member_ingredients.0.name', 'Lime Juice')
+                ->where('data.top_member_ingredients.0.name_zh', '青柠汁')
                 ->where('data.top_member_ingredients.0.cocktails_count', 1)
                 ->etc()
         );
@@ -133,6 +139,7 @@ class StatsControllerTest extends TestCase
 
         $rootIngredient = Ingredient::factory()->for($membership->bar)->create([
             'name' => 'Spirits',
+            'zh' => ['name' => '烈酒'],
             'parent_ingredient_id' => null,
         ]);
         $childIngredient = Ingredient::factory()->for($membership->bar)->create([
@@ -153,6 +160,7 @@ class StatsControllerTest extends TestCase
             $json
                 ->has('data.main_category_ingredient_distribution', 1)
                 ->where('data.main_category_ingredient_distribution.0.name', 'Spirits')
+                ->where('data.main_category_ingredient_distribution.0.name_zh', '烈酒')
                 ->where('data.main_category_ingredient_distribution.0.ingredients_count', 1)
                 ->etc()
         );
