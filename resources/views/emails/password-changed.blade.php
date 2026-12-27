@@ -1,7 +1,7 @@
 <x-mail::message>
-# Password changed
+# {{ __('Password changed') }}
 
-The password for your account was changed succesfully.
+{{ __('The password for your account was changed successfully.') }}
 
-If you did not change your password, please contact us as soon as possible.
+{{ __('If you did not change your password, please contact us as soon as possible.') }}
 </x-mail::message>

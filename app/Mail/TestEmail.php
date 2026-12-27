@@ -18,7 +18,7 @@ class TestEmail extends Mailable
      */
     public function __construct()
     {
-        //
+        $this->locale(app()->getLocale());
     }
 
     /**
@@ -27,7 +27,7 @@ class TestEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Test Email',
+            subject: __('Test Email'),
         );
     }
 

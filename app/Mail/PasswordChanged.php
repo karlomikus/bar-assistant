@@ -18,7 +18,7 @@ class PasswordChanged extends Mailable
      */
     public function __construct()
     {
-        //
+        $this->locale(app()->getLocale());
     }
 
     /**
@@ -27,7 +27,7 @@ class PasswordChanged extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Password Changed',
+            subject: __('Password Changed'),
         );
     }
 

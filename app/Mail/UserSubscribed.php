@@ -18,7 +18,7 @@ class UserSubscribed extends Mailable
      */
     public function __construct()
     {
-        //
+        $this->locale(app()->getLocale());
     }
 
     /**
@@ -27,7 +27,7 @@ class UserSubscribed extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Subscription confirmation',
+            subject: __('Subscription confirmation'),
         );
     }
 

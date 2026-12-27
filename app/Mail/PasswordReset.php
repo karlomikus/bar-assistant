@@ -18,9 +18,10 @@ class PasswordReset extends Mailable
      */
     public function __construct(public string $token)
     {
-        $mailConfirmUrl = config('bar-assistant.mail_confirm_url');
-        if ($mailConfirmUrl) {
-            $this->token = str_replace('[token]', $token, config('bar-assistant.mail_reset_url'));
+        $this->locale(app()->getLocale());
+        $resetUrl = config('bar-assistant.mail_reset_url');
+        if ($resetUrl) {
+            $this->token = str_replace('[token]', $token, $resetUrl);
         }
     }
 
@@ -30,7 +31,7 @@ class PasswordReset extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Bar Assistant - Password Reset Request',
+            subject: __('Bar Assistant - Password Reset Request'),
         );
     }
 
