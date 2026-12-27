@@ -86,7 +86,7 @@ class IngredientReviewController extends Controller
                 recommendation: $request->filled('recommendation') ? Recommendation::from((string) $request->input('recommendation')) : null,
             ));
         } catch (IngredientReviewAlreadyExistsException) {
-            abort(409, 'A review for this ingredient already exists.');
+            abort(409, __('A review for this ingredient already exists.'));
         }
 
         return new Response(null, 201);

@@ -32,6 +32,8 @@ class CocktailRequest extends FormRequest
             'instructions' => 'required',
             'tags' => 'array',
             'ingredients' => 'array',
+            'practice_water_ml' => $this->isMethod('POST') ? 'sometimes|nullable|numeric|between:0,100000' : 'missing',
+            'preparation_steps' => $this->isMethod('POST') ? 'sometimes|array|list|between:1,200' : 'missing',
             'images' => [
                 'array',
                 new SubscriberImagesCount(1, $this->user()),

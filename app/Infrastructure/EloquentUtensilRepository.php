@@ -7,6 +7,7 @@ namespace Kami\Cocktail\Infrastructure;
 use BarAssistant\Domain\Bar\BarId;
 use BarAssistant\Domain\Common\Name;
 use BarAssistant\Domain\Cocktail\Utensil;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use Kami\Cocktail\Models\Utensil as Model;
 use BarAssistant\Domain\Cocktail\UtensilId;
 use BarAssistant\Domain\Common\RecordTimestamps;
@@ -37,6 +38,9 @@ final class EloquentUtensilRepository implements UtensilRepository
             $model->updated_at = $utensil->getRecordTimestamps()->getUpdatedAt()?->format('Y-m-d H:i:s');
         }
         $model->save();
+        if ($model->wasChanged('name')) {
+            resolve(KnowledgeSync::class)->refreshIds($model->bar_id, $model->cocktails()->pluck('cocktails.id'));
+        }
 
         return self::map($model);
     }
@@ -48,7 +52,9 @@ final class EloquentUtensilRepository implements UtensilRepository
             return;
         }
 
+        $ids = $model->cocktails()->pluck('cocktails.id');
         $model->delete();
+        resolve(KnowledgeSync::class)->refreshIds($model->bar_id, $ids);
     }
 
     private static function map(Model $model): Utensil

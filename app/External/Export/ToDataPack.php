@@ -16,6 +16,7 @@ use Kami\Cocktail\Models\BarIngredient;
 use Kami\RecipeUtils\UnitConverter\Units;
 use Illuminate\Contracts\Filesystem\Cloud;
 use Illuminate\Container\Attributes\Storage;
+use Kami\Cocktail\Knowledge\DataPackKnowledge;
 use Kami\Cocktail\External\ForceUnitConvertEnum;
 use Kami\Cocktail\Services\Image\ImageStorageService;
 use Kami\Cocktail\Exceptions\ImageFileNotFoundException;
@@ -136,7 +137,7 @@ class ToDataPack
                 }
             }
 
-            $cocktailExportData = $this->prepareDataOutput($data->toDataPackArray());
+            $cocktailExportData = $this->prepareDataOutput(DataPackKnowledge::export($cocktail, $data->toDataPackArray()));
 
             $zip->addFromString('cocktails/' . $cocktail->getExternalId() . '/data.json', $cocktailExportData);
         }
@@ -155,7 +156,7 @@ class ToDataPack
                 $this->addImage($zip, $img, 'ingredients/' . $ingredient->getExternalId() . '/' . $img->getExternalId());
             }
 
-            $ingredientExportData = $this->prepareDataOutput($data->toDataPackArray());
+            $ingredientExportData = $this->prepareDataOutput(DataPackKnowledge::export($ingredient, $data->toDataPackArray()));
 
             $zip->addFromString('ingredients/' . $ingredient->getExternalId() . '/data.json', $ingredientExportData);
         }

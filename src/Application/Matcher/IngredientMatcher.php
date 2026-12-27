@@ -19,7 +19,7 @@ use BarAssistant\Application\Matcher\DTO\IngredientMatchRequest;
 
 final class IngredientMatcher
 {
-    /** @var array<string, IngredientMatch> */
+    /** @var array<int, array<string, IngredientMatch>> */
     private array $matchedIngredients = [];
 
     private readonly Stemmer $stemmer;
@@ -40,8 +40,8 @@ final class IngredientMatcher
     {
         $matchName = mb_strtolower($request->ingredientName);
 
-        if (isset($this->matchedIngredients[$matchName])) {
-            return $this->matchedIngredients[$matchName]->getId()->value;
+        if (isset($this->matchedIngredients[$request->barId][$matchName])) {
+            return $this->matchedIngredients[$request->barId][$matchName]->getId()->value;
         }
 
         $existingIngredient = $this->loadBarIngredients(new BarId($request->barId))[$matchName] ?? null;
@@ -97,7 +97,7 @@ final class IngredientMatcher
         );
 
         $bestMatch = $candidates[0];
-        $this->matchedIngredients[$matchName] = $bestMatch;
+        $this->matchedIngredients[$request->barId][$matchName] = $bestMatch;
 
         return $bestMatch->getId()->value;
     }
@@ -108,10 +108,10 @@ final class IngredientMatcher
     private function loadBarIngredients(BarId $barId): array
     {
         foreach ($this->ingredientMatchRepository->findManyByBarId($barId) as $barIngredient) {
-            $this->matchedIngredients[$barIngredient->getName()->toLowercase()] = $barIngredient;
+            $this->matchedIngredients[$barId->value][$barIngredient->getName()->toLowercase()] = $barIngredient;
         }
 
-        return $this->matchedIngredients;
+        return $this->matchedIngredients[$barId->value] ?? [];
     }
 
     /**
@@ -152,11 +152,6 @@ final class IngredientMatcher
         $matched = $this->matchByName($request);
         if ($matched !== null) {
             return $matched;
-        }
-
-        $matchName = mb_strtolower($request->ingredientName);
-        if (isset($this->matchedIngredients[$matchName])) {
-            return $this->matchedIngredients[$matchName]->getId()->value;
         }
 
         $newIngredient = Ingredient::create(

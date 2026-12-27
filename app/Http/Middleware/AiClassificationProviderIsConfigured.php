@@ -17,7 +17,7 @@ class AiClassificationProviderIsConfigured
     public function handle(Request $request, Closure $next): Response
     {
         if (AiProviders::classification() === null) {
-            abort(400, 'Classification AI provider not configured or not supported');
+            abort(400, __('Classification AI provider not configured or not supported'));
         }
 
         return $next($request);

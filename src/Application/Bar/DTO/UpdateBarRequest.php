@@ -22,6 +22,7 @@ final readonly class UpdateBarRequest
         public ?string $defaultUnits = null,
         public ?string $defaultCurrency = null,
         public ?string $standardDrinkRegion = null,
+        public ?bool $academyEnabled = null,
     ) {
     }
 }

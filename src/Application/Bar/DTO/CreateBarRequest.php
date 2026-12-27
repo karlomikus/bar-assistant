@@ -21,6 +21,7 @@ final readonly class CreateBarRequest
         public ?string $defaultUnits = null,
         public ?string $defaultCurrency = null,
         public ?string $standardDrinkRegion = null,
+        public bool $academyEnabled = true,
     ) {
     }
 }

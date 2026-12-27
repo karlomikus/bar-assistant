@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Http\Controllers;
 
 use Throwable;
+use Illuminate\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use OpenApi\Attributes as OAT;
 use Laravel\Scout\EngineManager;
+use Symfony\Component\Yaml\Yaml;
 use Illuminate\Http\JsonResponse;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\App;
@@ -57,6 +60,19 @@ class ServerController extends Controller
                 'is_ai_image_enabled' => AiProviders::isEnabled(AiProviders::FEATURE_IMAGES),
                 'is_ai_classification_enabled' => AiProviders::isEnabled(AiProviders::FEATURE_CLASSIFICATION),
             ]
+        ]);
+    }
+
+    public function documentation(Request $request): View
+    {
+        $zh = $request->query('lang', app()->isLocale('zh_CN') ? 'zh-CN' : 'en') === 'zh-CN';
+        app()->setLocale($zh ? 'zh_CN' : 'en');
+        $spec = Yaml::parse($this->openApi()->getContent());
+
+        return view('reference', [
+            'zh' => $zh,
+            'spec' => $spec,
+            'titles' => $zh ? __('endpoints') : [],
         ]);
     }
 

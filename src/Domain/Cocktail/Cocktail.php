@@ -163,12 +163,7 @@ final class Cocktail implements Identity
 
     public function addIngredient(CocktailIngredient $ingredient): self
     {
-        foreach ($this->ingredients as $existingIngredient) {
-            if ($existingIngredient->ingredientId->equals($ingredient->ingredientId)) {
-                return $this;
-            }
-        }
-
+        // A recipe may add the same ingredient at different stages.
         $this->ingredients[] = $ingredient;
 
         return $this;

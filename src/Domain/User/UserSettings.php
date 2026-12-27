@@ -16,10 +16,7 @@ final readonly class UserSettings implements JsonSerializable
 
     public static function default(): self
     {
-        return new self(
-            language: 'en',
-            theme: null,
-        );
+        return self::fromArray([]);
     }
 
     /**
@@ -28,7 +25,7 @@ final readonly class UserSettings implements JsonSerializable
     public static function fromArray(array $settings): self
     {
         return new self(
-            language: $settings['language'] ?? 'en',
+            language: $settings['language'] ?? 'zh-CN',
             theme: $settings['theme'] ?? null,
         );
     }

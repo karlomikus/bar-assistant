@@ -8,6 +8,7 @@ use BarAssistant\Domain\Bar\BarId;
 use BarAssistant\Domain\Common\Name;
 use BarAssistant\Domain\Common\Dilution;
 use BarAssistant\Domain\Cocktail\MethodId;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use BarAssistant\Domain\Cocktail\CocktailMethod;
 use BarAssistant\Domain\Common\RecordTimestamps;
 use Kami\Cocktail\Models\CocktailMethod as Model;
@@ -39,6 +40,9 @@ final class EloquentCocktailMethodRepository implements CocktailMethodRepository
             $model->updated_at = $cocktailMethod->getRecordTimestamps()->getUpdatedAt()?->format('Y-m-d H:i:s');
         }
         $model->save();
+        if ($model->wasChanged(['name', 'dilution_percentage'])) {
+            resolve(KnowledgeSync::class)->refreshIds($model->bar_id, $model->cocktails()->pluck('id'));
+        }
 
         return self::map($model);
     }
@@ -50,7 +54,9 @@ final class EloquentCocktailMethodRepository implements CocktailMethodRepository
             return;
         }
 
+        $ids = $model->cocktails()->pluck('id');
         $model->delete();
+        resolve(KnowledgeSync::class)->refreshIds($model->bar_id, $ids);
     }
 
     public function findAllInBar(BarId $barId): array

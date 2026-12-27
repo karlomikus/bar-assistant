@@ -19,7 +19,7 @@ class ValidCurrency implements ValidationRule
         try {
             Currency::of($value);
         } catch (Throwable) {
-            $fail('Currency must be in ISO 4217 (Alpha3) format');
+            $fail(__('Currency must be in ISO 4217 (Alpha3) format'));
         }
     }
 }

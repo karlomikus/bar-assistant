@@ -46,19 +46,19 @@ class CocktailController extends Controller
     #[BAO\SuccessfulResponse(content: [
         new BAO\PaginateData(CocktailResource::class, [
             new OAT\Property(property: 'filters', type: 'object', required: ['collections', 'tags', 'glasses', 'methods'], properties: [
-                new OAT\Property(property: 'collections', type: 'array', required: ['id', 'name'], items: new OAT\Items(type: 'object', properties: [
+                new OAT\Property(property: 'collections', type: 'array', items: new OAT\Items(type: 'object', required: ['id', 'name'], properties: [
                     new OAT\Property(property: 'id', type: 'integer'),
                     new OAT\Property(property: 'name', type: 'string'),
                 ])),
-                new OAT\Property(property: 'tags', type: 'array', required: ['id', 'name'], items: new OAT\Items(type: 'object', properties: [
+                new OAT\Property(property: 'tags', type: 'array', items: new OAT\Items(type: 'object', required: ['id', 'name'], properties: [
                     new OAT\Property(property: 'id', type: 'integer'),
                     new OAT\Property(property: 'name', type: 'string'),
                 ])),
-                new OAT\Property(property: 'glasses', type: 'array', required: ['id', 'name'], items: new OAT\Items(type: 'object', properties: [
+                new OAT\Property(property: 'glasses', type: 'array', items: new OAT\Items(type: 'object', required: ['id', 'name'], properties: [
                     new OAT\Property(property: 'id', type: 'integer'),
                     new OAT\Property(property: 'name', type: 'string'),
                 ])),
-                new OAT\Property(property: 'methods', type: 'array', required: ['id', 'name'], items: new OAT\Items(type: 'object', properties: [
+                new OAT\Property(property: 'methods', type: 'array', items: new OAT\Items(type: 'object', required: ['id', 'name'], properties: [
                     new OAT\Property(property: 'id', type: 'integer'),
                     new OAT\Property(property: 'name', type: 'string'),
                 ])),
@@ -68,7 +68,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function index(Request $request, string $slugOrId): JsonResource
     {
-        $bar = Bar::where('slug', $slugOrId)->orWhere('id', $slugOrId)->firstOrFail();
+        $bar = Bar::byIdOrSlug($slugOrId)->firstOrFail();
         if (!$bar->isPublic()) {
             abort(404);
         }
@@ -140,7 +140,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function show(string $barId, string $cocktailSlug): CocktailResource
     {
-        $bar = Bar::where('slug', $barId)->orWhere('id', $barId)->firstOrFail();
+        $bar = Bar::byIdOrSlug($barId)->firstOrFail();
         if (!$bar->isPublic()) {
             abort(404);
         }

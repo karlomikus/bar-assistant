@@ -17,8 +17,10 @@ use Illuminate\Support\Facades\File;
 use Kami\Cocktail\Models\Ingredient;
 use Illuminate\Support\Facades\Storage;
 use Kami\Cocktail\External\BarOptionsEnum;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use Kami\Cocktail\Models\Enums\BarStatusEnum;
 use Kami\Cocktail\Services\IngredientService;
+use Kami\Cocktail\Knowledge\DataPackKnowledge;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Kami\Cocktail\External\Model\Glass as GlassExternal;
 use Kami\Cocktail\Services\Image\StarterMediaCatalogService;
@@ -87,6 +89,11 @@ class FromDataPack
             $this->importBaseData('glasses', $dataDisk->path('base_glasses.json'), $bar->id);
         }
 
+        $knowledgeSync = resolve(KnowledgeSync::class);
+        if ($mediaMode === DataPackMediaMode::StarterCatalog && $flag !== null) {
+            $knowledgeSync->seedGear($bar->id);
+        }
+
         if ($dataDisk->exists('bar_shelf.json')) {
             $this->loadBarShelfFromImportData($dataDisk->path('bar_shelf.json'), $bar->id);
         }
@@ -103,6 +110,7 @@ class FromDataPack
             $this->importBaseCocktails($dataDisk, $bar, $user, $mediaMode, $catalogVersion, $existingResourcePolicy);
         }
 
+        $knowledgeSync->bar($bar->id, linkCatalog: $catalogVersion !== null);
         $bar->catalog_version = $catalogVersion;
         $bar->setStatus(BarStatusEnum::Active)->save();
 
@@ -205,7 +213,7 @@ class FromDataPack
     {
         $timerStart = microtime(true);
 
-        $existingIngredients = DB::table('ingredients')->select('id', 'name')->where('bar_id', $bar->id)->get()->keyBy(fn ($ingredient) => Str::slug($ingredient->name));
+        $existingIngredients = $this->existingResources('ingredients', $bar->id);
 
         $ingredientsToInsert = [];
         /** @var array<int, array<string, mixed>> $ingredientScalarUpdates */
@@ -220,9 +228,12 @@ class FromDataPack
 
         $imagesTimer = 0.0;
         foreach ($this->getDataFromDir('ingredients', $dataDisk) as $fromYield) {
-            [$externalIngredient, $filePath] = $fromYield;
-            $externalIngredient = IngredientExternal::fromDataPackArray($externalIngredient);
-            $existingIngredient = $existingIngredients->get(Str::slug($externalIngredient->name));
+            [$ingredientData, $filePath] = $fromYield;
+            $externalIngredient = IngredientExternal::fromDataPackArray($ingredientData);
+            $knowledge = DataPackKnowledge::import($ingredientData, $mediaMode, cocktail: false);
+            $existingIngredient = $existingIngredients['id:' . $knowledge['catalog_id']]
+                ?? $existingIngredients['slug:' . $externalIngredient->id . '-' . $bar->id]
+                ?? $existingIngredients['name:' . mb_strtolower($externalIngredient->name)] ?? null;
             if ($existingIngredient) {
                 if ($existingResourcePolicy === ExistingResourcePolicy::FillMissingScalars) {
                     $ingredientUnit = $externalIngredient->units?->value;
@@ -261,6 +272,7 @@ class FromDataPack
 
             $slug = $externalIngredient->id . '-' . $bar->id;
             $ingredientsToInsert[] = [
+                ...$knowledge,
                 'bar_id' => $bar->id,
                 'slug' => $slug,
                 'name' => $externalIngredient->name,
@@ -546,10 +558,15 @@ class FromDataPack
     {
         $timerStart = microtime(true);
 
-        $dbIngredients = DB::table('ingredients')->select('id', DB::raw('LOWER(name) AS name'))->where('bar_id', $bar->id)->get()->keyBy('name')->map(fn ($row) => $row->id)->toArray();
+        $dbIngredients = DB::table('ingredients')->where('bar_id', $bar->id)->get(['id', 'slug', 'catalog_id', 'name']);
+        $byCatalog = $dbIngredients->whereNotNull('catalog_id')->pluck('id', 'catalog_id')->all();
+        $bySlug = $dbIngredients->pluck('id', 'slug')->all();
+        $byName = $dbIngredients->mapWithKeys(static fn ($row): array => [mb_strtolower($row->name) => $row->id])->all();
+        $resolveIngredient = static fn (IngredientExternal $ingredient): ?int =>
+            $byCatalog[$ingredient->id] ?? $bySlug[$ingredient->id . '-' . $bar->id] ?? $byName[mb_strtolower($ingredient->name)] ?? null;
         $dbGlasses = DB::table('glasses')->select('id', DB::raw('LOWER(name) AS name'))->where('bar_id', $bar->id)->get()->keyBy('name')->map(fn ($row) => $row->id)->toArray();
         $dbMethods = DB::table('cocktail_methods')->select('id', DB::raw('LOWER(name) AS name'))->where('bar_id', $bar->id)->get()->keyBy('name')->map(fn ($row) => $row->id)->toArray();
-        $existingCocktails = DB::table('cocktails')->select('id', 'name')->where('bar_id', $bar->id)->get()->keyBy(fn ($cocktail) => Str::slug($cocktail->name));
+        $existingCocktails = $this->existingResources('cocktails', $bar->id);
 
         $cocktailImages = [];
         $uniqueTags = [];
@@ -569,7 +586,14 @@ class FromDataPack
             [$cocktail, $filePath] = $fromYield;
 
             $externalCocktail = CocktailExternal::fromDataPackArray($cocktail);
-            $existingCocktail = $existingCocktails->get(Str::slug($externalCocktail->name));
+            $ingredientRefs = [];
+            foreach ($externalCocktail->ingredients as $line) {
+                $ingredientRefs[$line->ingredient->id] = $resolveIngredient($line->ingredient);
+            }
+            $knowledge = DataPackKnowledge::import($cocktail, $mediaMode, cocktail: true, ingredientRefs: $ingredientRefs);
+            $existingCocktail = $existingCocktails['id:' . $knowledge['catalog_id']]
+                ?? $existingCocktails['slug:' . $externalCocktail->id . '-' . $bar->id]
+                ?? $existingCocktails['name:' . mb_strtolower($externalCocktail->name)] ?? null;
             if ($existingCocktail) {
                 if ($existingResourcePolicy === ExistingResourcePolicy::FillMissingScalars) {
                     $updates = array_filter([
@@ -593,6 +617,7 @@ class FromDataPack
             $slug = $externalCocktail->id . '-' . $bar->id;
 
             $newCocktails[] = [
+                ...$knowledge,
                 'slug' => $slug,
                 'name' => $externalCocktail->name,
                 'instructions' => $externalCocktail->instructions,
@@ -629,7 +654,7 @@ class FromDataPack
 
             $sort = 1;
             foreach ($externalCocktail->ingredients as $cocktailIngredient) {
-                $matchedIngredientId = $dbIngredients[mb_strtolower($cocktailIngredient->ingredient->name, 'UTF-8')] ?? null;
+                $matchedIngredientId = $ingredientRefs[$cocktailIngredient->ingredient->id];
                 if (!$matchedIngredientId) {
                     Log::warning(sprintf('Unable to match ingredient "%s" to cocktail "%s"', $cocktailIngredient->ingredient->name, $externalCocktail->name));
                     continue;
@@ -646,22 +671,21 @@ class FromDataPack
                     'sort' => $sort,
                 ];
 
-                $sort++;
-
                 foreach ($cocktailIngredient->substitutes as $substitute) {
-                    $matchedSubIngredientId = $dbIngredients[mb_strtolower($substitute->ingredient->name, 'UTF-8')] ?? null;
+                    $matchedSubIngredientId = $resolveIngredient($substitute->ingredient);
                     if (!$matchedSubIngredientId) {
                         Log::warning(sprintf('Unable to match substitute ingredient "%s" to cocktail "%s"', $substitute->ingredient->name, $externalCocktail->name));
                         continue;
                     }
 
-                    $newCocktailSubstituteIngredients[$slug][$matchedIngredientId][] = [
+                    $newCocktailSubstituteIngredients[$slug][$sort][] = [
                         'ingredient_id' => $matchedSubIngredientId,
                         'amount' => $substitute->amount->amountMin,
                         'amount_max' => $substitute->amount->amountMax,
                         'units' => $substitute->amount->units->value,
                     ];
                 }
+                $sort++;
             }
 
             // For performance, manually copy the files and create image references
@@ -709,7 +733,8 @@ class FromDataPack
             }
 
             $tagsToInsert = [];
-            foreach ($uniqueTags as $tag) {
+            $existingTags = DB::table('tags')->where('bar_id', $bar->id)->pluck('name')->all();
+            foreach (array_diff($uniqueTags, $existingTags) as $tag) {
                 $tagsToInsert[] = ['bar_id' => $bar->id, 'name' => $tag];
             }
             DB::table('tags')->insert($tagsToInsert);
@@ -773,13 +798,13 @@ class FromDataPack
             DB::table('cocktail_utensil')->insert($cocktailUtensilsToInsert);
 
             $cocktailIngredients = DB::table('cocktail_ingredients')
-                ->select('cocktail_ingredients.id AS cocktail_ingredient_id', 'cocktails.slug', 'cocktail_ingredients.ingredient_id')
+                ->select('cocktail_ingredients.id AS cocktail_ingredient_id', 'cocktails.slug', 'cocktail_ingredients.sort')
                 ->join('cocktails', 'cocktails.id', '=', 'cocktail_ingredients.cocktail_id')
                 ->where('cocktails.bar_id', $bar->id)
                 ->get();
             $cocktailSubIngredientsToInsert = [];
             foreach ($cocktailIngredients as $cocktailIngredient) {
-                if (!isset($newCocktailSubstituteIngredients[$cocktailIngredient->slug][$cocktailIngredient->ingredient_id])) {
+                if (!isset($newCocktailSubstituteIngredients[$cocktailIngredient->slug][$cocktailIngredient->sort])) {
                     continue;
                 }
 
@@ -787,7 +812,7 @@ class FromDataPack
                     $row['cocktail_ingredient_id'] = $cocktailIngredient->cocktail_ingredient_id;
 
                     return $row;
-                }, $newCocktailSubstituteIngredients[$cocktailIngredient->slug][$cocktailIngredient->ingredient_id]);
+                }, $newCocktailSubstituteIngredients[$cocktailIngredient->slug][$cocktailIngredient->sort]);
 
                 $cocktailSubIngredientsToInsert = array_merge($cocktailIngredientSubstituteWithAssignedCocktailIngredient, $cocktailSubIngredientsToInsert);
             }
@@ -798,6 +823,22 @@ class FromDataPack
 
         $timerEnd = microtime(true);
         Log::debug(sprintf('Cocktails import completed in %d ms', ($timerEnd - $timerStart) * 1000));
+    }
+
+    /** @return array<string, \stdClass> */
+    private function existingResources(string $table, int $barId): array
+    {
+        $resources = [];
+        foreach (DB::table($table)->where('bar_id', $barId)->get(['id', 'catalog_id', 'name', 'slug']) as $row) {
+            if ($row->catalog_id !== null) {
+                $resources['id:' . $row->catalog_id] = $row;
+            } else {
+                $resources['name:' . mb_strtolower($row->name)] = $row;
+            }
+            $resources['slug:' . $row->slug] = $row;
+        }
+
+        return $resources;
     }
 
     /** @param array<string, mixed> $updates */

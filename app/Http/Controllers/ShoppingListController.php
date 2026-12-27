@@ -53,6 +53,7 @@ class ShoppingListController extends Controller
     #[OAT\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
+    #[BAO\ValidationFailedResponse]
     public function batchStore(IngredientsBatchRequest $request, ShoppingListService $shoppingListService, int $id): Response
     {
         $user = User::findOrFail($id);
@@ -101,6 +102,7 @@ class ShoppingListController extends Controller
     #[OAT\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
+    #[BAO\ValidationFailedResponse]
     public function batchDelete(IngredientsBatchRequest $request, ShoppingListService $shoppingListService, int $id): Response
     {
         $user = User::findOrFail($id);
@@ -158,6 +160,6 @@ class ShoppingListController extends Controller
             ]);
         }
 
-        abort(400, 'Requested type "' . $type . '" not supported');
+        abort(400, __('Requested type ":type" not supported', ['type' => $type]));
     }
 }

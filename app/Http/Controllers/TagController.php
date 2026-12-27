@@ -12,6 +12,7 @@ use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\DB;
 use Kami\Cocktail\Models\Cocktail;
 use Illuminate\Database\Eloquent\Builder;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use Kami\Cocktail\Http\Requests\TagRequest;
 use Kami\Cocktail\Http\Resources\TagResource;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -121,9 +122,7 @@ class TagController extends Controller
         $tag->save();
 
         $cocktailIds = DB::table('cocktail_tag')->select('cocktail_id')->where('tag_id', $tag->id)->pluck('cocktail_id');
-        if (!empty(config('scout.driver'))) {
-            Cocktail::find($cocktailIds)->each(fn ($cocktail) => $cocktail->searchable());
-        }
+        resolve(KnowledgeSync::class)->refreshIds($tag->bar_id, $cocktailIds);
 
         return new Response(status: 204);
     }
@@ -145,9 +144,7 @@ class TagController extends Controller
 
         $cocktailIds = DB::table('cocktail_tag')->select('cocktail_id')->where('tag_id', $id)->pluck('cocktail_id');
         $tag->delete();
-        if (!empty(config('scout.driver'))) {
-            Cocktail::find($cocktailIds)->each(fn ($cocktail) => $cocktail->searchable());
-        }
+        resolve(KnowledgeSync::class)->refreshIds($tag->bar_id, $cocktailIds);
 
         return new Response(null, 204);
     }

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Http\Resources;
 
 use OpenApi\Attributes as OAT;
+use Kami\Cocktail\Knowledge\PreparationStep;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Kami\Cocktail\OpenAPI\Schemas\DifficultyProfile;
+use Kami\Cocktail\OpenAPI\Schemas\CocktailTranslation;
 use Kami\Cocktail\Services\CocktailCalculationService;
 use Kami\Cocktail\Services\BarCocktailInventoryService;
 
@@ -16,6 +19,20 @@ use Kami\Cocktail\Services\BarCocktailInventoryService;
     schema: 'Cocktail',
     description: 'Cocktail resource',
     properties: [
+        new OAT\Property(property: 'catalog_id', type: ['string', 'null'], description: 'Stable upstream identifier within the bar'),
+        new OAT\Property(property: 'zh', type: CocktailTranslation::class, nullable: true),
+        new OAT\Property(property: 'difficulty', type: 'integer', enum: [1, 2, 3]),
+        new OAT\Property(property: 'techniques', type: 'array', items: new OAT\Items(type: 'string')),
+        new OAT\Property(property: 'bases', type: 'array', items: new OAT\Items(type: 'string')),
+        new OAT\Property(property: 'flavors', type: 'array', items: new OAT\Items(type: 'string')),
+        new OAT\Property(property: 'tools', type: 'array', items: new OAT\Items(type: 'string')),
+        new OAT\Property(property: 'simulation', type: 'string', enum: ['guided', 'assisted', 'manual']),
+        new OAT\Property(property: 'difficulty_profile', type: DifficultyProfile::class),
+        new OAT\Property(property: 'steps', type: 'array', items: new OAT\Items(ref: PreparationStep::class)),
+        new OAT\Property(property: 'practice_water_ml', type: ['number', 'null'], minimum: 0, maximum: 100000, description: 'Practice-only estimate in ml, independent of the bar method dilution. Invalidated by ingredient or method changes.'),
+        new OAT\Property(property: 'steps_manual', type: 'boolean'),
+        new OAT\Property(property: 'steps_stale', type: 'boolean'),
+        new OAT\Property(property: 'simulation_notes', type: 'array', items: new OAT\Items(type: 'string')),
         new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'Cocktail ID'),
         new OAT\Property(property: 'name', type: 'string', example: 'Cocktail name', description: 'Cocktail name'),
         new OAT\Property(property: 'slug', type: 'string', example: 'cocktail-name-1', description: 'Cocktail slug'),
@@ -70,6 +87,20 @@ use Kami\Cocktail\Services\BarCocktailInventoryService;
         'id',
         'name',
         'slug',
+        'catalog_id',
+        'zh',
+        'difficulty',
+        'techniques',
+        'bases',
+        'flavors',
+        'tools',
+        'simulation',
+        'difficulty_profile',
+        'steps',
+        'practice_water_ml',
+        'steps_manual',
+        'steps_stale',
+        'simulation_notes',
         'garnish',
         'description',
         'instructions',
@@ -96,8 +127,27 @@ class CocktailResource extends JsonResource
     public function toArray($request)
     {
         $calculationService = resolve(CocktailCalculationService::class);
+        $preparation = $this->preparation;
+        $zh = $this->zh;
+        if (isset($zh['ingredient_notes'])) {
+            $zh['ingredient_notes'] = (object) $zh['ingredient_notes'];
+        }
 
         return [
+            'catalog_id' => $this->catalog_id,
+            'zh' => $zh,
+            'difficulty' => $this->difficulty,
+            'techniques' => $preparation['techniques'] ?? [],
+            'bases' => $preparation['bases'] ?? [],
+            'flavors' => $preparation['flavors'] ?? [],
+            'tools' => $preparation['tools'] ?? [],
+            'simulation' => $preparation['simulation'] ?? 'manual',
+            'difficulty_profile' => $preparation['difficulty_profile'] ?? null,
+            'steps' => $preparation['steps'] ?? [],
+            'practice_water_ml' => $this->knowledge_overrides['practice_water_ml'] ?? null,
+            'steps_manual' => $preparation['steps_manual'] ?? false,
+            'steps_stale' => $preparation['steps_stale'] ?? false,
+            'simulation_notes' => $preparation['simulation_notes'] ?? [],
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,

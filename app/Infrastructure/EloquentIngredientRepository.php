@@ -15,6 +15,7 @@ use BarAssistant\Domain\Common\Color;
 use BarAssistant\Domain\Image\ImageId;
 use BarAssistant\Domain\Common\Authors;
 use Kami\Cocktail\Models\TasteDescriptor;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use Kami\Cocktail\Models\ComplexIngredient;
 use Kami\Cocktail\Models\Image as ModelImage;
 use BarAssistant\Domain\Ingredient\Ingredient;
@@ -96,7 +97,7 @@ final class EloquentIngredientRepository implements IngredientRepository
             if ($ingredient->getRecordTimestamps()->wasUpdated()) {
                 $ingredientModel->updated_at = $ingredient->getRecordTimestamps()->getUpdatedAt()?->format('Y-m-d H:i:s');
             }
-            $ingredientModel->save();
+            ModelIngredient::withoutSyncingToSearch(fn () => $ingredientModel->save());
 
             if ($ingredient->isTransient()) {
                 $ingredient = $ingredient->setId(new IngredientId($ingredientModel->id));
@@ -138,6 +139,8 @@ final class EloquentIngredientRepository implements IngredientRepository
             $imageModels = ModelImage::query()->findOrFail($imageIds);
             $ingredientModel->attachImages($imageModels);
         }
+
+        resolve(KnowledgeSync::class)->ingredientAndRecipes($ingredientModel);
 
         return $ingredient;
     }

@@ -56,6 +56,7 @@ final class EloquentBarRepository implements BarRepository
             $settings['default_currency'] = $bar->getDefaultCurrency()->getCurrencyCode();
         }
         $settings['standard_drink_region'] = $bar->getStandardDrinkRegion()->value;
+        $settings['academy_enabled'] = $bar->isAcademyEnabled();
         $model->settings = $settings;
 
         if ($bar->getSlug() !== null) {
@@ -63,7 +64,7 @@ final class EloquentBarRepository implements BarRepository
         }
 
         if ($bar->isInviteCodeEnabled()) {
-            $model->invite_code = (string) new Ulid();
+            $model->invite_code ??= (string) new Ulid();
         } else {
             $model->invite_code = null;
         }
@@ -112,6 +113,7 @@ final class EloquentBarRepository implements BarRepository
             defaultUnits: is_string($defaultUnits) ? Unit::from($defaultUnits) : null,
             defaultCurrency: is_string($defaultCurrency) || is_int($defaultCurrency) ? self::parseCurrency($defaultCurrency) : null,
             standardDrinkRegion: is_string($standardDrinkRegion) ? StandardDrinkRegion::tryFrom($standardDrinkRegion) : null,
+            academyEnabled: $modelBarSettings['academy_enabled'] ?? true,
         );
 
         $createdAt = $model->created_at?->toDateTimeImmutable();

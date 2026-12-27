@@ -17,7 +17,9 @@ use Kami\Cocktail\Models\PriceCategory;
 use Kami\Cocktail\Models\CocktailMethod;
 use Illuminate\Support\Facades\Validator;
 use Kami\RecipeUtils\UnitConverter\Units;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use Kami\Cocktail\Rules\ImageBelongsToBar;
+use Kami\Cocktail\Knowledge\KnowledgeEdits;
 use Kami\Cocktail\Rules\ResourceBelongsToBar;
 use BarAssistant\Application\Image\ImageService;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -51,7 +53,15 @@ class CocktailController extends Controller
         new BAO\Parameters\PerPageParameter(),
         new OAT\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes. You can specify multiple matching filter values by passing a comma separated list of values. The `author` and `origin_bar` filters use a pipe separated list of values.', explode: true, style: 'deepObject', schema: new OAT\Schema(type: 'object', properties: [
             new OAT\Property(property: 'id', type: 'string', description: 'Filter by cocktail ID(s)'),
-            new OAT\Property(property: 'name', type: 'string', description: 'Filter by cocktail names(s) (fuzzy search)'),
+            new OAT\Property(property: 'catalog_id', type: 'string', description: 'Stable official recipe ID(s), comma separated'),
+            new OAT\Property(property: 'difficulty', type: 'string', description: 'One or more levels 1–3'),
+            new OAT\Property(property: 'technique', type: 'string', description: 'Preparation technique IDs, for example shake or doubleStrain'),
+            new OAT\Property(property: 'flavor', type: 'string', description: 'Chinese flavor terms'),
+            new OAT\Property(property: 'tool', type: 'string', description: 'English utensil names, including those inferred from the recipe'),
+            new OAT\Property(property: 'utensil_id', type: 'string', description: 'Utensil IDs in this bar, including inferred utensils'),
+            new OAT\Property(property: 'base', type: 'string', description: 'Primary spirit or ancestor catalog IDs, for example gin or whiskey'),
+            new OAT\Property(property: 'simulation', type: 'string', description: 'Simulation support level (guided, assisted, manual)'),
+            new OAT\Property(property: 'name', type: 'string', description: 'Fuzzy Chinese or English name, alias or related term'),
             new OAT\Property(property: 'ingredient_name', type: 'string', description: 'Filter by cocktail ingredient names(s) (fuzzy search)'),
             new OAT\Property(property: 'tag_id', type: 'string', description: 'Filter by tag ID(s)'),
             new OAT\Property(property: 'created_user_id', type: 'string', description: 'Filter by creator ID(s)'),
@@ -71,8 +81,8 @@ class CocktailController extends Controller
             new OAT\Property(property: 'user_rating_max', type: 'number', description: 'Filter by less than or equal user rating'),
             new OAT\Property(property: 'average_rating_min', type: 'number', description: 'Filter by greater than or equal average rating'),
             new OAT\Property(property: 'average_rating_max', type: 'number', description: 'Filter by less than or equal average rating'),
-            new OAT\Property(property: 'abv_min', type: 'number', description: 'Filter by greater than or equal ABV'),
-            new OAT\Property(property: 'abv_max', type: 'number', description: 'Filter by less than or equal ABV'),
+            new OAT\Property(property: 'abv_min', type: 'number', description: 'Minimum recipe ABV in percentage points, inclusive (e.g. 20 for 20% vol)'),
+            new OAT\Property(property: 'abv_max', type: 'number', description: 'Maximum recipe ABV in percentage points, inclusive (e.g. 20 for 20% vol)'),
             new OAT\Property(property: 'year_min', type: 'number', description: 'Filter by greater than or equal recipe year'),
             new OAT\Property(property: 'year_max', type: 'number', description: 'Filter by less than or equal recipe year'),
             new OAT\Property(property: 'main_ingredient_id', type: 'string', description: 'Show only cocktails whose main ingredient is in the given list. Comma separated list of ingredient IDs'),
@@ -85,7 +95,7 @@ class CocktailController extends Controller
             new OAT\Property(property: 'ignore_ingredients', type: 'string', description: 'Show cocktails that do not contain given ingredient ID(s)'),
             new OAT\Property(property: 'locked_bar_cocktails', type: 'boolean', description: 'Show only cocktails that bar can\'t make'),
         ])),
-        new OAT\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`, `average_rating`, `user_rating`, `abv`, `year`, `total_ingredients`, `reviews_count`, `missing_ingredients`, `missing_bar_ingredients`, `favorited_at`, `random`.', schema: new OAT\Schema(type: 'string')),
+        new OAT\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `relevance` (exact and partial Chinese/English name matches for `filter[name]`), `name`, `difficulty`, `created_at`, `average_rating`, `user_rating`, `abv`, `year`, `total_ingredients`, `reviews_count`, `missing_ingredients`, `missing_bar_ingredients`, `favorited_at`, `random`.', schema: new OAT\Schema(type: 'string')),
         new OAT\Parameter(name: 'include', in: 'query', description: 'Include additional relationships. Available relations: `glass`, `method`, `user`, `navigation`, `utensils`, `createdUser`, `updatedUser`, `images`, `tags`, `ingredients.ingredient`, `ratings`.', schema: new OAT\Schema(type: 'string')),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -149,8 +159,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function show(string $idOrSlug, Request $request): JsonResource
     {
-        $cocktail = Cocktail::where('slug', $idOrSlug)
-            ->orWhere('id', $idOrSlug)
+        $cocktail = Cocktail::byIdOrSlug($idOrSlug)
             ->withRatings($request->user()->id)
             ->withDefaultRelations()
             ->firstOrFail();
@@ -217,7 +226,7 @@ class CocktailController extends Controller
             $dilution = CocktailMethod::find($cocktailRequest->methodId)->dilution_percentage ?? 0.0;
         }
 
-        $cocktailResult = $cocktailService->createCocktail(new CreateCocktail(
+        $creation = new CreateCocktail(
             barId: $cocktailRequest->barId,
             name: $cocktailRequest->name,
             instructions: $cocktailRequest->instructions,
@@ -236,7 +245,23 @@ class CocktailController extends Controller
             year: $cocktailRequest->year,
             author: $cocktailRequest->author,
             originBar: $cocktailRequest->originBar,
-        ));
+        );
+
+        $patch = $cocktailRequest->preparationSteps === null ? [] : KnowledgeEdits::validate([
+            'steps' => $cocktailRequest->preparationSteps,
+        ], cocktail: true);
+        if ($cocktailRequest->practiceWaterMl !== null) {
+            $patch['practice_water_ml'] = $cocktailRequest->practiceWaterMl;
+        }
+        $cocktailResult = DB::transaction(function () use ($cocktailService, $creation, $patch) {
+            $result = $cocktailService->createCocktail($creation);
+            if ($patch) {
+                $model = Cocktail::query()->findOrFail($result->id);
+                KnowledgeEdits::apply($model, $patch);
+                resolve(KnowledgeSync::class)->cocktail($model);
+            }
+            return $result;
+        });
 
         return new Response(status: 201, headers: ['Location' => route('cocktails.show', $cocktailResult->slug, false)]);
     }
@@ -249,9 +274,7 @@ class CocktailController extends Controller
             new OAT\JsonContent(ref: BAO\Schemas\CocktailRequest::class),
         ]
     ))]
-    #[BAO\SuccessfulResponse(content: [
-        new BAO\WrapObjectWithData(CocktailResource::class),
-    ])]
+    #[BAO\SuccessfulResponse(response: 204)]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     #[BAO\ValidationFailedResponse]
@@ -397,8 +420,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function makePublic(CocktailService $cocktailService, Request $request, string $idOrSlug): Response
     {
-        $cocktail = Cocktail::where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+        $cocktail = Cocktail::byIdOrSlug($idOrSlug)
             ->firstOrFail();
 
         if ($request->user()->cannot('sharePublic', $cocktail)) {
@@ -421,8 +443,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function makePrivate(CocktailService $cocktailService, Request $request, string $idOrSlug): Response
     {
-        $cocktail = Cocktail::where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+        $cocktail = Cocktail::byIdOrSlug($idOrSlug)
             ->firstOrFail();
 
         if ($request->user()->cannot('edit', $cocktail)) {
@@ -454,8 +475,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function share(Request $request, string $idOrSlug): JsonResponse
     {
-        $cocktail = Cocktail::where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+        $cocktail = Cocktail::byIdOrSlug($idOrSlug)
             ->withDefaultRelations()
             ->firstOrFail();
 
@@ -491,7 +511,7 @@ class CocktailController extends Controller
         }
 
         if ($shareContent === null) {
-            abort(400, 'Requested type "' . $type . '" not supported');
+            abort(400, __('Requested type ":type" not supported', ['type' => $type]));
         }
 
         return response()->json([
@@ -512,7 +532,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function similar(InfrastructureCocktailService $cocktailRepo, Request $request, string $idOrSlug): JsonResource
     {
-        $cocktail = Cocktail::where('id', $idOrSlug)->orWhere('slug', $idOrSlug)->with('ingredients.ingredient')->firstOrFail();
+        $cocktail = Cocktail::byIdOrSlug($idOrSlug)->with('ingredients.ingredient')->firstOrFail();
 
         if ($request->user()->cannot('show', $cocktail)) {
             abort(403);
@@ -540,8 +560,7 @@ class CocktailController extends Controller
     #[BAO\NotAuthorizedResponse]
     public function copy(string $idOrSlug, CocktailService $cocktailService, ImageUploadService $imageUploadService, ImageService $imageService, ImageStorageService $imageStorage, Request $request): Response
     {
-        $cocktail = Cocktail::where('slug', $idOrSlug)
-            ->orWhere('id', $idOrSlug)
+        $cocktail = Cocktail::byIdOrSlug($idOrSlug)
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $cocktail) || $request->user()->cannot('create', Cocktail::class) || $cocktail->bar_id !== bar()->id) {
@@ -592,8 +611,7 @@ class CocktailController extends Controller
     #[BAO\NotFoundResponse]
     public function prices(Request $request, string $idOrSlug): JsonResource
     {
-        $cocktail = Cocktail::where('slug', $idOrSlug)
-            ->orWhere('id', $idOrSlug)
+        $cocktail = Cocktail::byIdOrSlug($idOrSlug)
             ->firstOrFail()
             ->load(['ingredients.ingredient.prices.priceCategory']);
 

@@ -6,13 +6,12 @@ namespace Kami\Cocktail\Models;
 
 use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
-use Spatie\Sluggable\HasSlug;
-use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Collection;
 use Kami\Cocktail\Models\Concerns\HasNotes;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasRating;
 use Kami\Cocktail\Models\Concerns\HasAuthors;
+use Kami\Cocktail\Models\Concerns\HasBarSlug;
 use Kami\Cocktail\Models\Concerns\IsExternalized;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Kami\Cocktail\Models\Concerns\HasBarAwareScope;
@@ -29,7 +28,7 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
     use HasFactory;
     use Searchable;
     use HasImages;
-    use HasSlug;
+    use HasBarSlug;
     use HasRating;
     use HasNotes;
     use HasBarAwareScope;
@@ -38,6 +37,9 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
     protected function casts(): array
     {
         return [
+            'zh' => 'array',
+            'knowledge_overrides' => 'array',
+            'preparation' => 'array',
             'public_at' => 'datetime',
             'public_expires_at' => 'datetime',
             'volume_ml' => 'float',
@@ -50,16 +52,9 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         return 'cocktails/' . $this->bar_id . '/';
     }
 
-    public function getSlugOptions(): SlugOptions
-    {
-        return SlugOptions::create()
-            ->generateSlugsFrom(['name', 'bar_id'])
-            ->saveSlugsTo('slug');
-    }
-
     public function getExternalId(): string
     {
-        return Str::slug($this->name) . '_' . $this->id;
+        return (Str::slug($this->name) ?: 'cocktail') . '_' . $this->id;
     }
 
     /**
@@ -166,13 +161,26 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
         return $this->ingredients->pluck('ingredient.name');
     }
 
+    /** @return list<string> */
+    public function getChineseIngredientNames(): array
+    {
+        return $this->ingredients->map(static fn ($line) => $line->ingredient->zh['name'] ?? $line->ingredient->name)->values()->all();
+    }
+
+    /** @return array<string,mixed>|null */
+    public function getChineseSummary(): ?array
+    {
+        $zh = $this->zh;
+        return $zh === null ? null : array_intersect_key($zh, array_flip(['name', 'aliases', 'flavor']));
+    }
+
     /**
      * @param \Illuminate\Database\Eloquent\Collection<int, Cocktail> $models
      * @return \Illuminate\Database\Eloquent\Collection<int, Cocktail>
      */
     public function makeSearchableUsing(Collection $models): Collection
     {
-        return $models->load('ingredients.ingredient', 'tags', 'images');
+        return $models->load('ingredients.ingredient', 'tags', 'images', 'glass');
     }
 
     /**
@@ -180,8 +188,26 @@ class Cocktail extends BaseModel implements UploadableInterface, IsExternalized
      */
     public function toSearchableArray(): array
     {
+        $preparation = $this->preparation;
+
         return [
             'id' => $this->id,
+            'catalog_id' => $this->catalog_id,
+            'zh' => $this->getChineseSummary(),
+            'name_zh' => $this->zh['name'] ?? null,
+            // Meilisearch ranks each alias as a separate field. A single array pushes
+            // exact aliases behind longer product names before the first page is returned.
+            // The client still receives the original list in zh.aliases.
+            'aliases' => (object) ($this->zh['aliases'] ?? []),
+            'search_terms' => $this->search_terms,
+            'short_ingredients_zh' => $this->getChineseIngredientNames(),
+            'glass' => $this->glass?->name,
+            'difficulty' => $this->difficulty,
+            'abv' => $this->abv,
+            'techniques' => $preparation['techniques'] ?? [],
+            'flavors' => $preparation['flavors'] ?? [],
+            'tools' => $preparation['tools'] ?? [],
+            'bases' => $preparation['bases'] ?? [],
             'name' => $this->name,
             'slug' => $this->slug,
             'description' => $this->description,

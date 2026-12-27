@@ -53,7 +53,8 @@ trait ReadsLDJson
         $schemaModel = new SchemaModel();
         $schemaModel->name = $recipeSchema['name'] ?? null;
         $schemaModel->description = $recipeSchema['description'] ?? null;
-        $schemaModel->instructions = $recipeSchema['recipeInstructions'] ?? [];
+        $instructions = $recipeSchema['recipeInstructions'] ?? [];
+        $schemaModel->instructions = is_array($instructions) && array_is_list($instructions) ? $instructions : [$instructions];
 
         if (isset($recipeSchema['recipeCategory'])) {
             $schemaModel->tags = is_array($recipeSchema['recipeCategory']) ? $recipeSchema['recipeCategory'] : [(string) $recipeSchema['recipeCategory']];

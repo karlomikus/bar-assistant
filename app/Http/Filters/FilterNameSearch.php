@@ -55,18 +55,18 @@ class FilterNameSearch implements Filter
                 // AND logic for all words within a single search term
                 $query->orWhere(function ($subQuery) use ($words, $stemmer) {
                     foreach ($words as $word) {
-                        $stemmedWord = $stemmer->stem($word);
+                        $stemmedWord = preg_match('/^[a-z]+$/', $word) ? $stemmer->stem($word) : $word;
 
                         // Each word must match (AND logic)
                         $subQuery->where(function ($wordQuery) use ($word, $stemmedWord) {
-                            // Try to match stemmed version
-                            $wordQuery->whereRaw('LOWER(name) LIKE ?', ['%' . $stemmedWord . '%'])
-                                ->orWhereRaw('slug LIKE ?', ['%' . Str::slug($stemmedWord) . '%']);
-
-                            // Also try original word if different from stemmed
-                            if ($word !== $stemmedWord) {
-                                $wordQuery->orWhereRaw('LOWER(name) LIKE ?', ['%' . $word . '%'])
-                                    ->orWhereRaw('slug LIKE ?', ['%' . Str::slug($word) . '%']);
+                            $wordQuery->whereRaw("search_terms LIKE ? ESCAPE '\\'", ['%' . $word . '%']);
+                            foreach (array_unique([$word, $stemmedWord]) as $token) {
+                                $wordQuery->orWhereRaw("LOWER(name) LIKE ? ESCAPE '\\'", ['%' . $token . '%']);
+                                // Never turn a non-Latin query into the universal LIKE '%%'.
+                                $slug = Str::slug($token);
+                                if ($slug !== '' && !preg_match('/\p{Han}/u', $token)) {
+                                    $wordQuery->orWhere('slug', 'like', '%' . $slug . '%');
+                                }
                             }
                         });
                     }

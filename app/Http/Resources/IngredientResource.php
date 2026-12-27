@@ -7,6 +7,7 @@ namespace Kami\Cocktail\Http\Resources;
 use OpenApi\Attributes as OAT;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Kami\Cocktail\OpenAPI\Schemas\IngredientHierarchy;
+use Kami\Cocktail\OpenAPI\Schemas\IngredientTranslation;
 
 /**
  * @mixin \Kami\Cocktail\Models\Ingredient
@@ -15,6 +16,8 @@ use Kami\Cocktail\OpenAPI\Schemas\IngredientHierarchy;
     schema: 'Ingredient',
     description: 'Represents an ingredient',
     properties: [
+        new OAT\Property(property: 'catalog_id', type: ['string', 'null'], description: 'Stable upstream identifier within the bar'),
+        new OAT\Property(property: 'zh', type: IngredientTranslation::class, nullable: true),
         new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'The ID of the ingredient'),
         new OAT\Property(property: 'slug', type: 'string', example: 'vodka', description: 'The slug of the ingredient'),
         new OAT\Property(property: 'name', type: 'string', example: 'Vodka', description: 'The name of the ingredient'),
@@ -55,7 +58,7 @@ use Kami\Cocktail\OpenAPI\Schemas\IngredientHierarchy;
         ], description: 'Rating summary for the ingredient'),
         new OAT\Property(property: 'taste_descriptors', type: 'array', items: new OAT\Items(ref: TasteDescriptorResource::class), description: 'Taste descriptors attached to the ingredient'),
     ],
-    required: ['id', 'slug', 'name', 'description', 'origin', 'color', 'created_at', 'updated_at', 'strength', 'hierarchy', 'materialized_path']
+    required: ['id', 'slug', 'name', 'catalog_id', 'zh', 'description', 'origin', 'color', 'created_at', 'updated_at', 'strength', 'units', 'hierarchy', 'materialized_path']
 )]
 class IngredientResource extends JsonResource
 {
@@ -69,6 +72,8 @@ class IngredientResource extends JsonResource
     public function toArray($request)
     {
         return [
+            'catalog_id' => $this->catalog_id,
+            'zh' => $this->zh,
             'id' => $this->id,
             'slug' => $this->slug,
             'name' => $this->name,
@@ -93,7 +98,7 @@ class IngredientResource extends JsonResource
             'cocktails_count' => $this->whenCounted('cocktails'),
             'cocktails_as_substitute_count' => $this->when(
                 $this->relationLoaded('cocktailIngredientSubstitutes'),
-                fn () => $this->cocktailsAsSubstituteIngredient()->count()
+                fn () => $this->cocktailIngredientSubstitutes->count()
             ),
             'created_user' => new UserBasicResource($this->whenLoaded('createdUser')),
             'updated_user' => new UserBasicResource($this->whenLoaded('updatedUser')),
@@ -110,7 +115,7 @@ class IngredientResource extends JsonResource
                 fn () => IngredientBasicResource::collection($this->getIngredientsUsedAsSubstituteFor())
             ),
             'can_be_substituted_with' => $this->when(
-                $this->relationLoaded('cocktailIngredientSubstitutes'),
+                $this->relationLoaded('substituteOptions'),
                 fn () => IngredientBasicResource::collection($this->getCanBeSubstitutedWithIngredients())
             ),
             'ingredient_parts' => $this->when(

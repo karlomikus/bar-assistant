@@ -1,0 +1,75 @@
+* { box-sizing: border-box; }
+:root {
+    --paper: #faf6ee;
+    --panel: #fffdf9;
+    --ink: #302720;
+    --faint: #6b6058;
+    --edge: #e1d7c9;
+    --accent: #844321;
+    font: 16px/1.6 system-ui, "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+}
+body, h1, h2, p { margin: 0; }
+header, .row, .links, .endpoint { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+header { padding: .8rem 2rem; background: #201b17; color: #f9efe3; }
+header strong { flex: 1; font-size: 1.15rem; letter-spacing: .03em; }
+header small { font-size: .8rem; font-weight: normal; color: #dccab4; }
+header a { color: #ffcf91; }
+a, summary { color: var(--accent); text-underline-offset: .2rem; }
+summary { cursor: pointer; font-weight: 600; }
+.workspace { display: grid; grid-template-columns: minmax(16rem, 26%) minmax(0, 1fr); }
+aside { position: sticky; top: 0; display: flex; flex-direction: column; height: calc(100dvh - 4rem); border-right: 1px solid var(--edge); }
+aside, main { padding: 1.35rem 1.7rem; min-width: 0; }
+main { max-width: 76rem; width: 100%; justify-self: center; }
+h1 { font-size: 1.23rem; margin-bottom: .75rem; }
+h2 { font-size: 1.7rem; letter-spacing: .02em; line-height: 1.45; }
+h3 { font-size: 1.08rem; margin: 1.3rem 0 .6rem; }
+input, select, textarea, button { font: inherit; color: inherit; border-radius: .4rem; padding: .47rem .7rem; border: 1px solid var(--edge); background: var(--panel); }
+input, select, textarea { min-width: 0; width: 100%; }
+input[type=checkbox] { width: auto; }
+button { cursor: pointer; padding-inline: .9rem; }
+button.primary { color: white; background: var(--accent); border-color: var(--accent); }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 3px solid #c68941; outline-offset: 3px; }
+aside select { margin: .6rem 0; }
+nav { overflow: auto; margin: 0 -.4rem; padding-right: .3rem; }
+nav a { display: block; padding: .62rem; border-radius: .4rem; text-decoration: none; color: var(--ink); font-size: .92rem; overflow-wrap: anywhere; }
+nav a:hover, nav a[aria-current] { background: #eedbc1; }
+nav a small, label small { display: block; color: var(--faint); font-size: .79rem; }
+nav a:focus-visible { outline-offset: -2px; }
+code, pre, textarea, .verb { font-family: ui-monospace, Consolas, monospace; font-size: .88rem; }
+article { overflow-wrap: anywhere; padding-bottom: 3rem; }
+code { color: var(--accent); }
+.verb { font-weight: bold; color: #116552; padding-right: .45rem; }
+.verb.post, .verb.put, .verb.patch { color: #91500c; }
+.verb.delete, .warning { color: #a23220; }
+.endpoint { margin: .7rem 0; background: #f3e8d6; padding: .9rem; }
+.endpoint code { font-size: 1rem; overflow-wrap: anywhere; }
+details { padding: .8rem 0; border-block-end: 1px solid var(--edge); }
+.credentials { background: var(--panel); padding: .86rem 1.1rem; margin-bottom: 1.55rem; border: 1px solid var(--edge); border-radius: .5rem; }
+.row { align-items: end; }
+.row label { min-width: 9rem; flex: 1; }
+.row label:first-child { flex: 2; }
+label { display: block; color: var(--faint); font-size: .89rem; }
+label input, label textarea { display: block; color: var(--ink); font-size: .96rem; margin-top: .28rem; }
+textarea { resize: vertical; min-height: 9rem; tab-size: 2; }
+p { margin: .65rem 0; }
+.description { font-size: .94rem; color: var(--faint); }
+.fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: .8rem; }
+.fields label { display: flex; flex-direction: column; }
+.fields label small { flex: 1; margin-block: .15rem; }
+.links { gap: .4rem .85rem; font-size: .9rem; margin: .65rem 0; }
+pre { overflow: auto; padding: .95rem 1rem; max-height: 34rem; border-radius: .4rem; background: #251f1b; color: #fff3df; white-space: pre-wrap; word-break: break-word; }
+form > button { margin-top: 1rem; }
+form > label { margin-top: .7rem; }
+@media (max-width: 770px) {
+    .workspace { display: block; }
+    header, aside, main { padding: .85rem 1rem; }
+    header { font-size: .84rem; gap: .35rem .8rem; }
+    header strong { flex-basis: 100%; }
+    aside { position: static; height: auto; border: none; }
+    nav { max-height: 27dvh; }
+    h2 { font-size: 1.35rem; }
+    .credentials { margin-bottom: 1rem; }
+}

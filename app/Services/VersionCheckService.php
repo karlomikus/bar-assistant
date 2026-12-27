@@ -16,6 +16,10 @@ final class VersionCheckService
 
     public function getLatestVersion(): ?string
     {
+        if (!config('bar-assistant.check_for_updates')) {
+            return null;
+        }
+
         // Wrapped in an array so a cached failure (null) is distinguishable from a cache miss
         $cached = Cache::get(self::CACHE_KEY);
         if (is_array($cached) && array_key_exists('version', $cached)) {

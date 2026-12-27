@@ -86,7 +86,7 @@ class ReviewController extends Controller
                 content: (string) $request->input('content'),
             ));
         } catch (\BarAssistant\Application\Review\Exception\ReviewAlreadyExistsException) {
-            abort(409, 'A review for this cocktail already exists.');
+            abort(409, __('A review for this cocktail already exists.'));
         }
 
         return new Response(null, 201);

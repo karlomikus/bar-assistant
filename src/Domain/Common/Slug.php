@@ -18,11 +18,16 @@ final readonly class Slug implements Stringable, JsonSerializable
             throw new DomainException('Slug cannot be empty');
         }
 
-        if (!preg_match('/^[a-zA-Z0-9]+(?:[-_][a-zA-Z0-9]+)*$/', $value)) {
+        if (!self::isValid($value)) {
             throw new DomainException('Slug must contain only alphanumeric characters, hyphens and underscores');
         }
 
         $this->value = $value;
+    }
+
+    public static function isValid(string $value): bool
+    {
+        return preg_match('/^[\p{L}\p{N}]+(?:[-_][\p{L}\p{N}]+)*$/uD', $value) === 1;
     }
 
     public static function fromString(string $value): self

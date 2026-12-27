@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -12,6 +14,7 @@ return [
     */
 
     'version' => env('BAR_ASSISTANT_VERSION', 'develop'),
+    'check_for_updates' => (bool) env('CHECK_FOR_UPDATES', true),
 
     /*
     |--------------------------------------------------------------------------

@@ -38,7 +38,7 @@ readonly class CocktailIngredientSubstitute implements SupportsDataPack, Support
     {
         return new self(
             Ingredient::fromDataPackArray([
-                '_id' => Str::slug($sourceArray['name']),
+                '_id' => $sourceArray['_id'] ?? Str::slug($sourceArray['name']),
                 'name' => $sourceArray['name'],
             ]),
             new AmountValueObject(

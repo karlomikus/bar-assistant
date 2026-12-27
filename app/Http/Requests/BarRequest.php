@@ -33,6 +33,7 @@ class BarRequest extends FormRequest
         return [
             'name' => 'required',
             'enable_invites' => 'boolean',
+            'academy_enabled' => 'boolean',
             'options' => [
                 Rule::enum(BarOptionsEnum::class),
                 'nullable',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -134,21 +136,33 @@ return [
         'key' => env('MEILISEARCH_KEY', null),
         'index-settings' => [
             \Kami\Cocktail\Models\Cocktail::class => [
-                'filterableAttributes' => ['tags', 'bar_id'],
-                'sortableAttributes' => ['name', 'date'],
+                'filterableAttributes' => ['tags', 'bar_id', 'catalog_id', 'bases', 'difficulty', 'techniques', 'flavors', 'tools', 'glass'],
+                'sortableAttributes' => ['name', 'difficulty'],
                 'searchableAttributes' => [
                     'name',
+                    'name_zh',
+                    'aliases',
                     'tags',
-                    'description',
-                    'date',
                     'short_ingredients',
+                    'short_ingredients_zh',
+                    'glass',
+                    'techniques',
+                    'flavors',
+                    'tools',
+                    'bases',
+                    'search_terms',
+                    'description',
                 ],
             ],
             \Kami\Cocktail\Models\Ingredient::class => [
-                'filterableAttributes' => ['category', 'origin', 'bar_id'],
+                'filterableAttributes' => ['category', 'origin', 'bar_id', 'catalog_id', 'flavors'],
                 'sortableAttributes' => ['name', 'category'],
                 'searchableAttributes' => [
                     'name',
+                    'name_zh',
+                    'aliases',
+                    'search_terms',
+                    'flavors',
                     'description',
                     'category',
                     'origin',

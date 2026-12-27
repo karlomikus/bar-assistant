@@ -175,10 +175,7 @@ class BarInventoryController extends Controller
         }
 
         $ingredient = Ingredient::where('bar_id', $id)
-            ->where(function ($query) use ($idOrSlug) {
-                $query->where('id', $idOrSlug)
-                    ->orWhere('slug', $idOrSlug);
-            })
+            ->byIdOrSlug($idOrSlug)
             ->firstOrFail();
 
         $barShelfIngredients = $bar->shelfIngredients->pluck('ingredient_id');

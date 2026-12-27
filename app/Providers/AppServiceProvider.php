@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
 use BarAssistant\Domain\DomainEventDispatcher;
 use Kami\Cocktail\Services\BarCocktailInventoryService;
 use Kami\Cocktail\Infrastructure\DomainEventSubscriber\CleanupUserAnonymizedSubscriber;
@@ -76,6 +77,18 @@ class AppServiceProvider extends ServiceProvider
         DomainEventDispatcher::instance()->subscribe(app(CleanupUserAnonymizedSubscriber::class));
 
         if (DB::getDriverName() === 'sqlite') {
+            // A page issues several concurrent reads. Avoid taking SQLite's single
+            // writer lock for every Sanctum usage timestamp during a catalog import.
+            PersonalAccessToken::updating(static function (PersonalAccessToken $token): bool {
+                if (array_keys($token->getDirty()) !== ['last_used_at']) {
+                    return true;
+                }
+
+                $lastUsed = $token->getOriginal('last_used_at');
+
+                return $lastUsed === null || $lastUsed->lte(now()->subMinute());
+            });
+
             try {
                 DB::statement('
                     PRAGMA temp_store = memory;

@@ -46,6 +46,8 @@ use Kami\Cocktail\Models\Enums\MenuItemTypeEnum;
                         new OAT\Property(property: 'public_id', type: 'string', example: '01ARZ3NDEKTSV4RRFFQ69G5FAV', nullable: true),
                         new OAT\Property(property: 'slug', type: 'string', example: 'cocktail-slug', nullable: true),
                         new OAT\Property(property: 'name', type: 'string', example: 'Cocktail name'),
+                        new OAT\Property(property: 'name_zh', type: ['string', 'null']),
+                        new OAT\Property(property: 'description_zh', type: ['string', 'null']),
                         new OAT\Property(property: 'description', type: 'string', nullable: true),
                         new OAT\Property(property: 'image', type: 'string', nullable: true, description: 'Image URL'),
                     ], required: ['in_bar_shelf', 'type', 'sort', 'price', 'public_id', 'name', 'description'])
@@ -89,6 +91,8 @@ class MenuPublicResource extends JsonResource
                     'sort' => $menuItem->sort,
                     'price' => new PriceResource($menuItem->price),
                     'name' => $menuItem->name,
+                    'name_zh' => $menuItem->nameZh,
+                    'description_zh' => $menuItem->descriptionZh,
                     'description' => $menuItem->description,
                     'public_id' => $menuItem->publicId,
                     'slug' => $menuItem->slug,
