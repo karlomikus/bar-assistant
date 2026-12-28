@@ -54,9 +54,9 @@ final class IngredientMatcher
 
     /**
      * Matches an ingredient by name within the bar without creating a new one. Falls back to a
-     * LIKE-style containment match when no exact match exists: a bar ingredient matches when its
-     * name contains every word of the given name, comparing raw and stemmed forms. The shortest
-     * matching ingredient name wins, as the most generic archetype.
+     * whole word match when no exact match exists: a bar ingredient matches when one name contains
+     * every word of the other, comparing raw and stemmed forms. The shortest matching ingredient
+     * name wins, as the most generic archetype.
      *
      * @return int|null Ingredient ID or null when no ingredient matches the name
      */
@@ -68,19 +68,21 @@ final class IngredientMatcher
         }
 
         $matchName = mb_strtolower($request->ingredientName);
-        $searchWords = $this->stemWords(preg_split('/\s+/', $matchName, -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        $searchWords = $this->stemWords($this->splitWords($matchName));
         if ($searchWords === []) {
             return null;
         }
 
         $candidates = [];
         foreach ($this->loadBarIngredients(new BarId($request->barId)) as $barIngredient) {
-            $ingredientName = $barIngredient->getName()->toLowercase();
-            $ingredientWords = $this->stemWords(preg_split('/\s+/', $ingredientName, -1, PREG_SPLIT_NO_EMPTY) ?: []);
+            $ingredientWords = $this->stemWords($this->splitWords($barIngredient->getName()->toLowercase()));
+            if ($ingredientWords === []) {
+                continue;
+            }
 
             // A bar ingredient matches when one name contains every word of the other, so both
             // "Scotch whisky" <-> "Blended scotch whisky" style pairs match regardless of direction.
-            if (!$this->allWordsContainedIn($searchWords, $ingredientName) && !$this->allWordsContainedIn($ingredientWords, $matchName)) {
+            if (!$this->allWordsContainedIn($searchWords, $ingredientWords) && !$this->allWordsContainedIn($ingredientWords, $searchWords)) {
                 continue;
             }
 
@@ -116,16 +118,26 @@ final class IngredientMatcher
 
     /**
      * @param list<array{string, string}> $needleWords Original word and stemmed word pairs
+     * @param list<array{string, string}> $haystackWords Original word and stemmed word pairs
      */
-    private function allWordsContainedIn(array $needleWords, string $haystack): bool
+    private function allWordsContainedIn(array $needleWords, array $haystackWords): bool
     {
-        foreach ($needleWords as [$word, $stemmedWord]) {
-            if (!str_contains($haystack, $stemmedWord) && !str_contains($haystack, $word)) {
+        $haystack = array_merge(...$haystackWords);
+        foreach ($needleWords as $needle) {
+            if (array_intersect($needle, $haystack) === []) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function splitWords(string $name): array
+    {
+        return preg_split("/[^\p{L}\p{M}\p{N}']+/u", str_replace('’', "'", $name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
     }
 
     /**
