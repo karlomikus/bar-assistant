@@ -130,6 +130,23 @@ final class IngredientMatcherTest extends TestCase
         $this->assertNull($matcher->matchBySimilarName($this->makeRequest('Captin Morgon Spiced Gold')));
     }
 
+    public function testMatchBySimilarNameIgnoresNamesFoundInsideOtherWords(): void
+    {
+        $matcher = $this->makeMatcherWithNames('Gin', 'Cola', 'Ginger');
+
+        $this->assertSame(602, $matcher->matchBySimilarName($this->makeRequest('Ginger ale')));
+        $this->assertNull($matcher->matchBySimilarName($this->makeRequest('Chocolate liqueur')));
+    }
+
+    public function testMatchBySimilarNameIgnoresPunctuation(): void
+    {
+        $matcher = $this->makeMatcherWithNames('Gin', 'Triple sec', 'Peychaud\'s bitters');
+
+        $this->assertSame(600, $matcher->matchBySimilarName($this->makeRequest('Gordon\'s Gin, 1L')));
+        $this->assertSame(601, $matcher->matchBySimilarName($this->makeRequest('Triple-Sec (Orange)')));
+        $this->assertSame(602, $matcher->matchBySimilarName($this->makeRequest('Peychaud’s aromatic bitters')));
+    }
+
     public function testMatchBySimilarNameNeverCreatesIngredient(): void
     {
         $matcher = $this->makeMatcher();
