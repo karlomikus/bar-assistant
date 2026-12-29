@@ -4,56 +4,56 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Kami\Cocktail\OpenAPI\Schemas\IngredientHierarchy;
 
 /**
  * @mixin \Kami\Cocktail\Models\Ingredient
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'Ingredient',
     description: 'Represents an ingredient',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'The ID of the ingredient'),
-        new OAT\Property(property: 'slug', type: 'string', example: 'vodka', description: 'The slug of the ingredient'),
-        new OAT\Property(property: 'name', type: 'string', example: 'Vodka', description: 'The name of the ingredient'),
-        new OAT\Property(property: 'strength', type: 'number', format: 'float', example: 40.0, description: 'The strength of the ingredient'),
-        new OAT\Property(property: 'description', type: 'string', nullable: true, example: 'Vodka is a clear distilled alcoholic beverage', description: 'The description of the ingredient'),
-        new OAT\Property(property: 'origin', type: 'string', nullable: true, example: 'Russia', description: 'The origin of the ingredient'),
-        new OAT\Property(property: 'created_at', type: 'string', format: 'date-time', example: '2023-01-01T00:00:00Z', description: 'The creation date of the ingredient'),
-        new OAT\Property(property: 'updated_at', type: 'string', format: 'date-time', nullable: true, example: '2023-01-01T00:00:00Z', description: 'The last update date of the ingredient'),
-        new OAT\Property(property: 'materialized_path', type: 'string', nullable: true, example: '1.2.3', description: 'The materialized path of the ingredient'),
-        new OAT\Property(property: 'hierarchy', type: IngredientHierarchy::class, description: 'The hierarchy of the ingredient'),
-        new OAT\Property(property: 'images', type: 'array', items: new OAT\Items(type: ImageResource::class), description: 'The images of the ingredient'),
-        new OAT\Property(property: 'color', type: 'string', example: '#ffffff', description: 'The color of the ingredient', nullable: true),
-        new OAT\Property(property: 'cocktails_count', type: 'integer', example: 12, description: 'The number of cocktails that use this ingredient'),
-        new OAT\Property(property: 'cocktails_as_substitute_count', type: 'integer', example: 1, description: 'Number of cocktails that use this ingredient as a substitute'),
-        new OAT\Property(property: 'created_user', type: UserBasicResource::class, description: 'The user who created the ingredient'),
-        new OAT\Property(property: 'updated_user', type: UserBasicResource::class, description: 'The user who created the ingredient', nullable: true),
-        new OAT\Property(property: 'access', type: 'object', properties: [
-            new OAT\Property(property: 'can_edit', type: 'boolean', example: true, description: 'Whether the user can edit the ingredient'),
-            new OAT\Property(property: 'can_delete', type: 'boolean', example: false, description: 'Whether the user can delete the ingredient'),
-        ], description: 'Access rights for the ingredient'),
-        new OAT\Property(property: 'in_bar_shelf', type: 'boolean', example: true, description: 'Whether the bar has this ingredient in their shelf'),
-        new OAT\Property(property: 'in_bar_shelf_as_variant', type: 'boolean', example: true, description: 'Whether the bar has this ingredient in their shelf as a variant'),
-        new OAT\Property(property: 'in_bar_shelf_as_complex', type: 'boolean', example: true, description: 'Whether the bar has this ingredient in stock as a makeable ingredient'),
-        new OAT\Property(property: 'in_shopping_list', type: 'boolean', example: true, description: 'Whether the user has this ingredient in their shopping list'),
-        new OAT\Property(property: 'used_as_substitute_for', type: 'array', items: new OAT\Items(type: IngredientBasicResource::class), description: 'Ingredients that this ingredient is used as a substitute for'),
-        new OAT\Property(property: 'can_be_substituted_with', type: 'array', items: new OAT\Items(type: IngredientBasicResource::class), description: 'Ingredients that can be substituted with this ingredient'),
-        new OAT\Property(property: 'ingredient_parts', type: 'array', items: new OAT\Items(type: IngredientPartResource::class), description: 'Parts of this ingredient'),
-        new OAT\Property(property: 'prices', type: 'array', items: new OAT\Items(type: IngredientPriceResource::class), description: 'Prices of the ingredient'),
-        new OAT\Property(property: 'calculator_id', type: 'integer', example: 1, description: 'The calculator ID of the ingredient', nullable: true),
-        new OAT\Property(property: 'sugar_g_per_ml', type: 'number', format: 'float', example: 0.0, description: 'The sugar content of the ingredient in grams per milliliter', nullable: true),
-        new OAT\Property(property: 'acidity', type: 'number', format: 'float', example: 0.0, description: 'The acidity of the ingredient', nullable: true),
-        new OAT\Property(property: 'distillery', type: 'string', example: 'Distillery Name', description: 'The distillery of the ingredient', nullable: true),
-        new OAT\Property(property: 'units', type: 'string', example: 'ml', description: 'The units of the ingredient', nullable: true),
-        new OAT\Property(property: 'rating', type: 'object', properties: [
-            new OAT\Property(property: 'user', type: 'number', format: 'float', nullable: true, example: 3.5, description: 'The requesting member rating, or null when unrated'),
-            new OAT\Property(property: 'average', type: 'number', format: 'float', example: 4.5, description: 'The average rating rounded to the nearest 0.5'),
-            new OAT\Property(property: 'total_votes', type: 'integer', example: 3, description: 'The number of ratings'),
-        ], description: 'Rating summary for the ingredient'),
-        new OAT\Property(property: 'taste_descriptors', type: 'array', items: new OAT\Items(ref: TasteDescriptorResource::class), description: 'Taste descriptors attached to the ingredient'),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1, description: 'The ID of the ingredient')),
+        new OA\Property(property: 'slug', schema: new OA\Schema(type: 'string', example: 'vodka', description: 'The slug of the ingredient')),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Vodka', description: 'The name of the ingredient')),
+        new OA\Property(property: 'strength', schema: new OA\Schema(type: 'number', format: 'float', example: 40.0, description: 'The strength of the ingredient')),
+        new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true, example: 'Vodka is a clear distilled alcoholic beverage', description: 'The description of the ingredient')),
+        new OA\Property(property: 'origin', schema: new OA\Schema(type: 'string', nullable: true, example: 'Russia', description: 'The origin of the ingredient')),
+        new OA\Property(property: 'created_at', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2023-01-01T00:00:00Z', description: 'The creation date of the ingredient')),
+        new OA\Property(property: 'updated_at', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true, example: '2023-01-01T00:00:00Z', description: 'The last update date of the ingredient')),
+        new OA\Property(property: 'materialized_path', schema: new OA\Schema(type: 'string', nullable: true, example: '1.2.3', description: 'The materialized path of the ingredient')),
+        new OA\Property(property: 'hierarchy', schema: new OA\Schema(ref: IngredientHierarchy::class, description: 'The hierarchy of the ingredient')),
+        new OA\Property(property: 'images', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: ImageResource::class), description: 'The images of the ingredient')),
+        new OA\Property(property: 'color', schema: new OA\Schema(type: 'string', example: '#ffffff', description: 'The color of the ingredient', nullable: true)),
+        new OA\Property(property: 'cocktails_count', schema: new OA\Schema(type: 'integer', example: 12, description: 'The number of cocktails that use this ingredient')),
+        new OA\Property(property: 'cocktails_as_substitute_count', schema: new OA\Schema(type: 'integer', example: 1, description: 'Number of cocktails that use this ingredient as a substitute')),
+        new OA\Property(property: 'created_user', schema: new OA\Schema(ref: UserBasicResource::class, description: 'The user who created the ingredient')),
+        new OA\Property(property: 'updated_user', schema: new OA\Schema(ref: UserBasicResource::class, description: 'The user who created the ingredient', nullable: true)),
+        new OA\Property(property: 'access', schema: new OA\Schema(type: 'object', properties: [
+            new OA\Property(property: 'can_edit', schema: new OA\Schema(type: 'boolean', example: true, description: 'Whether the user can edit the ingredient')),
+            new OA\Property(property: 'can_delete', schema: new OA\Schema(type: 'boolean', example: false, description: 'Whether the user can delete the ingredient')),
+        ], description: 'Access rights for the ingredient')),
+        new OA\Property(property: 'in_bar_shelf', schema: new OA\Schema(type: 'boolean', example: true, description: 'Whether the bar has this ingredient in their shelf')),
+        new OA\Property(property: 'in_bar_shelf_as_variant', schema: new OA\Schema(type: 'boolean', example: true, description: 'Whether the bar has this ingredient in their shelf as a variant')),
+        new OA\Property(property: 'in_bar_shelf_as_complex', schema: new OA\Schema(type: 'boolean', example: true, description: 'Whether the bar has this ingredient in stock as a makeable ingredient')),
+        new OA\Property(property: 'in_shopping_list', schema: new OA\Schema(type: 'boolean', example: true, description: 'Whether the user has this ingredient in their shopping list')),
+        new OA\Property(property: 'used_as_substitute_for', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: IngredientBasicResource::class), description: 'Ingredients that this ingredient is used as a substitute for')),
+        new OA\Property(property: 'can_be_substituted_with', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: IngredientBasicResource::class), description: 'Ingredients that can be substituted with this ingredient')),
+        new OA\Property(property: 'ingredient_parts', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: IngredientPartResource::class), description: 'Parts of this ingredient')),
+        new OA\Property(property: 'prices', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: IngredientPriceResource::class), description: 'Prices of the ingredient')),
+        new OA\Property(property: 'calculator_id', schema: new OA\Schema(type: 'integer', example: 1, description: 'The calculator ID of the ingredient', nullable: true)),
+        new OA\Property(property: 'sugar_g_per_ml', schema: new OA\Schema(type: 'number', format: 'float', example: 0.0, description: 'The sugar content of the ingredient in grams per milliliter', nullable: true)),
+        new OA\Property(property: 'acidity', schema: new OA\Schema(type: 'number', format: 'float', example: 0.0, description: 'The acidity of the ingredient', nullable: true)),
+        new OA\Property(property: 'distillery', schema: new OA\Schema(type: 'string', example: 'Distillery Name', description: 'The distillery of the ingredient', nullable: true)),
+        new OA\Property(property: 'units', schema: new OA\Schema(type: 'string', example: 'ml', description: 'The units of the ingredient', nullable: true)),
+        new OA\Property(property: 'rating', schema: new OA\Schema(type: 'object', properties: [
+            new OA\Property(property: 'user', schema: new OA\Schema(type: 'number', format: 'float', nullable: true, example: 3.5, description: 'The requesting member rating, or null when unrated')),
+            new OA\Property(property: 'average', schema: new OA\Schema(type: 'number', format: 'float', example: 4.5, description: 'The average rating rounded to the nearest 0.5')),
+            new OA\Property(property: 'total_votes', schema: new OA\Schema(type: 'integer', example: 3, description: 'The number of ratings')),
+        ], description: 'Rating summary for the ingredient')),
+        new OA\Property(property: 'taste_descriptors', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: TasteDescriptorResource::class), description: 'Taste descriptors attached to the ingredient')),
     ],
     required: ['id', 'slug', 'name', 'description', 'origin', 'color', 'created_at', 'updated_at', 'strength', 'hierarchy', 'materialized_path']
 )]

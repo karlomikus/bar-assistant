@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\UserShoppingList
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'ShoppingList',
     description: 'Shopping list resource',
     properties: [
-        new OAT\Property(property: 'ingredient', type: IngredientBasicResource::class),
-        new OAT\Property(property: 'quantity', type: 'integer', nullable: true, example: 3),
+        new OA\Property(property: 'ingredient', schema: new OA\Schema(ref: IngredientBasicResource::class)),
+        new OA\Property(property: 'quantity', schema: new OA\Schema(type: 'integer', nullable: true, example: 3)),
     ],
     required: ['ingredient', 'quantity']
 )]

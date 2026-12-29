@@ -4,34 +4,34 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['ingredient_id', 'amount', 'units'])]
+#[OA\Schema(required: ['ingredient_id', 'amount', 'units'])]
 readonly class CocktailIngredientRequest
 {
     /**
      * @param CocktailIngredientSubstituteRequest[] $substitutes
      */
     public function __construct(
-        #[OAT\Property(property: 'ingredient_id')]
+        #[OA\Property(property: 'ingredient_id')]
         public int $id,
-        #[OAT\Property()]
+        #[OA\Property()]
         public ?string $name,
-        #[OAT\Property(example: 30)]
+        #[OA\Property(schema: new OA\Schema(example: 30))]
         public float $amount,
-        #[OAT\Property(example: 'ml')]
+        #[OA\Property(schema: new OA\Schema(example: 'ml'))]
         public string $units,
-        #[OAT\Property()]
+        #[OA\Property()]
         public int $sort = 0,
-        #[OAT\Property()]
+        #[OA\Property()]
         public bool $optional = false,
-        #[OAT\Property(property: 'is_specified', description: 'Ignores descendants as possible substitutes')]
+        #[OA\Property(property: 'is_specified', schema: new OA\Schema(description: 'Ignores descendants as possible substitutes'))]
         public bool $isSpecified = false,
-        #[OAT\Property(items: new OAT\Items(type: CocktailIngredientSubstituteRequest::class))]
+        #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(ref: CocktailIngredientSubstituteRequest::class)))]
         public array $substitutes = [],
-        #[OAT\Property(property: 'amount_max', example: 60)]
+        #[OA\Property(property: 'amount_max', schema: new OA\Schema(example: 60))]
         public ?float $amountMax = null,
-        #[OAT\Property()]
+        #[OA\Property()]
         public ?string $note = null,
     ) {
     }

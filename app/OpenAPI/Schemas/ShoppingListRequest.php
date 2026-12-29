@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['ingredients'])]
+#[OA\Schema(required: ['ingredients'])]
 class ShoppingListRequest
 {
     /** @var array<mixed> */
-    #[OAT\Property(type: 'array', items: new OAT\Items(type: 'object', properties: [
-        new OAT\Property(property: 'id', type: 'integer'),
-        new OAT\Property(property: 'quantity', type: 'integer'),
-    ]))]
+    #[OA\Property(schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+        new OA\Property(property: 'quantity', schema: new OA\Schema(type: 'integer')),
+    ])))]
     public array $ingredients;
 }

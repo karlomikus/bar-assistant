@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Http\Controllers;
 
 use Throwable;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Kami\Cocktail\Models\Bar;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\Validator;
 use Kami\Cocktail\Rules\ResourceBelongsToBar;
@@ -24,15 +24,15 @@ use BarAssistant\Application\Cocktail\DTO\SyncCollectionCocktails;
 
 class CollectionController extends Controller
 {
-    #[OAT\Get(path: '/collections', tags: ['Collections'], operationId: 'listCollections', description: 'Show a list of all user collections in a specific bar', summary: 'List collections', parameters: [
+    #[OA\Operation\Get(path: '/collections', tags: ['Collections'], operationId: 'listCollections', description: 'Show a list of all user collections in a specific bar', summary: 'List collections', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OAT\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes', explode: true, style: 'deepObject', schema: new OAT\Schema(type: 'object', properties: [
-            new OAT\Property(property: 'id', type: 'integer'),
-            new OAT\Property(property: 'name', type: 'string'),
-            new OAT\Property(property: 'cocktail_id', type: 'string'),
+        new OA\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes', explode: true, style: 'deepObject', schema: new OA\Schema(type: 'object', properties: [
+            new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
+            new OA\Property(property: 'cocktail_id', schema: new OA\Schema(type: 'string')),
         ])),
-        new OAT\Parameter(name: 'include', in: 'query', description: 'Include additional relationships. Available relations: `cocktails`.', schema: new OAT\Schema(type: 'string')),
-        new OAT\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`.', schema: new OAT\Schema(type: 'string')),
+        new OA\Parameter(name: 'include', in: 'query', description: 'Include additional relationships. Available relations: `cocktails`.', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`.', schema: new OA\Schema(type: 'string')),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapItemsWithData(CollectionResource::class),
@@ -44,7 +44,7 @@ class CollectionController extends Controller
         return CollectionResource::collection($collections);
     }
 
-    #[OAT\Get(path: '/bars/{id}/collections', tags: ['Collections'], operationId: 'listSharedCollections', description: 'Show a list of all collections that users shared with the bar', summary: 'List shared collections', parameters: [
+    #[OA\Operation\Get(path: '/bars/{id}/collections', tags: ['Collections'], operationId: 'listSharedCollections', description: 'Show a list of all collections that users shared with the bar', summary: 'List shared collections', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -71,8 +71,8 @@ class CollectionController extends Controller
         return CollectionResource::collection($collections);
     }
 
-    #[OAT\Get(path: '/collections/{id}', tags: ['Collections'], operationId: 'showCollection', description: 'Show a specific collection', summary: 'Show collection', parameters: [
-        new OAT\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OAT\Schema(type: 'integer')),
+    #[OA\Operation\Get(path: '/collections/{id}', tags: ['Collections'], operationId: 'showCollection', description: 'Show a specific collection', summary: 'Show collection', parameters: [
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OA\Schema(type: 'integer')),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(CollectionResource::class),
@@ -90,16 +90,16 @@ class CollectionController extends Controller
         return new CollectionResource($collection);
     }
 
-    #[OAT\Post(path: '/collections', tags: ['Collections'], operationId: 'saveCollection', description: 'Create a new collection', summary: 'Create collection', parameters: [
+    #[OA\Operation\Post(path: '/collections', tags: ['Collections'], operationId: 'saveCollection', description: 'Create a new collection', summary: 'Create collection', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\CollectionRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\CollectionRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 201, description: 'Successful response', headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string')),
+    #[OA\Response(response: 201, description: 'Successful response', headers: [
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
     ])]
     #[BAO\NotAuthorizedResponse]
     public function store(CollectionService $collectionService, CollectionRequest $request): Response
@@ -128,15 +128,15 @@ class CollectionController extends Controller
         return new Response(status: 201, headers: ['Location' => route('collection.show', $collectionResult->id, false)]);
     }
 
-    #[OAT\Put(path: '/collections/{id}', tags: ['Collections'], operationId: 'updateCollection', description: 'Update a specific collection', summary: 'Update collection', parameters: [
+    #[OA\Operation\Put(path: '/collections/{id}', tags: ['Collections'], operationId: 'updateCollection', description: 'Update a specific collection', summary: 'Update collection', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\CollectionRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\CollectionRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function update(CollectionService $collectionService, CollectionRequest $request, int $id): Response
@@ -157,17 +157,17 @@ class CollectionController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Put(path: '/collections/{id}/cocktails', tags: ['Collections'], operationId: 'syncCocktailsInCollection', summary: 'Sync cocktails in a collection', description: 'Used to add and remove cocktails in a collection. To delete all cocktails pass an empty array.', parameters: [
+    #[OA\Operation\Put(path: '/collections/{id}/cocktails', tags: ['Collections'], operationId: 'syncCocktailsInCollection', summary: 'Sync cocktails in a collection', description: 'Used to add and remove cocktails in a collection. To delete all cocktails pass an empty array.', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', properties: [
-                new OAT\Property(property: 'cocktails', type: 'array', items: new OAT\Items(type: 'integer')),
+            new OA\MediaType\Json(type: 'object', properties: [
+                new OA\Property(property: 'cocktails', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer'))),
             ]),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     public function sync(CollectionService $collectionService, Request $request, int $id): Response
     {
@@ -195,10 +195,10 @@ class CollectionController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Delete(path: '/collections/{id}', tags: ['Collections'], operationId: 'deleteCollection', description: 'Delete a specific collection', summary: 'Delete collection', parameters: [
+    #[OA\Operation\Delete(path: '/collections/{id}', tags: ['Collections'], operationId: 'deleteCollection', description: 'Delete a specific collection', summary: 'Delete collection', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function delete(CollectionService $collectionService, Request $request, int $id): Response

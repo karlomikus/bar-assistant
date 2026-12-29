@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Kami\Cocktail\Models\Note;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\Cocktail;
 use Kami\Cocktail\Http\Requests\NoteRequest;
@@ -24,7 +24,7 @@ class NoteController extends Controller
     ) {
     }
 
-    #[OAT\Get(path: '/notes', tags: ['Notes'], operationId: 'listNotes', description: 'Show list of all user notes', summary: 'List notes', parameters: [
+    #[OA\Operation\Get(path: '/notes', tags: ['Notes'], operationId: 'listNotes', description: 'Show list of all user notes', summary: 'List notes', parameters: [
         new BAO\Parameters\PageParameter(),
         new BAO\Parameters\PerPageParameter(),
     ])]
@@ -38,7 +38,7 @@ class NoteController extends Controller
         return NoteResource::collection($notes->withQueryString());
     }
 
-    #[OAT\Get(path: '/notes/{id}', tags: ['Notes'], operationId: 'showNote', description: 'Show a single note', summary: 'Show note', parameters: [
+    #[OA\Operation\Get(path: '/notes/{id}', tags: ['Notes'], operationId: 'showNote', description: 'Show a single note', summary: 'Show note', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -57,16 +57,16 @@ class NoteController extends Controller
         return new NoteResource($note);
     }
 
-    #[OAT\Post(path: '/notes', tags: ['Notes'], operationId: 'saveNote', description: 'Create a new note', summary: 'Create note', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/notes', tags: ['Notes'], operationId: 'saveNote', description: 'Create a new note', summary: 'Create note', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\NoteRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\NoteRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 201, description: 'Successful response', content: [
+    #[OA\Response(response: 201, description: 'Successful response', content: [
         new BAO\WrapObjectWithData(NoteResource::class),
     ], headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
@@ -98,10 +98,10 @@ class NoteController extends Controller
         return new Response(status: 201, headers: ['Location' => route('notes.show', $noteResult->id, false)]);
     }
 
-    #[OAT\Delete(path: '/notes/{id}', tags: ['Notes'], operationId: 'deleteNote', description: 'Delete a single note', summary: 'Delete note', parameters: [
+    #[OA\Operation\Delete(path: '/notes/{id}', tags: ['Notes'], operationId: 'deleteNote', description: 'Delete a single note', summary: 'Delete note', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function delete(Request $request, int $id): Response

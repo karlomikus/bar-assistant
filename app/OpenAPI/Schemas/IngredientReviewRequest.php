@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['content'])]
+#[OA\Schema(required: ['content'])]
 class IngredientReviewRequest
 {
-    #[OAT\Property(example: 'Smoky and complex, great value.')]
+    #[OA\Property(schema: new OA\Schema(example: 'Smoky and complex, great value.'))]
     public string $content;
 
-    #[OAT\Property(type: 'string', nullable: true, enum: ['avoid', 'decent', 'recommend'], example: 'recommend')]
+    #[OA\Property(schema: new OA\Schema(type: 'string', nullable: true, enum: ['avoid', 'decent', 'recommend'], example: 'recommend'))]
     public ?string $recommendation = null;
 }

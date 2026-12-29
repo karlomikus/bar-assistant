@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['name'])]
+#[OA\Schema(required: ['name'])]
 readonly class CalculatorRequest
 {
     /**
      * @param array<CalculatorBlockRequest> $blocks
      */
     public function __construct(
-        #[OAT\Property()]
+        #[OA\Property()]
         public string $name,
-        #[OAT\Property(items: new OAT\Items(type: CalculatorBlockRequest::class))]
+        #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(ref: CalculatorBlockRequest::class)))]
         public array $blocks,
-        #[OAT\Property()]
+        #[OA\Property()]
         public ?string $description = null,
     ) {
     }

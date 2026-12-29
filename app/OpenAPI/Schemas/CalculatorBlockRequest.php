@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Kami\Cocktail\Models\Enums\CalculatorBlockTypeEnum;
 
-#[OAT\Schema(required: ['label', 'variable_name', 'value', 'type', 'settings', 'sort'])]
+#[OA\Schema(required: ['label', 'variable_name', 'value', 'type', 'settings', 'sort'])]
 readonly class CalculatorBlockRequest
 {
     public function __construct(
-        #[OAT\Property()]
+        #[OA\Property()]
         public string $label,
-        #[OAT\Property(property: 'variable_name')]
+        #[OA\Property(property: 'variable_name')]
         public string $variableName,
-        #[OAT\Property()]
+        #[OA\Property()]
         public string $value,
-        #[OAT\Property()]
+        #[OA\Property()]
         public CalculatorBlockTypeEnum $type,
-        #[OAT\Property()]
+        #[OA\Property()]
         public CalculatorBlockSettings $settings,
-        #[OAT\Property()]
+        #[OA\Property()]
         public ?string $description = null,
-        #[OAT\Property()]
+        #[OA\Property()]
         public int $sort = 1,
     ) {
     }

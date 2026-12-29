@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['inputs'])]
+#[OA\Schema(required: ['inputs'])]
 readonly class CalculatorSolveRequest
 {
     /**
      * @param array<string, string> $inputs
      */
     public function __construct(
-        #[OAT\Property(type: 'object', additionalProperties: new OAT\AdditionalProperties(type: 'string'))]
+        #[OA\Property(schema: new OA\Schema(type: 'object', additionalProperties: new OA\Schema\AdditionalProperties(type: 'string')))]
         public array $inputs,
     ) {
     }

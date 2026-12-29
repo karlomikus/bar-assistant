@@ -4,30 +4,30 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \BarAssistant\Application\Recommendation\DTO\UserTasteProfileDTO
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'UserTasteProfile',
     description: 'Represents a user taste profile with favorite and negative tags, and favorite ingredients',
     properties: [
-        new OAT\Property(property: 'favorite_tags', type: 'array', items: new OAT\Items(type: 'object', required: ['name', 'weight'], properties: [
-            new OAT\Property(property: 'name', type: 'string', example: 'Tropical'),
-            new OAT\Property(property: 'weight', type: 'number', format: 'float', example: 1.0),
-        ])),
-        new OAT\Property(property: 'disliked_tags', type: 'array', items: new OAT\Items(type: 'object', required: ['name', 'weight'], properties: [
-            new OAT\Property(property: 'name', type: 'string', example: 'Tropical'),
-            new OAT\Property(property: 'weight', type: 'number', format: 'float', example: 1.0),
-        ])),
-        new OAT\Property(property: 'abv_distribution', type: 'array', items: new OAT\Items(type: 'object', required: ['bucket', 'count', 'ratio'], properties: [
-            new OAT\Property(property: 'bucket', type: 'string', enum: ['low', 'medium', 'high'], example: 'medium', description: 'low: 0–10%, medium: >10–20%, high: >20%'),
-            new OAT\Property(property: 'count', type: 'integer', example: 4),
-            new OAT\Property(property: 'ratio', type: 'number', format: 'float', example: 0.5714),
-        ])),
-        new OAT\Property(property: 'average_abv', type: 'number', format: 'float', nullable: true, example: 18.5, description: 'Average ABV of preferred cocktails; null when no preference data exists'),
+        new OA\Property(property: 'favorite_tags', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name', 'weight'], properties: [
+            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Tropical')),
+            new OA\Property(property: 'weight', schema: new OA\Schema(type: 'number', format: 'float', example: 1.0)),
+        ]))),
+        new OA\Property(property: 'disliked_tags', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name', 'weight'], properties: [
+            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Tropical')),
+            new OA\Property(property: 'weight', schema: new OA\Schema(type: 'number', format: 'float', example: 1.0)),
+        ]))),
+        new OA\Property(property: 'abv_distribution', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['bucket', 'count', 'ratio'], properties: [
+            new OA\Property(property: 'bucket', schema: new OA\Schema(type: 'string', enum: ['low', 'medium', 'high'], example: 'medium', description: 'low: 0–10%, medium: >10–20%, high: >20%')),
+            new OA\Property(property: 'count', schema: new OA\Schema(type: 'integer', example: 4)),
+            new OA\Property(property: 'ratio', schema: new OA\Schema(type: 'number', format: 'float', example: 0.5714)),
+        ]))),
+        new OA\Property(property: 'average_abv', schema: new OA\Schema(type: 'number', format: 'float', nullable: true, example: 18.5, description: 'Average ABV of preferred cocktails; null when no preference data exists')),
     ],
     required: ['favorite_tags', 'negative_tags', 'favorite_ingredients', 'average_abv', 'abv_distribution']
 )]

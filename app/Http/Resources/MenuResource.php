@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\Menu
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'Menu',
     description: 'Menu resource',
     properties: [
-        new OAT\Property(property: 'id', example: 1, type: 'integer', description: 'Menu ID'),
-        new OAT\Property(property: 'is_enabled', type: 'boolean', example: true, description: 'Is menu enabled'),
-        new OAT\Property(property: 'created_at', format: 'date-time', type: 'string', description: 'Creation date'),
-        new OAT\Property(property: 'updated_at', format: 'date-time', type: 'string', description: 'Last update date', nullable: true),
-        new OAT\Property(property: 'categories', type: 'array', items: new OAT\Items(type: MenuCategoryResource::class), description: 'Menu categories'),
+        new OA\Property(property: 'id', schema: new OA\Schema(example: 1, type: 'integer', description: 'Menu ID')),
+        new OA\Property(property: 'is_enabled', schema: new OA\Schema(type: 'boolean', example: true, description: 'Is menu enabled')),
+        new OA\Property(property: 'created_at', schema: new OA\Schema(format: 'date-time', type: 'string', description: 'Creation date')),
+        new OA\Property(property: 'updated_at', schema: new OA\Schema(format: 'date-time', type: 'string', description: 'Last update date', nullable: true)),
+        new OA\Property(property: 'categories', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: MenuCategoryResource::class), description: 'Menu categories')),
     ],
     required: ['id', 'is_enabled', 'created_at', 'updated_at', 'categories']
 )]

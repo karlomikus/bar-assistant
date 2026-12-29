@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['ingredient_id'])]
+#[OA\Schema(required: ['ingredient_id'])]
 readonly class CocktailIngredientSubstituteRequest
 {
     public function __construct(
-        #[OAT\Property(property: 'ingredient_id')]
+        #[OA\Property(property: 'ingredient_id')]
         public int $ingredientId,
-        #[OAT\Property(example: 30)]
+        #[OA\Property(schema: new OA\Schema(example: 30))]
         public ?float $amount = null,
-        #[OAT\Property(property: 'amount_max', example: 60)]
+        #[OA\Property(property: 'amount_max', schema: new OA\Schema(example: 60))]
         public ?float $amountMax = null,
-        #[OAT\Property(example: 'ml')]
+        #[OA\Property(schema: new OA\Schema(example: 'ml'))]
         public ?string $units = null,
     ) {
     }

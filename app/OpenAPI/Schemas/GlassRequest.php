@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OAT;
 
-#[OAT\Schema(required: ['name'])]
+#[OA\Schema(required: ['name'])]
 class GlassRequest
 {
-    #[OAT\Property(type: 'string', maxLength: 255, example: 'Lowball')]
+    #[OA\Property(schema: new OA\Schema(type: 'string', maxLength: 255, example: 'Lowball'))]
     public string $name;
-    #[OAT\Property(type: 'string', nullable: true, example: 'Glass for smaller cocktails')]
+    #[OA\Property(schema: new OA\Schema(type: 'string', nullable: true, example: 'Glass for smaller cocktails'))]
     public ?string $description = null;
-    #[OAT\Property(type: 'number', format: 'float', nullable: true, minimum: 0, example: 120.0)]
+    #[OA\Property(schema: new OA\Schema(type: 'number', format: 'float', nullable: true, minimum: 0, example: 120.0))]
     public ?float $volume = null;
-    #[OAT\Property(property: 'volume_units', type: 'string', nullable: true, example: 'ml')]
+    #[OA\Property(property: 'volume_units', schema: new OA\Schema(type: 'string', nullable: true, example: 'ml'))]
     public ?string $volumeUnits = null;
     /** @var array<int> */
-    #[OAT\Property(items: new OAT\Items(type: 'integer'), maxItems: 1, description: 'Existing image ids')]
+    #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(type: 'integer'), maxItems: 1, description: 'Existing image ids'))]
     public array $images = [];
 
     public static function fromLaravelRequest(Request $request): self

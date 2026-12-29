@@ -4,22 +4,20 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\Ingredient
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'IngredientTree',
     description: 'Represents an ingredient tree with its children',
     properties: [
-        new OAT\Property(property: 'ingredient', type: IngredientBasicResource::class),
-        new OAT\Property(
+        new OA\Property(property: 'ingredient', schema: new OA\Schema(ref: IngredientBasicResource::class)),
+        new OA\Property(
             property: 'children',
-            type: 'array',
-            description: 'Recursive list of child ingredients',
-            items: new OAT\Items(ref: self::class)
+            schema: new OA\Schema(type: 'array', description: 'Recursive list of child ingredients', items: new OA\Schema\Items(ref: self::class))
         ),
     ],
     required: ['ingredient', 'children']

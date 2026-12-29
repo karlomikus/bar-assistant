@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Kami\Cocktail\Models\PriceCategory;
 
-#[OAT\Schema(required: ['price_category_id', 'price', 'amount', 'units'])]
+#[OA\Schema(required: ['price_category_id', 'price', 'amount', 'units'])]
 readonly class IngredientPriceRequest
 {
     public function __construct(
-        #[OAT\Property(property: 'price_category_id')]
+        #[OA\Property(property: 'price_category_id')]
         public int $priceCategoryId,
-        #[OAT\Property()]
+        #[OA\Property()]
         public float $price,
-        #[OAT\Property()]
+        #[OA\Property()]
         public float $amount,
-        #[OAT\Property()]
+        #[OA\Property()]
         public string $units,
-        #[OAT\Property()]
+        #[OA\Property()]
         public ?string $description = null,
     ) {
     }

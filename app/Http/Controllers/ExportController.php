@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Http\Controllers;
 
 use DateTimeImmutable;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Kami\Cocktail\Models\Bar;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\Models\Export;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Jobs\StartTypedExport;
@@ -23,7 +23,7 @@ use BarAssistant\Application\Export\DTO\CreateExportRequest;
 
 class ExportController extends Controller
 {
-    #[OAT\Get(path: '/exports', tags: ['Exports'], operationId: 'listExports', description: 'Show a list of all generated exports in a bar', summary: 'List exports')]
+    #[OA\Operation\Get(path: '/exports', tags: ['Exports'], operationId: 'listExports', description: 'Show a list of all generated exports in a bar', summary: 'List exports')]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapItemsWithData(ExportResource::class),
     ])]
@@ -37,13 +37,13 @@ class ExportController extends Controller
         return ExportResource::collection($exports);
     }
 
-    #[OAT\Post(path: '/exports', tags: ['Exports'], operationId: 'saveExport', description: 'Start a new export process', summary: 'Create export', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/exports', tags: ['Exports'], operationId: 'saveExport', description: 'Start a new export process', summary: 'Create export', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\ExportRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\ExportRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 202, description: 'Successful response')]
+    #[OA\Response(response: 202, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\RateLimitResponse]
     public function store(ExportService $exportService, Request $request): Response
@@ -68,10 +68,10 @@ class ExportController extends Controller
         return new Response(status: 202);
     }
 
-    #[OAT\Delete(path: '/exports/{id}', tags: ['Exports'], operationId: 'deleteExport', description: 'Delete a specific export', summary: 'Delete export', parameters: [
+    #[OA\Operation\Delete(path: '/exports/{id}', tags: ['Exports'], operationId: 'deleteExport', description: 'Delete a specific export', summary: 'Delete export', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function delete(ExportService $exportService, Request $request, int $id): Response
@@ -87,13 +87,13 @@ class ExportController extends Controller
         return new Response(null, 204);
     }
 
-    #[OAT\Get(path: '/exports/{id}/download', tags: ['Exports'], operationId: 'downloadExport', description: 'Download a specific export', summary: 'Download export', parameters: [
+    #[OA\Operation\Get(path: '/exports/{id}/download', tags: ['Exports'], operationId: 'downloadExport', description: 'Download a specific export', summary: 'Download export', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-        new OAT\Parameter(name: 't', in: 'query', description: 'Token', required: true, schema: new OAT\Schema(type: 'string')),
-        new OAT\Parameter(name: 'e', in: 'query', description: 'Timestamp', required: true, schema: new OAT\Schema(type: 'string')),
+        new OA\Parameter(name: 't', in: 'query', description: 'Token', required: true, schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'e', in: 'query', description: 'Timestamp', required: true, schema: new OA\Schema(type: 'string')),
     ], security: [])]
     #[BAO\SuccessfulResponse(content: [
-        new OAT\MediaType(mediaType: 'application/octet-stream', example: 'binary'),
+        new OA\MediaType(mediaType: 'application/octet-stream', example: 'binary'),
     ])]
     #[BAO\NotFoundResponse]
     public function download(Request $request, int $id): BinaryFileResponse
@@ -113,7 +113,7 @@ class ExportController extends Controller
         return response()->download($export->getFullPath());
     }
 
-    #[OAT\Post(path: '/exports/{id}/download', tags: ['Exports'], operationId: 'generateExportDownloadLink', summary: 'Generate link', description: 'Generates a publicly accessible download link for the export. The link will be valid for 1 minute by default.', parameters: [
+    #[OA\Operation\Post(path: '/exports/{id}/download', tags: ['Exports'], operationId: 'generateExportDownloadLink', summary: 'Generate link', description: 'Generates a publicly accessible download link for the export. The link will be valid for 1 minute by default.', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [

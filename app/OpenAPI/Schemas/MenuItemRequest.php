@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Kami\Cocktail\Models\Enums\MenuItemTypeEnum;
 
-#[OAT\Schema(required: ['id', 'type', 'sort', 'price', 'currency', 'is_bar_inventory_aware'])]
+#[OA\Schema(required: ['id', 'type', 'sort', 'price', 'currency', 'is_bar_inventory_aware'])]
 class MenuItemRequest
 {
     public function __construct(
-        #[OAT\Property(example: 1)]
+        #[OA\Property(schema: new OA\Schema(example: 1))]
         public int $id,
-        #[OAT\Property()]
+        #[OA\Property()]
         public MenuItemTypeEnum $type,
-        #[OAT\Property(example: 1)]
+        #[OA\Property(schema: new OA\Schema(example: 1))]
         public int $sort,
-        #[OAT\Property(example: 22.52)]
+        #[OA\Property(schema: new OA\Schema(example: 22.52))]
         public float $price,
-        #[OAT\Property(example: 'EUR', format: 'ISO 4217')]
+        #[OA\Property(schema: new OA\Schema(example: 'EUR', format: 'ISO 4217'))]
         public string $currency,
-        #[OAT\Property(property: 'is_bar_inventory_aware')]
+        #[OA\Property(property: 'is_bar_inventory_aware')]
         public bool $isBarInventoryAware = false,
     ) {
     }

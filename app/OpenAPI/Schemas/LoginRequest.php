@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['email', 'password'])]
+#[OA\Schema(required: ['email', 'password'])]
 class LoginRequest
 {
-    #[OAT\Property(example: 'admin@example.com', format: 'email', maxLength: 255)]
+    #[OA\Property(schema: new OA\Schema(example: 'admin@example.com', format: 'email', maxLength: 255))]
     public string $email;
-    #[OAT\Property(example: 'password', format: 'password', maxLength: 255)]
+    #[OA\Property(schema: new OA\Schema(example: 'password', format: 'password', maxLength: 255))]
     public string $password;
-    #[OAT\Property(example: 'My device', property: 'token_name', maxLength: 255)]
+    #[OA\Property(property: 'token_name', schema: new OA\Schema(example: 'My device', maxLength: 255))]
     public ?string $tokenName = null;
 }

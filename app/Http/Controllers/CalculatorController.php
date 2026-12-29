@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\Calculator;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -23,7 +23,7 @@ use Kami\Cocktail\Http\Requests\CalculatorRequest as CalculatorFormRequest;
 
 class CalculatorController extends Controller
 {
-    #[OAT\Get(path: '/calculators', tags: ['Calculator'], operationId: 'listCalculators', description: 'Show a list of all calculators in a bar', summary: 'List calculators', parameters: [
+    #[OA\Operation\Get(path: '/calculators', tags: ['Calculator'], operationId: 'listCalculators', description: 'Show a list of all calculators in a bar', summary: 'List calculators', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -36,7 +36,7 @@ class CalculatorController extends Controller
         return CalculatorResource::collection($calculators);
     }
 
-    #[OAT\Get(path: '/calculators/{id}', tags: ['Calculator'], operationId: 'showCalculator', description: 'Show a specific calculator', summary: 'Show calculator', parameters: [
+    #[OA\Operation\Get(path: '/calculators/{id}', tags: ['Calculator'], operationId: 'showCalculator', description: 'Show a specific calculator', summary: 'Show calculator', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -55,16 +55,16 @@ class CalculatorController extends Controller
         return new CalculatorResource($calculator);
     }
 
-    #[OAT\Post(path: '/calculators', tags: ['Calculator'], operationId: 'saveCalculator', description: 'Create a new calculator', summary: 'Create calculator', parameters: [
+    #[OA\Operation\Post(path: '/calculators', tags: ['Calculator'], operationId: 'saveCalculator', description: 'Create a new calculator', summary: 'Create calculator', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\CalculatorRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\CalculatorRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 201, description: 'Successful response', headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string')),
+    #[OA\Response(response: 201, description: 'Successful response', headers: [
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
     ])]
     #[BAO\NotAuthorizedResponse]
     public function store(CalculatorService $calculatorService, CalculatorFormRequest $request): Response
@@ -93,15 +93,15 @@ class CalculatorController extends Controller
         return new Response(status: 201, headers: ['Location' => route('calculators.show', $calculatorResult->id, false)]);
     }
 
-    #[OAT\Put(path: '/calculators/{id}', tags: ['Calculator'], operationId: 'updateCalculator', description: 'Update a specific calculator', summary: 'Update calculator', parameters: [
+    #[OA\Operation\Put(path: '/calculators/{id}', tags: ['Calculator'], operationId: 'updateCalculator', description: 'Update a specific calculator', summary: 'Update calculator', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\CalculatorRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\CalculatorRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function update(CalculatorService $calculatorService, CalculatorFormRequest $request, int $id): Response
@@ -132,10 +132,10 @@ class CalculatorController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Delete(path: '/calculators/{id}', tags: ['Calculator'], operationId: 'deleteCalculator', description: 'Delete a specific calculator', summary: 'Delete calculator', parameters: [
+    #[OA\Operation\Delete(path: '/calculators/{id}', tags: ['Calculator'], operationId: 'deleteCalculator', description: 'Delete a specific calculator', summary: 'Delete calculator', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function delete(CalculatorService $calculatorService, Request $request, int $id): Response
@@ -151,12 +151,12 @@ class CalculatorController extends Controller
         return new Response(null, 204);
     }
 
-    #[OAT\Post(path: '/calculators/{id}/solve', tags: ['Calculator'], operationId: 'solveCalculator', description: 'Solve calculator expressions. Takes a JSON body with the calculator input variables names as keys and their values as values and solves the defined evaluations. Results are objects with evaluation variable names as keys and solved expression result as values.', summary: 'Solve calculator', parameters: [
+    #[OA\Operation\Post(path: '/calculators/{id}/solve', tags: ['Calculator'], operationId: 'solveCalculator', description: 'Solve calculator expressions. Takes a JSON body with the calculator input variables names as keys and their values as values and solves the defined evaluations. Results are objects with evaluation variable names as keys and solved expression result as values.', summary: 'Solve calculator', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\CalculatorSolveRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\CalculatorSolveRequest::class),
         ]
     ))]
     #[BAO\SuccessfulResponse(content: [

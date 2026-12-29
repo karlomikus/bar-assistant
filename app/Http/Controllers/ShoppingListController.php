@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Kami\Cocktail\Models\User;
-use OpenApi\Attributes as OAT;
 use Illuminate\Http\JsonResponse;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\Validator;
@@ -21,7 +21,7 @@ use BarAssistant\Application\Bar\DTO\MemberShoppingListRemoveIngredientRequest;
 
 class ShoppingListController extends Controller
 {
-    #[OAT\Get(path: '/members/{id}/shopping-list', tags: ['Member shopping list'], operationId: 'listShoppingListIngredients', description: 'List all ingredients on a shopping list', summary: 'Show shopping list', parameters: [
+    #[OA\Operation\Get(path: '/members/{id}/shopping-list', tags: ['Member shopping list'], operationId: 'listShoppingListIngredients', description: 'List all ingredients on a shopping list', summary: 'Show shopping list', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
     ])]
@@ -41,16 +41,16 @@ class ShoppingListController extends Controller
         );
     }
 
-    #[OAT\Post(path: '/members/{id}/shopping-list/batch-store', tags: ['Member shopping list'], operationId: 'batchStoreShoppingListIngredients', description: 'Add multiple ingredients to a shopping list', summary: 'Add ingredients', parameters: [
+    #[OA\Operation\Post(path: '/members/{id}/shopping-list/batch-store', tags: ['Member shopping list'], operationId: 'batchStoreShoppingListIngredients', description: 'Add multiple ingredients to a shopping list', summary: 'Add ingredients', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\ShoppingListRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\ShoppingListRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function batchStore(IngredientsBatchRequest $request, ShoppingListService $shoppingListService, int $id): Response
@@ -85,20 +85,20 @@ class ShoppingListController extends Controller
         return new Response(null, 204);
     }
 
-    #[OAT\Post(path: '/members/{id}/shopping-list/batch-delete', tags: ['Member shopping list'], operationId: 'batchDeleteShoppingListIngredients', description: 'Remove multiple ingredients from shopping list', summary: 'Delete ingredients', parameters: [
+    #[OA\Operation\Post(path: '/members/{id}/shopping-list/batch-delete', tags: ['Member shopping list'], operationId: 'batchDeleteShoppingListIngredients', description: 'Remove multiple ingredients from shopping list', summary: 'Delete ingredients', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', properties: [
-                new OAT\Property(property: 'ingredients', type: 'array', items: new OAT\Items(type: 'object', properties: [
-                    new OAT\Property(property: 'id', type: 'integer'),
-                ])),
+            new OA\MediaType\Json(type: 'object', properties: [
+                new OA\Property(property: 'ingredients', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
+                    new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
+                ]))),
             ]),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function batchDelete(IngredientsBatchRequest $request, ShoppingListService $shoppingListService, int $id): Response
@@ -121,17 +121,17 @@ class ShoppingListController extends Controller
         return new Response(null, 204);
     }
 
-    #[OAT\Get(path: '/members/{id}/shopping-list/share', tags: ['Member shopping list'], operationId: 'shareShoppingList', description: 'Get a shopping list in a specific format', summary: 'Share shopping list', parameters: [
+    #[OA\Operation\Get(path: '/members/{id}/shopping-list/share', tags: ['Member shopping list'], operationId: 'shareShoppingList', description: 'Get a shopping list in a specific format', summary: 'Share shopping list', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OAT\Parameter(name: 'type', in: 'query', description: 'Type of share. Available types: `markdown`.', schema: new OAT\Schema(type: 'string')),
+        new OA\Parameter(name: 'type', in: 'query', description: 'Type of share. Available types: `markdown`.', schema: new OA\Schema(type: 'string')),
     ])]
     #[BAO\SuccessfulResponse(content: [
-        new OAT\JsonContent(required: ['data'], properties: [
-            new OAT\Property(property: 'data', type: 'object', required: ['type', 'content'], properties: [
-                new OAT\Property(property: 'type', type: 'string', example: 'markdown'),
-                new OAT\Property(property: 'content', type: 'string', example: '<content in requested format>'),
-            ]),
+        new OA\MediaType\Json(required: ['data'], properties: [
+            new OA\Property(property: 'data', schema: new OA\Schema(type: 'object', required: ['type', 'content'], properties: [
+                new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', example: 'markdown')),
+                new OA\Property(property: 'content', schema: new OA\Schema(type: 'string', example: '<content in requested format>')),
+            ])),
         ]),
     ])]
     #[BAO\NotAuthorizedResponse]

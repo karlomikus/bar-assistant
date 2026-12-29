@@ -4,44 +4,44 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Laravel\Paddle\Transaction;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Laravel\Paddle\Subscription
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'Subscription',
     description: 'Subscription resource',
     properties: [
-        new OAT\Property(property: 'type', type: 'string'),
-        new OAT\Property(property: 'paddle_id', type: 'string'),
-        new OAT\Property(property: 'status', type: 'string'),
-        new OAT\Property(property: 'created_at', type: 'string', format: 'date-time'),
-        new OAT\Property(property: 'updated_at', type: 'string', format: 'date-time'),
-        new OAT\Property(property: 'paused_at', type: 'string', format: 'date-time'),
-        new OAT\Property(property: 'ends_at', type: 'string', format: 'date-time'),
-        new OAT\Property(property: 'past_due', type: 'boolean'),
-        new OAT\Property(property: 'is_recurring', type: 'boolean'),
-        new OAT\Property(property: 'next_billed_at', type: 'object', properties: [
-            new OAT\Property(property: 'currency', type: 'string'),
-            new OAT\Property(property: 'amount', type: 'string'),
-            new OAT\Property(property: 'date', type: 'string', format: 'date-time'),
-        ], required: ['currency', 'amount', 'date'], nullable: true),
-        new OAT\Property(property: 'update_payment_url', type: 'string', format: 'uri'),
-        new OAT\Property(property: 'cancel_url', type: 'string', format: 'uri'),
-        new OAT\Property(property: 'transactions', type: 'array', items: new OAT\Items(type: 'object', properties: [
-            new OAT\Property(property: 'total', type: 'string'),
-            new OAT\Property(property: 'tax', type: 'string'),
-            new OAT\Property(property: 'currency', type: 'string'),
-            new OAT\Property(property: 'status', type: 'string'),
-            new OAT\Property(property: 'invoice_number', type: 'string'),
-            new OAT\Property(property: 'url', type: 'string', format: 'uri'),
-            new OAT\Property(property: 'billed_at', type: 'string', format: 'date-time'),
-            new OAT\Property(property: 'created_at', type: 'string', format: 'date-time'),
-            new OAT\Property(property: 'updated_at', type: 'string', format: 'date-time', nullable: true),
-        ], required: ['total', 'tax', 'currency', 'status', 'invoice_number', 'url', 'billed_at', 'created_at', 'updated_at'])),
+        new OA\Property(property: 'type', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'paddle_id', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'status', schema: new OA\Schema(type: 'string')),
+        new OA\Property(property: 'created_at', schema: new OA\Schema(type: 'string', format: 'date-time')),
+        new OA\Property(property: 'updated_at', schema: new OA\Schema(type: 'string', format: 'date-time')),
+        new OA\Property(property: 'paused_at', schema: new OA\Schema(type: 'string', format: 'date-time')),
+        new OA\Property(property: 'ends_at', schema: new OA\Schema(type: 'string', format: 'date-time')),
+        new OA\Property(property: 'past_due', schema: new OA\Schema(type: 'boolean')),
+        new OA\Property(property: 'is_recurring', schema: new OA\Schema(type: 'boolean')),
+        new OA\Property(property: 'next_billed_at', schema: new OA\Schema(type: 'object', properties: [
+            new OA\Property(property: 'currency', schema: new OA\Schema(type: 'string')),
+            new OA\Property(property: 'amount', schema: new OA\Schema(type: 'string')),
+            new OA\Property(property: 'date', schema: new OA\Schema(type: 'string', format: 'date-time')),
+        ], required: ['currency', 'amount', 'date'], nullable: true)),
+        new OA\Property(property: 'update_payment_url', schema: new OA\Schema(type: 'string', format: 'uri')),
+        new OA\Property(property: 'cancel_url', schema: new OA\Schema(type: 'string', format: 'uri')),
+        new OA\Property(property: 'transactions', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
+            new OA\Property(property: 'total', schema: new OA\Schema(type: 'string')),
+            new OA\Property(property: 'tax', schema: new OA\Schema(type: 'string')),
+            new OA\Property(property: 'currency', schema: new OA\Schema(type: 'string')),
+            new OA\Property(property: 'status', schema: new OA\Schema(type: 'string')),
+            new OA\Property(property: 'invoice_number', schema: new OA\Schema(type: 'string')),
+            new OA\Property(property: 'url', schema: new OA\Schema(type: 'string', format: 'uri')),
+            new OA\Property(property: 'billed_at', schema: new OA\Schema(type: 'string', format: 'date-time')),
+            new OA\Property(property: 'created_at', schema: new OA\Schema(type: 'string', format: 'date-time')),
+            new OA\Property(property: 'updated_at', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+        ], required: ['total', 'tax', 'currency', 'status', 'invoice_number', 'url', 'billed_at', 'created_at', 'updated_at']))),
     ],
     required: ['type', 'paddle_id', 'status', 'created_at', 'updated_at', 'paused_at', 'ends_at', 'past_due', 'is_recurring', 'next_billed_at', 'update_payment_url', 'cancel_url'],
 )]

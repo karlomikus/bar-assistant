@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Kami\Cocktail\Models\ValueObjects\MenuItem;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Kami\Cocktail\Models\Enums\MenuItemTypeEnum;
@@ -12,22 +12,22 @@ use Kami\Cocktail\Models\Enums\MenuItemTypeEnum;
 /**
  * @mixin \Kami\Cocktail\Models\MenuCategory
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'MenuCategory',
     description: 'Menu Category resource',
     properties: [
-        new OAT\Property(type: 'string', property: 'name', example: 'Category name'),
-        new OAT\Property(type: 'integer', property: 'sort', example: 1),
-        new OAT\Property(type: 'boolean', property: 'is_enabled', example: true),
-        new OAT\Property(type: 'array', property: 'items', items: new OAT\Items(type: 'object', properties: [
-            new OAT\Property(type: 'integer', property: 'id', example: 1),
-            new OAT\Property(property: 'type', ref: MenuItemTypeEnum::class),
-            new OAT\Property(type: 'integer', property: 'sort', example: 1),
-            new OAT\Property(property: 'price', ref: PriceResource::class),
-            new OAT\Property(type: 'string', property: 'name', example: 'Cocktail name', description: 'Cocktail name'),
-            new OAT\Property(type: 'string', property: 'description', nullable: true, example: 'Cocktail description'),
-            new OAT\Property(type: 'bool', property: 'is_bar_inventory_aware', example: false, description: 'Indicates if the item is in the bar inventory'),
-        ], required: ['id', 'type', 'sort', 'price', 'name', 'description', 'is_bar_inventory_aware'])),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Category name')),
+        new OA\Property(property: 'sort', schema: new OA\Schema(type: 'integer', example: 1)),
+        new OA\Property(property: 'is_enabled', schema: new OA\Schema(type: 'boolean', example: true)),
+        new OA\Property(property: 'items', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
+            new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
+            new OA\Property(property: 'type', schema: new OA\Schema(ref: MenuItemTypeEnum::class)),
+            new OA\Property(property: 'sort', schema: new OA\Schema(type: 'integer', example: 1)),
+            new OA\Property(property: 'price', schema: new OA\Schema(ref: PriceResource::class)),
+            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Cocktail name', description: 'Cocktail name')),
+            new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true, example: 'Cocktail description')),
+            new OA\Property(property: 'is_bar_inventory_aware', schema: new OA\Schema(type: 'boolean', example: false, description: 'Indicates if the item is in the bar inventory')),
+        ], required: ['id', 'type', 'sort', 'price', 'name', 'description', 'is_bar_inventory_aware']))),
     ],
     required: ['name', 'sort', 'items']
 )]

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['type', 'message'])]
+#[OA\Schema(required: ['type', 'message'])]
 class APIError
 {
-    #[OAT\Property(example: 'api_error')]
+    #[OA\Property(schema: new OA\Schema(example: 'api_error'))]
     public string $type;
-    #[OAT\Property(example: 'Resource record not found.')]
+    #[OA\Property(schema: new OA\Schema(example: 'Resource record not found.'))]
     public string $message;
 }

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Kami\Cocktail\Models\Bar;
 use Kami\Cocktail\Models\User;
-use OpenApi\Attributes as OAT;
 use Illuminate\Validation\Rule;
 use Kami\Cocktail\Jobs\SetupBar;
 use Kami\Cocktail\OpenAPI as BAO;
@@ -33,7 +33,7 @@ use Kami\Cocktail\OpenAPI\Schemas\BarRequest as SchemasBarRequest;
 
 class BarController extends Controller
 {
-    #[OAT\Get(path: '/bars', tags: ['Bars'], summary: 'List bars', operationId: 'listBars', description: 'Show a list of bars current authenticated user has access to. Includes bars he is a member of.')]
+    #[OA\Operation\Get(path: '/bars', tags: ['Bars'], summary: 'List bars', operationId: 'listBars', description: 'Show a list of bars current authenticated user has access to. Includes bars he is a member of.')]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapItemsWithData(BarResource::class),
     ])]
@@ -48,7 +48,7 @@ class BarController extends Controller
         return BarResource::collection($bars);
     }
 
-    #[OAT\Get(path: '/bars/{id}', tags: ['Bars'], operationId: 'showBar', description: 'Show information about a specific bar.', summary: 'Show bar', parameters: [
+    #[OA\Operation\Get(path: '/bars/{id}', tags: ['Bars'], operationId: 'showBar', description: 'Show information about a specific bar.', summary: 'Show bar', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -78,7 +78,7 @@ class BarController extends Controller
         return new BarResource($bar);
     }
 
-    #[OAT\Get(path: '/bars/{id}/members', tags: ['Bars'], operationId: 'listBarMembers', description: 'Show a minimal list of bar members (id and name only). Accessible to any member of the bar.', summary: 'List bar members', parameters: [
+    #[OA\Operation\Get(path: '/bars/{id}/members', tags: ['Bars'], operationId: 'listBarMembers', description: 'Show a minimal list of bar members (id and name only). Accessible to any member of the bar.', summary: 'List bar members', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -99,14 +99,14 @@ class BarController extends Controller
         return UserBasicResource::collection($users);
     }
 
-    #[OAT\Post(path: '/bars', tags: ['Bars'], operationId: 'saveBar', description: 'Create a new bar with optional default data included. Assigns current authenticated user as a member with admin role.', summary: 'Create bar', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/bars', tags: ['Bars'], operationId: 'saveBar', description: 'Create a new bar with optional default data included. Assigns current authenticated user as a member with admin role.', summary: 'Create bar', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\BarRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\BarRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 201, description: 'Successful response', headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string')),
+    #[OA\Response(response: 201, description: 'Successful response', headers: [
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\ValidationFailedResponse]
@@ -159,12 +159,12 @@ class BarController extends Controller
         return new Response(status: 201)->header('Location', route('bars.show', $barCreateResult->id, false));
     }
 
-    #[OAT\Put(path: '/bars/{id}', tags: ['Bars'], operationId: 'updateBar', description: 'Update a specific bar.', summary: 'Update bar', parameters: [
+    #[OA\Operation\Put(path: '/bars/{id}', tags: ['Bars'], operationId: 'updateBar', description: 'Update a specific bar.', summary: 'Update bar', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\BarRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\BarRequest::class),
         ]
     ))]
     #[BAO\SuccessfulResponse(content: [
@@ -212,10 +212,10 @@ class BarController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Delete(path: '/bars/{id}', tags: ['Bars'], operationId: 'deleteBar', description: 'Delete a specific bar.', summary: 'Delete bar', parameters: [
+    #[OA\Operation\Delete(path: '/bars/{id}', tags: ['Bars'], operationId: 'deleteBar', description: 'Delete a specific bar.', summary: 'Delete bar', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function delete(Request $request, BarService $barService, int $id): Response
@@ -234,15 +234,15 @@ class BarController extends Controller
         return new Response(null, 204);
     }
 
-    #[OAT\Post(path: '/bars/join', tags: ['Bars'], operationId: 'joinBar', description: 'Join a bar as a guest role via invite code. Target bar must be active and have invite code enabled.', summary: 'Join a bar', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/bars/join', tags: ['Bars'], operationId: 'joinBar', description: 'Join a bar as a guest role via invite code. Target bar must be active and have invite code enabled.', summary: 'Join a bar', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', properties: [
-                new OAT\Property(type: 'string', property: 'invite_code', example: '01H8S3VH2HTEB3D893AW8NTBBC'),
+            new OA\MediaType\Json(type: 'object', properties: [
+                new OA\Property(property: 'invite_code', schema: new OA\Schema(type: 'string', example: '01H8S3VH2HTEB3D893AW8NTBBC')),
             ]),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function join(MemberService $memberService, Request $request): Response
@@ -269,17 +269,17 @@ class BarController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Post(path: '/bars/{id}/transfer', tags: ['Bars'], operationId: 'transferBarOwnership', description: 'Transfer a bar to another user. Gives another use complete access of a bar. Only bar owners can start bar transfer.', summary: 'Transfer ownership', parameters: [
+    #[OA\Operation\Post(path: '/bars/{id}/transfer', tags: ['Bars'], operationId: 'transferBarOwnership', description: 'Transfer a bar to another user. Gives another use complete access of a bar. Only bar owners can start bar transfer.', summary: 'Transfer ownership', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', properties: [
-                new OAT\Property(type: 'integer', property: 'user_id', example: 1, description: 'Database id of a user you want to transfer ownership to'),
+            new OA\MediaType\Json(type: 'object', properties: [
+                new OA\Property(property: 'user_id', schema: new OA\Schema(type: 'integer', example: 1, description: 'Database id of a user you want to transfer ownership to')),
             ]),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function transfer(Request $request, int $id): Response
@@ -302,17 +302,17 @@ class BarController extends Controller
         return response()->noContent();
     }
 
-    #[OAT\Post(path: '/bars/{id}/status', tags: ['Bars'], operationId: 'toggleBarStatus', description: 'Update current status of a bar', summary: 'Update status', parameters: [
+    #[OA\Operation\Post(path: '/bars/{id}/status', tags: ['Bars'], operationId: 'toggleBarStatus', description: 'Update current status of a bar', summary: 'Update status', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', properties: [
-                new OAT\Property(ref: BarStatusEnum::class, property: 'status', example: BarStatusEnum::Active->value),
+            new OA\MediaType\Json(type: 'object', properties: [
+                new OA\Property(property: 'status', schema: new OA\Schema(ref: BarStatusEnum::class, example: BarStatusEnum::Active->value)),
             ]),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function toggleBarStatus(Request $request, int $id): Response
@@ -352,10 +352,10 @@ class BarController extends Controller
         abort(403);
     }
 
-    #[OAT\Post(path: '/bars/{id}/optimize', tags: ['Bars'], operationId: 'optimizeBar', description: 'Triggers bar optimizations. Updates all cocktail ABVs, rebuilds ingredient hierarchy, updates search index. Limited call to once per minute.', summary: 'Optimize bar', parameters: [
+    #[OA\Operation\Post(path: '/bars/{id}/optimize', tags: ['Bars'], operationId: 'optimizeBar', description: 'Triggers bar optimizations. Updates all cocktail ABVs, rebuilds ingredient hierarchy, updates search index. Limited call to once per minute.', summary: 'Optimize bar', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\RateLimitResponse]
     #[BAO\NotFoundResponse]
@@ -372,10 +372,10 @@ class BarController extends Controller
         return response()->noContent();
     }
 
-    #[OAT\Post(path: '/bars/{id}/sync-datapack', tags: ['Bars'], operationId: 'syncBarDatapack', description: 'Triggers synchronization from the default datapack. Adds missing cocktails and ingredients, fills only catalog-provided null scalar fields on name-matched existing resources, and preserves existing values and relationships.', summary: 'Sync recipes', parameters: [
+    #[OA\Operation\Post(path: '/bars/{id}/sync-datapack', tags: ['Bars'], operationId: 'syncBarDatapack', description: 'Triggers synchronization from the default datapack. Adds missing cocktails and ingredients, fills only catalog-provided null scalar fields on name-matched existing resources, and preserves existing values and relationships.', summary: 'Sync recipes', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\RateLimitResponse]
     #[BAO\NotFoundResponse]

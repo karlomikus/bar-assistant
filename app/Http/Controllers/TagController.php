@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Kami\Cocktail\Models\Tag;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\DB;
 use Kami\Cocktail\Models\Cocktail;
@@ -18,7 +18,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class TagController extends Controller
 {
-    #[OAT\Get(path: '/tags', tags: ['Tag'], operationId: 'listTags', description: 'Show a list of tags in a bar', summary: 'List tags', parameters: [
+    #[OA\Operation\Get(path: '/tags', tags: ['Tag'], operationId: 'listTags', description: 'Show a list of tags in a bar', summary: 'List tags', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -42,7 +42,7 @@ class TagController extends Controller
         return TagResource::collection($tags);
     }
 
-    #[OAT\Get(path: '/tags/{id}', tags: ['Tag'], operationId: 'showTag', description: 'Show a single tag', summary: 'Show tag', parameters: [
+    #[OA\Operation\Get(path: '/tags/{id}', tags: ['Tag'], operationId: 'showTag', description: 'Show a single tag', summary: 'Show tag', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -64,16 +64,16 @@ class TagController extends Controller
         return new TagResource($tag);
     }
 
-    #[OAT\Post(path: '/tags', tags: ['Tag'], operationId: 'saveTag', description: 'Create a new tag', summary: 'Create tag', parameters: [
+    #[OA\Operation\Post(path: '/tags', tags: ['Tag'], operationId: 'saveTag', description: 'Create a new tag', summary: 'Create tag', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\TagRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\TagRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 201, description: 'Successful response', headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string', format: 'uri-reference')),
+    #[OA\Response(response: 201, description: 'Successful response', headers: [
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string', format: 'uri-reference')),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
@@ -95,15 +95,15 @@ class TagController extends Controller
         return new Response(status: 201, headers: ['Location' => route('tags.show', $tag->id, false)]);
     }
 
-    #[OAT\Put(path: '/tags/{id}', tags: ['Tag'], operationId: 'updateTag', description: 'Update a single tag', summary: 'Update tag', parameters: [
+    #[OA\Operation\Put(path: '/tags/{id}', tags: ['Tag'], operationId: 'updateTag', description: 'Update a single tag', summary: 'Update tag', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\TagRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\TagRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     #[BAO\ValidationFailedResponse]
@@ -128,10 +128,10 @@ class TagController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Delete(path: '/tags/{id}', tags: ['Tag'], operationId: 'deleteTag', description: 'Delete a single tag', summary: 'Delete tag', parameters: [
+    #[OA\Operation\Delete(path: '/tags/{id}', tags: ['Tag'], operationId: 'deleteTag', description: 'Delete a single tag', summary: 'Delete tag', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function delete(Request $request, int $id): Response

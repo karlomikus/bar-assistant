@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Kami\Cocktail\External\ExportTypeEnum;
 use Kami\Cocktail\External\ForceUnitConvertEnum;
 
-#[OAT\Schema()]
+#[OA\Schema()]
 class ExportRequest
 {
-    #[OAT\Property()]
+    #[OA\Property()]
     public ExportTypeEnum $type;
 
-    #[OAT\Property()]
+    #[OA\Property()]
     public ForceUnitConvertEnum $units;
 
-    #[OAT\Property(property: 'bar_id')]
+    #[OA\Property(property: 'bar_id')]
     public int $barId;
 }

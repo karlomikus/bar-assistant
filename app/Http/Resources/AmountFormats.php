@@ -5,33 +5,33 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Http\Resources;
 
 use JsonSerializable;
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Kami\Cocktail\Models\CocktailIngredient;
 use Kami\Cocktail\Models\ValueObjects\UnitValueObject;
 use Kami\Cocktail\Models\ValueObjects\CocktailIngredientFormatter;
 
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'AmountFormats',
     description: 'Represents the amount of cocktail ingredient in different formats',
     properties: [
-        new OAT\Property('ml', type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
-            new OAT\Property('amount', type: 'number', format: 'float', example: 30),
-            new OAT\Property('amount_max', type: 'number', format: 'float', example: 60),
-            new OAT\Property('units', type: 'string', example: 'ml'),
-            new OAT\Property('full_text', type: 'string', example: '30-60 ml'),
-        ]),
-        new OAT\Property('oz', type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
-            new OAT\Property('amount', type: 'number', format: 'float', example: 1),
-            new OAT\Property('amount_max', type: 'number', format: 'float', example: 2),
-            new OAT\Property('units', type: 'string', example: 'oz'),
-            new OAT\Property('full_text', type: 'string', example: '1-2 oz'),
-        ]),
-        new OAT\Property('cl', type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
-            new OAT\Property('amount', type: 'number', format: 'float', example: 3),
-            new OAT\Property('amount_max', type: 'number', format: 'float', example: 6),
-            new OAT\Property('units', type: 'string', example: 'cl'),
-            new OAT\Property('full_text', type: 'string', example: '3-6 cl'),
-        ]),
+        new OA\Property(property: 'ml', schema: new OA\Schema(type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
+            new OA\Property(property: 'amount', schema: new OA\Schema(type: 'number', format: 'float', example: 30)),
+            new OA\Property(property: 'amount_max', schema: new OA\Schema(type: 'number', format: 'float', example: 60)),
+            new OA\Property(property: 'units', schema: new OA\Schema(type: 'string', example: 'ml')),
+            new OA\Property(property: 'full_text', schema: new OA\Schema(type: 'string', example: '30-60 ml')),
+        ])),
+        new OA\Property(property: 'oz', schema: new OA\Schema(type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
+            new OA\Property(property: 'amount', schema: new OA\Schema(type: 'number', format: 'float', example: 1)),
+            new OA\Property(property: 'amount_max', schema: new OA\Schema(type: 'number', format: 'float', example: 2)),
+            new OA\Property(property: 'units', schema: new OA\Schema(type: 'string', example: 'oz')),
+            new OA\Property(property: 'full_text', schema: new OA\Schema(type: 'string', example: '1-2 oz')),
+        ])),
+        new OA\Property(property: 'cl', schema: new OA\Schema(type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
+            new OA\Property(property: 'amount', schema: new OA\Schema(type: 'number', format: 'float', example: 3)),
+            new OA\Property(property: 'amount_max', schema: new OA\Schema(type: 'number', format: 'float', example: 6)),
+            new OA\Property(property: 'units', schema: new OA\Schema(type: 'string', example: 'cl')),
+            new OA\Property(property: 'full_text', schema: new OA\Schema(type: 'string', example: '3-6 cl')),
+        ])),
     ],
     required: ['ml', 'oz', 'cl']
 )]

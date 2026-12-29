@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\MemberInventory
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'MemberInventory',
     description: 'Represents a member-owned inventory',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1),
-        new OAT\Property(property: 'name', type: 'string', example: 'My Shelf'),
-        new OAT\Property(property: 'ingredient_count', type: 'integer', example: 24),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'My Shelf')),
+        new OA\Property(property: 'ingredient_count', schema: new OA\Schema(type: 'integer', example: 24)),
     ],
     required: ['id', 'name', 'ingredient_count', 'created_at']
 )]

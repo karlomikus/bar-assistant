@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\TasteDescriptor
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'TasteDescriptor',
     description: 'Taste descriptor resource',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'Taste descriptor ID'),
-        new OAT\Property(property: 'name', type: 'string', example: 'Smoky', description: 'Taste descriptor display name'),
-        new OAT\Property(property: 'group', type: 'string', example: 'family', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile'], description: 'Taxonomy group the descriptor belongs to'),
+        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1, description: 'Taste descriptor ID')),
+        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Smoky', description: 'Taste descriptor display name')),
+        new OA\Property(property: 'group', schema: new OA\Schema(type: 'string', example: 'family', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile'], description: 'Taxonomy group the descriptor belongs to')),
     ],
     required: ['id', 'name', 'group'],
 )]

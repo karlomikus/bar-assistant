@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Kami\Cocktail\Models\User;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Auth\Events\Verified;
@@ -27,16 +27,16 @@ use Kami\Cocktail\OpenAPI\Schemas\RegisterRequest as SchemaRegisterRequest;
 
 class AuthController extends Controller
 {
-    #[OAT\Post(path: '/auth/login', tags: ['Authentication'], operationId: 'authenticate', summary: 'Authenticate user', description: 'Authenticate user and get bearer token. Depending on server settings user might also require verified email.', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/auth/login', tags: ['Authentication'], operationId: 'authenticate', summary: 'Authenticate user', description: 'Authenticate user and get bearer token. Depending on server settings user might also require verified email.', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\LoginRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\LoginRequest::class),
         ]
     ), security: [])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(TokenResource::class),
     ])]
-    #[OAT\Response(response: 400, description: 'Unable to authenticate. Possible reasons: invalid credentials, unconfirmed account or disabled password login')]
+    #[OA\Response(response: 400, description: 'Unable to authenticate. Possible reasons: invalid credentials, unconfirmed account or disabled password login')]
     #[BAO\ValidationFailedResponse]
     #[BAO\RateLimitResponse]
     public function authenticate(LoginRequest $request): JsonResource
@@ -81,9 +81,9 @@ class AuthController extends Controller
         return new TokenResource($token);
     }
 
-    #[OAT\Post(path: '/auth/logout', tags: ['Authentication'], operationId: 'logout', description: 'Logout currently authenticated user. This will delete and disable bearer token.', summary: 'Logout')]
-    #[OAT\Response(response: 204, description: 'Successful response')]
-    #[OAT\Response(response: 401, description: 'Unauthenticated')]
+    #[OA\Operation\Post(path: '/auth/logout', tags: ['Authentication'], operationId: 'logout', description: 'Logout currently authenticated user. This will delete and disable bearer token.', summary: 'Logout')]
+    #[OA\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 401, description: 'Unauthenticated')]
     public function logout(Request $request): Response
     {
         $user = $request->user();
@@ -100,14 +100,14 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
-    #[OAT\Post(path: '/auth/register', tags: ['Authentication'], operationId: 'register', description: 'Register a new user account. If server has disabled registrations this will return 404 not found.', summary: 'Register', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/auth/register', tags: ['Authentication'], operationId: 'register', description: 'Register a new user account. If server has disabled registrations this will return 404 not found.', summary: 'Register', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\RegisterRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\RegisterRequest::class),
         ]
     ), security: [])]
     #[BAO\SuccessfulResponse(response: 201, headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
     ])]
     #[BAO\NotFoundResponse]
     #[BAO\ValidationFailedResponse]
@@ -125,15 +125,15 @@ class AuthController extends Controller
         return new Response(status: 201, headers: ['Location' => route('profile.show', [], false)]);
     }
 
-    #[OAT\Post(path: '/auth/forgot-password', tags: ['Authentication'], operationId: 'passwordForgot', description: 'Send a new password reset link to users email address.', summary: 'Request password reset', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/auth/forgot-password', tags: ['Authentication'], operationId: 'passwordForgot', description: 'Send a new password reset link to users email address.', summary: 'Request password reset', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', required: ['email'], properties: [
-                new OAT\Property(type: 'string', property: 'email', format: 'email', maxLength: 255, example: 'admin@example.com'),
+            new OA\MediaType\Json(type: 'object', required: ['email'], properties: [
+                new OA\Property(property: 'email', schema: new OA\Schema(type: 'string', format: 'email', maxLength: 255, example: 'admin@example.com')),
             ]),
         ]
     ), security: [])]
-    #[OAT\Response(response: 204, description: 'Password reset link sent')]
+    #[OA\Response(response: 204, description: 'Password reset link sent')]
     #[BAO\ValidationFailedResponse]
     #[BAO\RateLimitResponse]
     public function passwordForgot(ForgotPasswordRequest $request): Response
@@ -157,19 +157,19 @@ class AuthController extends Controller
         return response()->noContent();
     }
 
-    #[OAT\Post(path: '/auth/reset-password', tags: ['Authentication'], operationId: 'passwordReset', description: 'Reset user password with data from password reset request.', summary: 'Reset password', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/auth/reset-password', tags: ['Authentication'], operationId: 'passwordReset', description: 'Reset user password with data from password reset request.', summary: 'Reset password', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', required: ['token', 'email', 'password', 'password_confirmation'], properties: [
-                new OAT\Property(type: 'string', property: 'token', maxLength: 255, example: 'token-from-email'),
-                new OAT\Property(type: 'string', property: 'email', format: 'email', maxLength: 255, example: 'admin@example.com'),
-                new OAT\Property(type: 'string', property: 'password', format: 'password', example: 'password', minLength: 5, maxLength: 255),
-                new OAT\Property(type: 'string', property: 'password_confirmation', format: 'password', example: 'password', minLength: 5, maxLength: 255),
+            new OA\MediaType\Json(type: 'object', required: ['token', 'email', 'password', 'password_confirmation'], properties: [
+                new OA\Property(property: 'token', schema: new OA\Schema(type: 'string', maxLength: 255, example: 'token-from-email')),
+                new OA\Property(property: 'email', schema: new OA\Schema(type: 'string', format: 'email', maxLength: 255, example: 'admin@example.com')),
+                new OA\Property(property: 'password', schema: new OA\Schema(type: 'string', format: 'password', example: 'password', minLength: 5, maxLength: 255)),
+                new OA\Property(property: 'password_confirmation', schema: new OA\Schema(type: 'string', format: 'password', example: 'password', minLength: 5, maxLength: 255)),
             ]),
         ]
     ), security: [])]
-    #[OAT\Response(response: 204, description: 'Password succesfully reset')]
-    #[OAT\Response(response: 400, description: 'Unable to reset password')]
+    #[OA\Response(response: 204, description: 'Password succesfully reset')]
+    #[OA\Response(response: 400, description: 'Unable to reset password')]
     #[BAO\ValidationFailedResponse]
     public function passwordReset(ResetPasswordRequest $request): Response
     {
@@ -202,11 +202,11 @@ class AuthController extends Controller
         abort(400, is_string($status) ? $status : 'Unable to reset password');
     }
 
-    #[OAT\Get(path: '/auth/verify/{id}/{hash}', tags: ['Authentication'], operationId: 'confirmAccount', description: 'Verify user email. This will return 404 if email verifications is disabled.', summary: 'Confirm account', parameters: [
-        new OAT\Parameter(name: 'id', in: 'path', required: true, description: 'Database id of a user', schema: new OAT\Schema(type: 'integer')),
-        new OAT\Parameter(name: 'hash', in: 'path', required: true, description: 'Hash string sent to user email', schema: new OAT\Schema(type: 'string')),
+    #[OA\Operation\Get(path: '/auth/verify/{id}/{hash}', tags: ['Authentication'], operationId: 'confirmAccount', description: 'Verify user email. This will return 404 if email verifications is disabled.', summary: 'Confirm account', parameters: [
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id of a user', schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'hash', in: 'path', required: true, description: 'Hash string sent to user email', schema: new OA\Schema(type: 'string')),
     ], security: [])]
-    #[OAT\Response(response: 204, description: 'Account confirmed')]
+    #[OA\Response(response: 204, description: 'Account confirmed')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function confirmAccount(int $id, string $hash): Response

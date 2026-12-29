@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema()]
+#[OA\Schema()]
 class CalculatorBlockSettings
 {
-    #[OAT\Property()]
+    #[OA\Property()]
     public ?string $suffix = null;
-    #[OAT\Property()]
+    #[OA\Property()]
     public ?string $prefix = null;
-    #[OAT\Property(property: 'decimal_places')]
+    #[OA\Property(property: 'decimal_places')]
     public ?int $decimalPlaces = null;
 
     /**

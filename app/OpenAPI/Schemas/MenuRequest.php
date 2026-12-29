@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OAT;
 
-#[OAT\Schema(required: ['is_enabled', 'categories'])]
+#[OA\Schema(required: ['is_enabled', 'categories'])]
 class MenuRequest
 {
     /**
      * @param array<MenuCategoryRequest> $categories
      */
     public function __construct(
-        #[OAT\Property(property: 'is_enabled')]
+        #[OA\Property(property: 'is_enabled')]
         public bool $isEnabled = false,
-        #[OAT\Property(items: new OAT\Items(type: MenuCategoryRequest::class))]
+        #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(ref: MenuCategoryRequest::class)))]
         public array $categories = [],
     ) {
     }

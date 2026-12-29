@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
@@ -19,7 +19,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class PATController extends Controller
 {
-    #[OAT\Get(path: '/tokens', tags: ['Tokens'], operationId: 'listTokens', description: 'List all personal access tokens', summary: 'List tokens')]
+    #[OA\Operation\Get(path: '/tokens', tags: ['Tokens'], operationId: 'listTokens', description: 'List all personal access tokens', summary: 'List tokens')]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapItemsWithData(PATResource::class),
     ])]
@@ -39,13 +39,13 @@ class PATController extends Controller
         return PATResource::collection($tokens);
     }
 
-    #[OAT\Post(path: '/tokens', tags: ['Tokens'], operationId: 'saveToken', description: 'Create a new personal access token', summary: 'Create token', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/tokens', tags: ['Tokens'], operationId: 'saveToken', description: 'Create a new personal access token', summary: 'Create token', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\PersonalAccessTokenRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\PersonalAccessTokenRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 201, description: 'Successful response', content: [
+    #[OA\Response(response: 201, description: 'Successful response', content: [
         new BAO\WrapObjectWithData(TokenResource::class),
     ])]
     #[BAO\NotAuthorizedResponse]
@@ -78,10 +78,10 @@ class PATController extends Controller
         return new TokenResource($token);
     }
 
-    #[OAT\Delete(path: '/tokens/{id}', tags: ['Tokens'], operationId: 'deleteToken', description: 'Revoke a personal access token', summary: 'Revoke token', parameters: [
+    #[OA\Operation\Delete(path: '/tokens/{id}', tags: ['Tokens'], operationId: 'deleteToken', description: 'Revoke a personal access token', summary: 'Revoke token', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function delete(Request $request, int $id): Response

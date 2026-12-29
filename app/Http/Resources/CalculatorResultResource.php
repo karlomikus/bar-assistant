@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\ValueObjects\CalculatorResult
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'CalculatorResult',
     description: 'Represents the result of a calculator',
     properties: [
-        new OAT\Property(property: 'inputs', type: 'object', additionalProperties: new OAT\AdditionalProperties(type: 'string'), description: 'The inputs of the calculator'),
-        new OAT\Property(property: 'results', type: 'object', additionalProperties: new OAT\AdditionalProperties(type: 'string'), description: 'The results of the calculator'),
+        new OA\Property(property: 'inputs', schema: new OA\Schema(type: 'object', additionalProperties: new OA\Schema\AdditionalProperties(type: 'string'), description: 'The inputs of the calculator')),
+        new OA\Property(property: 'results', schema: new OA\Schema(type: 'object', additionalProperties: new OA\Schema\AdditionalProperties(type: 'string'), description: 'The results of the calculator')),
     ],
     required: ['inputs', 'results']
 )]

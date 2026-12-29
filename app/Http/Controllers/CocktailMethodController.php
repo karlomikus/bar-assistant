@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\CocktailMethod;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -19,10 +19,10 @@ use BarAssistant\Application\Cocktail\DTO\UpdateCocktailMethod;
 
 class CocktailMethodController extends Controller
 {
-    #[OAT\Get(path: '/cocktail-methods', tags: ['Cocktail method'], operationId: 'listCocktailMethods', description: 'Show a list of all cocktail methods in a bar', summary: 'List methods', parameters: [
+    #[OA\Operation\Get(path: '/cocktail-methods', tags: ['Cocktail method'], operationId: 'listCocktailMethods', description: 'Show a list of all cocktail methods in a bar', summary: 'List methods', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OAT\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes', explode: true, style: 'deepObject', schema: new OAT\Schema(type: 'object', properties: [
-            new OAT\Property(property: 'name', type: 'string'),
+        new OA\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes', explode: true, style: 'deepObject', schema: new OA\Schema(type: 'object', properties: [
+            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
         ])),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -36,7 +36,7 @@ class CocktailMethodController extends Controller
         return CocktailMethodResource::collection($methods);
     }
 
-    #[OAT\Get(path: '/cocktail-methods/{id}', tags: ['Cocktail method'], operationId: 'showCocktailMethod', description: 'Show a specific cocktail method', summary: 'Show method', parameters: [
+    #[OA\Operation\Get(path: '/cocktail-methods/{id}', tags: ['Cocktail method'], operationId: 'showCocktailMethod', description: 'Show a specific cocktail method', summary: 'Show method', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -56,16 +56,16 @@ class CocktailMethodController extends Controller
         return new CocktailMethodResource($method);
     }
 
-    #[OAT\Post(path: '/cocktail-methods', tags: ['Cocktail method'], operationId: 'saveCocktailMethod', description: 'Create a new cocktail method', summary: 'Create method', parameters: [
+    #[OA\Operation\Post(path: '/cocktail-methods', tags: ['Cocktail method'], operationId: 'saveCocktailMethod', description: 'Create a new cocktail method', summary: 'Create method', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\CocktailMethodRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\CocktailMethodRequest::class),
         ]
     ))]
     #[BAO\SuccessfulResponse(response: 201, headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string', format: 'uri-reference')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string', format: 'uri-reference')),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\ValidationFailedResponse]
@@ -88,12 +88,12 @@ class CocktailMethodController extends Controller
         return new Response(status: 201, headers: ['Location' => route('cocktail-methods.show', $methodResult->id, false)]);
     }
 
-    #[OAT\Put(path: '/cocktail-methods/{id}', tags: ['Cocktail method'], operationId: 'updateCocktailMethod', description: 'Update a specific cocktail method', summary: 'Update method', parameters: [
+    #[OA\Operation\Put(path: '/cocktail-methods/{id}', tags: ['Cocktail method'], operationId: 'updateCocktailMethod', description: 'Update a specific cocktail method', summary: 'Update method', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\CocktailMethodRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\CocktailMethodRequest::class),
         ]
     ))]
     #[BAO\SuccessfulResponse(response: 204)]
@@ -121,7 +121,7 @@ class CocktailMethodController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Delete(path: '/cocktail-methods/{id}', tags: ['Cocktail method'], operationId: 'deleteCocktailMethod', description: 'Delete a specific cocktail method', summary: 'Delete method', parameters: [
+    #[OA\Operation\Delete(path: '/cocktail-methods/{id}', tags: ['Cocktail method'], operationId: 'deleteCocktailMethod', description: 'Delete a specific cocktail method', summary: 'Delete method', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(response: 204)]

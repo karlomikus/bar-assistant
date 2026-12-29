@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Http\Controllers;
 
 use Throwable;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OAT;
 use Illuminate\Http\JsonResponse;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\Log;
@@ -16,7 +16,7 @@ use Kami\Cocktail\Http\Resources\UserSubscriptionResource;
 
 class SubscriptionController extends Controller
 {
-    #[OAT\Get(path: '/billing/subscription', tags: ['Billing'], operationId: 'showSubscription', description: 'Show a subscription status', summary: 'Show subscription')]
+    #[OA\Operation\Get(path: '/billing/subscription', tags: ['Billing'], operationId: 'showSubscription', description: 'Show a subscription status', summary: 'Show subscription')]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(UserSubscriptionResource::class),
     ])]
@@ -41,15 +41,15 @@ class SubscriptionController extends Controller
         return new UserSubscriptionResource($user);
     }
 
-    #[OAT\Post(path: '/billing/subscription', tags: ['Billing'], operationId: 'updateSubscription', description: 'Update user billing subscription', summary: 'Update subscription', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/billing/subscription', tags: ['Billing'], operationId: 'updateSubscription', description: 'Update user billing subscription', summary: 'Update subscription', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', required: ['type'], properties: [
-                new OAT\Property(property: 'type', type: 'string'),
+            new OA\MediaType\Json(type: 'object', required: ['type'], properties: [
+                new OA\Property(property: 'type', schema: new OA\Schema(type: 'string')),
             ]),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function updateSubscription(Request $request): JsonResponse

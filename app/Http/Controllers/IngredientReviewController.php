@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\Ingredient;
 use Kami\Cocktail\Models\IngredientReview;
@@ -29,7 +29,7 @@ class IngredientReviewController extends Controller
     ) {
     }
 
-    #[OAT\Get(path: '/ingredients/{id}/reviews', tags: ['Ingredient Reviews'], operationId: 'listIngredientReviews', description: 'List reviews for a single ingredient', summary: 'List ingredient reviews', parameters: [
+    #[OA\Operation\Get(path: '/ingredients/{id}/reviews', tags: ['Ingredient Reviews'], operationId: 'listIngredientReviews', description: 'List reviews for a single ingredient', summary: 'List ingredient reviews', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\PageParameter(),
         new BAO\Parameters\PerPageParameter(),
@@ -54,15 +54,15 @@ class IngredientReviewController extends Controller
         return IngredientReviewResource::collection($reviews);
     }
 
-    #[OAT\Post(path: '/ingredients/{id}/reviews', tags: ['Ingredient Reviews'], operationId: 'saveIngredientReview', description: 'Create a review for a single ingredient', summary: 'Create ingredient review', parameters: [
+    #[OA\Operation\Post(path: '/ingredients/{id}/reviews', tags: ['Ingredient Reviews'], operationId: 'saveIngredientReview', description: 'Create a review for a single ingredient', summary: 'Create ingredient review', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\IngredientReviewRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\IngredientReviewRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 201, description: 'Successful response')]
+    #[OA\Response(response: 201, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function store(IngredientReviewRequest $request, int $id): Response
@@ -92,13 +92,13 @@ class IngredientReviewController extends Controller
         return new Response(null, 201);
     }
 
-    #[OAT\Put(path: '/ingredients/{id}/reviews/{reviewId}', tags: ['Ingredient Reviews'], operationId: 'updateIngredientReview', description: 'Update a review for a single ingredient', summary: 'Update ingredient review', parameters: [
+    #[OA\Operation\Put(path: '/ingredients/{id}/reviews/{reviewId}', tags: ['Ingredient Reviews'], operationId: 'updateIngredientReview', description: 'Update a review for a single ingredient', summary: 'Update ingredient review', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-        new OAT\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: new OAT\Schema(type: 'integer')),
-    ], requestBody: new OAT\RequestBody(
+        new OA\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: new OA\Schema(type: 'integer')),
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\IngredientReviewRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\IngredientReviewRequest::class),
         ]
     ))]
     #[BAO\SuccessfulResponse(content: [
@@ -130,11 +130,11 @@ class IngredientReviewController extends Controller
         return new IngredientReviewResource($updated);
     }
 
-    #[OAT\Delete(path: '/ingredients/{id}/reviews/{reviewId}', tags: ['Ingredient Reviews'], operationId: 'deleteIngredientReview', description: 'Delete a review for a single ingredient', summary: 'Delete ingredient review', parameters: [
+    #[OA\Operation\Delete(path: '/ingredients/{id}/reviews/{reviewId}', tags: ['Ingredient Reviews'], operationId: 'deleteIngredientReview', description: 'Delete a review for a single ingredient', summary: 'Delete ingredient review', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-        new OAT\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: new OAT\Schema(type: 'integer')),
+        new OA\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: new OA\Schema(type: 'integer')),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function destroy(Request $request, int $id, int $reviewId): Response

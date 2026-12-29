@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Services\Auth;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(type: 'string')]
+#[OA\Schema(type: 'string')]
 /**
  * Provides a list of supported SSO providers.
  */

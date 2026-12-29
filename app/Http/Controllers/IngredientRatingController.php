@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\Ingredient;
 use BarAssistant\Domain\Rating\RateableType;
@@ -17,17 +17,17 @@ use BarAssistant\Application\Exception\EntityNotFoundException;
 
 class IngredientRatingController extends Controller
 {
-    #[OAT\Post(path: '/ingredients/{id}/ratings', tags: ['Ingredient Ratings'], operationId: 'rateIngredient', description: 'Rate a single ingredient', summary: 'Rate ingredient', parameters: [
+    #[OA\Operation\Post(path: '/ingredients/{id}/ratings', tags: ['Ingredient Ratings'], operationId: 'rateIngredient', description: 'Rate a single ingredient', summary: 'Rate ingredient', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', properties: [
-                new OAT\Property(property: 'rating', type: 'number', description: 'Rating value on a 0.5 step (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0)'),
+            new OA\MediaType\Json(type: 'object', properties: [
+                new OA\Property(property: 'rating', schema: new OA\Schema(type: 'number', description: 'Rating value on a 0.5 step (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0)')),
             ]),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotFoundResponse]
     #[BAO\NotAuthorizedResponse]
     public function rate(RatingService $ratingService, RatingRequest $request, int $id): Response
@@ -53,10 +53,10 @@ class IngredientRatingController extends Controller
         return new Response(null, 204);
     }
 
-    #[OAT\Delete(path: '/ingredients/{id}/ratings', tags: ['Ingredient Ratings'], operationId: 'deleteIngredientRating', description: 'Delete current user ingredient rating', summary: 'Delete ingredient rating', parameters: [
+    #[OA\Operation\Delete(path: '/ingredients/{id}/ratings', tags: ['Ingredient Ratings'], operationId: 'deleteIngredientRating', description: 'Delete current user ingredient rating', summary: 'Delete ingredient rating', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function unrate(RatingService $ratingService, Request $request, int $id): Response

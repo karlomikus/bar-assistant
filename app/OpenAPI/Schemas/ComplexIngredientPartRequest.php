@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['ingredient_id', 'amount', 'units'])]
+#[OA\Schema(required: ['ingredient_id', 'amount', 'units'])]
 readonly class ComplexIngredientPartRequest
 {
     public function __construct(
-        #[OAT\Property(property: 'ingredient_id', example: 1)]
+        #[OA\Property(property: 'ingredient_id', schema: new OA\Schema(example: 1))]
         public int $ingredientId,
-        #[OAT\Property(example: 200.0)]
+        #[OA\Property(schema: new OA\Schema(example: 200.0))]
         public float $amount,
-        #[OAT\Property(property: 'amount_max', example: null, nullable: true)]
+        #[OA\Property(property: 'amount_max', schema: new OA\Schema(example: null, nullable: true))]
         public ?float $amountMax = null,
-        #[OAT\Property(example: 'ml')]
+        #[OA\Property(schema: new OA\Schema(example: 'ml'))]
         public string $units = 'unit',
-        #[OAT\Property(example: 'freshly squeezed', nullable: true)]
+        #[OA\Property(schema: new OA\Schema(example: 'freshly squeezed', nullable: true))]
         public ?string $note = null,
     ) {
     }

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['content'])]
+#[OA\Schema(required: ['content'])]
 class ReviewRequest
 {
-    #[OAT\Property(type: 'string', maxLength: 5000, example: 'A great cocktail, well balanced.')]
+    #[OA\Property(schema: new OA\Schema(type: 'string', maxLength: 5000, example: 'A great cocktail, well balanced.'))]
     public string $content;
 }

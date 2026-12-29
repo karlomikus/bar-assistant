@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
+use OpenApi\Spec as OA;
 use UnexpectedValueException;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\Http\Requests\UpdateUserRequest;
 
-#[OAT\Schema(required: ['name', 'email'])]
+#[OA\Schema(required: ['name', 'email'])]
 class ProfileRequest
 {
     public function __construct(
-        #[OAT\Property(type: 'string', maxLength: 255, example: 'Bar Tender')]
+        #[OA\Property(schema: new OA\Schema(type: 'string', maxLength: 255, example: 'Bar Tender'))]
         public string $name,
-        #[OAT\Property(type: 'string', format: 'email', maxLength: 255, example: 'new@email.com')]
+        #[OA\Property(schema: new OA\Schema(type: 'string', format: 'email', maxLength: 255, example: 'new@email.com'))]
         public string $email,
-        #[OAT\Property()]
+        #[OA\Property()]
         public ?ProfileSettings $settings = null,
     ) {
     }

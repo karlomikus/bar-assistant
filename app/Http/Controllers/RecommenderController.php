@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\Cocktail;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -15,7 +15,7 @@ use BarAssistant\Application\Recommendation\DTO\GetRecommendationsRequest;
 
 class RecommenderController extends Controller
 {
-    #[OAT\Get(path: '/recommender/cocktails', tags: ['Recommender'], operationId: 'recommendCocktails', description: 'Recommends cocktails based on bar member favorites.', summary: 'Recommend cocktails', parameters: [
+    #[OA\Operation\Get(path: '/recommender/cocktails', tags: ['Recommender'], operationId: 'recommendCocktails', description: 'Recommends cocktails based on bar member favorites.', summary: 'Recommend cocktails', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [

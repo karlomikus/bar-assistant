@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Kami\Cocktail\Models\User;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -27,7 +27,7 @@ use BarAssistant\Application\Exception\EntityNotFoundException;
 
 class ProfileController extends Controller
 {
-    #[OAT\Get(path: '/profile', tags: ['Profile'], operationId: 'showProfile', description: 'Show current user profile information', summary: 'Show profile')]
+    #[OA\Operation\Get(path: '/profile', tags: ['Profile'], operationId: 'showProfile', description: 'Show current user profile information', summary: 'Show profile')]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(ProfileResource::class),
     ])]
@@ -43,10 +43,10 @@ class ProfileController extends Controller
         return new ProfileResource($user);
     }
 
-    #[OAT\Post(path: '/profile', tags: ['Profile'], operationId: 'updateProfile', description: 'Update user profile', summary: 'Update profile', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/profile', tags: ['Profile'], operationId: 'updateProfile', description: 'Update user profile', summary: 'Update profile', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\ProfileRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\ProfileRequest::class),
         ]
     ))]
     #[BAO\SuccessfulResponse(response: 204)]
@@ -85,10 +85,10 @@ class ProfileController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Post(path: '/profile/change-password', tags: ['Profile'], operationId: 'changePassword', description: 'Change user password', summary: 'Change password', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/profile/change-password', tags: ['Profile'], operationId: 'changePassword', description: 'Change user password', summary: 'Change password', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\ChangePasswordRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\ChangePasswordRequest::class),
         ]
     ))]
     #[BAO\SuccessfulResponse(response: 204)]
@@ -118,8 +118,8 @@ class ProfileController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Delete(path: '/profile/sso/{provider}', tags: ['Profile'], operationId: 'deleteSSO', description: 'Delete user\'s SSO provider', summary: 'Delete SSO provider', parameters: [
-        new OAT\Parameter(name: 'provider', in: 'path', required: true, description: 'Provider ID', schema: new OAT\Schema(ref: OauthProvider::class)),
+    #[OA\Operation\Delete(path: '/profile/sso/{provider}', tags: ['Profile'], operationId: 'deleteSSO', description: 'Delete user\'s SSO provider', summary: 'Delete SSO provider', parameters: [
+        new OA\Parameter(name: 'provider', in: 'path', required: true, description: 'Provider ID', schema: new OA\Schema(ref: OauthProvider::class)),
     ])]
     #[BAO\SuccessfulResponse(response: 204)]
     #[BAO\NotAuthorizedResponse]
@@ -136,7 +136,7 @@ class ProfileController extends Controller
         return new Response(null, 204);
     }
 
-    #[OAT\Delete(path: '/profile', tags: ['Profile'], operationId: 'deleteProfile', description: 'Delete your profile and account', summary: 'Delete profile')]
+    #[OA\Operation\Delete(path: '/profile', tags: ['Profile'], operationId: 'deleteProfile', description: 'Delete your profile and account', summary: 'Delete profile')]
     #[BAO\SuccessfulResponse(response: 204)]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
