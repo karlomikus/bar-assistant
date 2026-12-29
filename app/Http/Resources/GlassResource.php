@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Http\Resources;
 
 use OpenApi\Attributes as OAT;
+use Kami\Cocktail\Knowledge\Catalog;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Kami\Cocktail\OpenAPI\Schemas\GearTranslation;
 
 /**
  * @mixin \Kami\Cocktail\Models\Glass
@@ -14,6 +16,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'Glass',
     description: 'Represents glassware',
     properties: [
+        new OAT\Property(property: 'zh', type: GearTranslation::class, nullable: true),
         new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'The ID of the glassware'),
         new OAT\Property(property: 'name', type: 'string', example: 'Lowball', description: 'The name of the glassware'),
         new OAT\Property(property: 'description', type: 'string', nullable: true, example: 'Glass for smaller cocktails', description: 'The description of the glassware'),
@@ -36,6 +39,7 @@ class GlassResource extends JsonResource
     public function toArray($request)
     {
         return [
+            'zh' => resolve(Catalog::class)->gear('glasses', $this->name),
             'id' => $this->id,
             'name' => $this->name,
             'description' => $this->description,

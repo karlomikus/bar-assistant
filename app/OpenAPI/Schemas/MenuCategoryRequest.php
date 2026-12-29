@@ -19,7 +19,7 @@ class MenuCategoryRequest
         public string $name,
         #[OAT\Property(items: new OAT\Items(type: MenuItemRequest::class))]
         public array $items = [],
-        #[OAT\Property()]
+        #[OAT\Property(property: 'is_enabled')]
         public bool $isEnabled = true,
     ) {
     }

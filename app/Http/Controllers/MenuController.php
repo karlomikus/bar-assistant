@@ -56,9 +56,7 @@ class MenuController extends Controller
             new OAT\JsonContent(ref: BAO\Schemas\MenuRequest::class),
         ]
     ))]
-    #[BAO\SuccessfulResponse(content: [
-        new BAO\WrapObjectWithData(MenuResource::class),
-    ])]
+    #[BAO\SuccessfulResponse(response: 204)]
     #[BAO\NotAuthorizedResponse]
     public function update(MenuService $service, MenuRequest $request): Response
     {

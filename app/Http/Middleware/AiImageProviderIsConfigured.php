@@ -18,12 +18,12 @@ class AiImageProviderIsConfigured
     {
         $provider = AiProviders::images();
         if ($provider === null) {
-            abort(400, 'Image AI provider not configured or not supported');
+            abort(400, __('Image AI provider not configured or not supported'));
         }
 
         if (!AiProviders::supports(AiProviders::FEATURE_IMAGES, $provider)) {
             abort(400, sprintf(
-                'AI provider "%s" does not support image generation. Supported providers: %s.',
+                __('AI provider "%s" does not support image generation. Supported providers: %s.'),
                 $provider,
                 implode(', ', AiProviders::supported(AiProviders::FEATURE_IMAGES))
             ));

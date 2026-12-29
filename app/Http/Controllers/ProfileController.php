@@ -128,7 +128,7 @@ class ProfileController extends Controller
     {
         $validProvider = OauthProvider::tryFrom($provider);
         if ($validProvider === null) {
-            abort(404, 'Unsupported provider');
+            abort(404, __('Unsupported provider'));
         }
 
         $this->authenticatedUser($request)->oauthCredentials()->where('provider', $validProvider->value)->delete();

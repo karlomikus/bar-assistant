@@ -6,6 +6,7 @@ namespace Tests\Unit\Services\Image;
 
 use Tests\TestCase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 use Kami\Cocktail\Services\Image\ImageResolver;
 
@@ -36,10 +37,15 @@ class ImageResolverTest extends TestCase
     public function test_resolves_url_image_contents_and_cleans_up_temporary_files(): void
     {
         $temporaryFilesBefore = $this->temporaryImageFiles();
+        $content = $this->getFakeImageContent('png');
+        $url = 'https://93.184.216.34/recipe-details.png';
+        Http::preventStrayRequests();
+        Http::fake([$url => Http::response($content, 200, ['Content-Type' => 'image/png'])]);
 
-        $resolvedSource = new ImageResolver()->resolveImageSource('https://barassistant.app/public/img/recipe-details.png');
+        $resolvedSource = new ImageResolver()->resolveImageSource($url);
 
-        $this->assertNotNull($resolvedSource);
+        $this->assertSame($content, $resolvedSource);
+        Http::assertSentCount(1);
         $this->assertSame($temporaryFilesBefore, $this->temporaryImageFiles());
     }
 

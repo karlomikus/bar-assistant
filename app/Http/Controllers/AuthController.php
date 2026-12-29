@@ -50,7 +50,7 @@ class AuthController extends Controller
             Log::warning('User tried to login with password, but password login is disabled', [
                 'email' => $email,
             ]);
-            abort(400, 'Password login is disabled.');
+            abort(400, __('Password login is disabled.'));
         }
 
         if (config('bar-assistant.mail_require_confirmation') === true) {
@@ -66,10 +66,10 @@ class AuthController extends Controller
             ]);
 
             if (config('bar-assistant.mail_require_confirmation') === true) {
-                abort(400, 'Unable to authenticate. Make sure you have confirmed your account and your login credentials are correct.');
+                abort(400, __('Unable to authenticate. Make sure you have confirmed your account and your login credentials are correct.'));
             }
 
-            abort(400, 'Unable to authenticate. Check your login credentials and try again.');
+            abort(400, __('Unable to authenticate. Check your login credentials and try again.'));
         }
 
         $tokenName = $validated['token_name'] ?? $request->userAgent() ?? 'Unknown device';
@@ -115,7 +115,7 @@ class AuthController extends Controller
     public function register(RegisterUserService $registerService, RegisterRequest $req): Response
     {
         if (config('bar-assistant.allow_registration') === false) {
-            abort(404, 'Registrations are disabled.');
+            abort(404, __('Registrations are disabled.'));
         }
 
         $registerService->register(
@@ -199,7 +199,7 @@ class AuthController extends Controller
             return response()->noContent();
         }
 
-        abort(400, is_string($status) ? $status : 'Unable to reset password');
+        abort(400, is_string($status) ? __($status) : __('Unable to reset password'));
     }
 
     #[OAT\Get(path: '/auth/verify/{id}/{hash}', tags: ['Authentication'], operationId: 'confirmAccount', description: 'Verify user email. This will return 404 if email verifications is disabled.', summary: 'Confirm account', parameters: [

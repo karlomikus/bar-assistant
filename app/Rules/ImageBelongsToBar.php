@@ -23,7 +23,7 @@ final readonly class ImageBelongsToBar implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (!is_int($value) && !(is_string($value) && ctype_digit($value))) {
-            $fail('One or more of the selected images do not belong to the specified bar');
+            $fail(__('One or more of the selected images do not belong to the specified bar'));
 
             return;
         }
@@ -32,14 +32,14 @@ final readonly class ImageBelongsToBar implements ValidationRule
         $image = Image::with('imageable')->find($imageId);
 
         if ($image === null) {
-            $fail('One or more of the selected images do not belong to the specified bar');
+            $fail(__('One or more of the selected images do not belong to the specified bar'));
 
             return;
         }
 
         if ($image->imageable_id === null) {
             if ($image->created_user_id !== $this->userId) {
-                $fail('One or more of the selected images do not belong to the specified bar');
+                $fail(__('One or more of the selected images do not belong to the specified bar'));
             }
 
             return;
@@ -50,7 +50,7 @@ final readonly class ImageBelongsToBar implements ValidationRule
             : $image->imageable?->bar_id;
 
         if ($imageBarId !== $this->barId) {
-            $fail('One or more of the selected images do not belong to the specified bar');
+            $fail(__('One or more of the selected images do not belong to the specified bar'));
         }
     }
 }

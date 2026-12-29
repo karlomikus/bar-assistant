@@ -38,7 +38,7 @@ class RatingRequest extends FormRequest
                     }
 
                     if (fmod((float) $value * 2, 1.0) !== 0.0) {
-                        $fail('The rating field must be on a 0.5 step.');
+                        $fail(__('The rating field must be on a 0.5 step.'));
                     }
                 },
             ],

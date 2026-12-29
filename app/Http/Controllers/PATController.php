@@ -59,7 +59,9 @@ class PATController extends Controller
 
         $abilities = array_filter($request->input('abilities', []), fn ($inputAbility) => AbilityEnum::tryFrom($inputAbility) !== null);
         if (count($abilities) === 0) {
-            abort(400, 'Unsupported abilities given, valid abilties include: ' . implode(', ', array_map(fn (AbilityEnum $ability) => $ability->value, AbilityEnum::cases())));
+            abort(400, __('Unsupported abilities given, valid abilties include: :abilities', [
+                'abilities' => implode(', ', array_map(fn (AbilityEnum $ability) => $ability->value, AbilityEnum::cases())),
+            ]));
         }
 
         $tokenName = $request->input('name', 'user_generated');

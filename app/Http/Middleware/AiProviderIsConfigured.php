@@ -18,12 +18,12 @@ class AiProviderIsConfigured
     {
         $provider = AiProviders::text();
         if ($provider === null) {
-            abort(400, 'AI provider not configured or not supported');
+            abort(400, __('AI provider not configured or not supported'));
         }
 
         if (!AiProviders::supports(AiProviders::FEATURE_TEXT, $provider)) {
             abort(400, sprintf(
-                'AI provider "%s" does not support text generation. Supported providers: %s.',
+                __('AI provider "%s" does not support text generation. Supported providers: %s.'),
                 $provider,
                 implode(', ', AiProviders::supported(AiProviders::FEATURE_TEXT))
             ));

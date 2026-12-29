@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Models;
 
 use Illuminate\Support\Str;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasAuthors;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -79,12 +80,11 @@ class Glass extends BaseModel implements IsExternalized
     #[\Override]
     public function delete(): bool
     {
-        if (!empty(config('scout.driver'))) {
-            $this->cocktails->each(fn ($cocktail) => $cocktail->searchable());
-        }
-
+        $ids = $this->cocktails()->pluck('id');
         $this->deleteImages();
+        $deleted = parent::delete();
+        resolve(KnowledgeSync::class)->refreshIds($this->bar_id, $ids);
 
-        return parent::delete();
+        return $deleted;
     }
 }

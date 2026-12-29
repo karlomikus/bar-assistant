@@ -74,11 +74,11 @@ class GenerateController extends Controller
         } catch (\Throwable $e) {
             Log::error("[LLM] completeIngredient: Structured response error", [$e->getMessage()]);
 
-            abort(400, 'Failed to parse the ingredient information.');
+            abort(400, __('Failed to parse the ingredient information.'));
         }
 
         if (!$response instanceof StructuredAgentResponse) {
-            abort(400, 'Provider did not return a structured response.');
+            abort(400, __('Provider did not return a structured response.'));
         }
 
         return new GeneratedIngredientResource($response['cocktail_ingredient'] ?? []);
@@ -111,10 +111,7 @@ class GenerateController extends Controller
 
         $ingredient = Ingredient::query()
             ->where('bar_id', bar()->id)
-            ->where(function ($query) use ($ingredientId) {
-                $query->where('slug', $ingredientId)
-                    ->orWhere('id', $ingredientId);
-            })
+            ->byIdOrSlug($ingredientId)
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $ingredient)) {
@@ -140,7 +137,7 @@ class GenerateController extends Controller
         } catch (\Throwable $e) {
             Log::error("[LLM] completeIngredientTasteDescriptors: Classification error", [$e->getMessage()]);
 
-            abort(400, 'Failed to classify the ingredient taste descriptors.');
+            abort(400, __('Failed to classify the ingredient taste descriptors.'));
         }
 
         return new GeneratedIngredientTasteDescriptorsResource([
@@ -174,10 +171,7 @@ class GenerateController extends Controller
         $cocktailId = $request->string('cocktail_id')->toString();
         $cocktail = Cocktail::query()
             ->where('bar_id', bar()->id)
-            ->where(function ($query) use ($cocktailId) {
-                $query->where('slug', $cocktailId)
-                    ->orWhere('id', $cocktailId);
-            })
+            ->byIdOrSlug($cocktailId)
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $cocktail)) {
@@ -212,11 +206,11 @@ class GenerateController extends Controller
         } catch (\Throwable $e) {
             Log::error("[LLM] completeCocktailTags: Structured response error", [$e->getMessage()]);
 
-            abort(400, 'Failed to parse the cocktail tags.');
+            abort(400, __('Failed to parse the cocktail tags.'));
         }
 
         if (!$response instanceof StructuredAgentResponse) {
-            abort(400, 'Provider did not return a structured response.');
+            abort(400, __('Provider did not return a structured response.'));
         }
 
         // The model answers in lowercase, so use the bar's spelling for tags that already exist
@@ -276,11 +270,11 @@ class GenerateController extends Controller
         } catch (\Throwable $e) {
             Log::error("[LLM] cocktailRecipeFromText: Structured response error", [$e->getMessage()]);
 
-            abort(400, 'Failed to parse the cocktail recipe. Please ensure the input is clear and try again.');
+            abort(400, __('Failed to parse the cocktail recipe. Please ensure the input is clear and try again.'));
         }
 
         if (!$response instanceof StructuredAgentResponse) {
-            abort(400, 'Provider did not return a structured response.');
+            abort(400, __('Provider did not return a structured response.'));
         }
 
         $recipe = $response->toArray();
@@ -318,10 +312,7 @@ class GenerateController extends Controller
 
         $cocktail = Cocktail::query()
             ->where('bar_id', bar()->id)
-            ->where(function ($query) use ($cocktailId) {
-                $query->where('slug', $cocktailId)
-                    ->orWhere('id', $cocktailId);
-            })
+            ->byIdOrSlug($cocktailId)
             ->with('glass')
             ->firstOrFail();
 
@@ -371,10 +362,7 @@ class GenerateController extends Controller
 
         $ingredient = Ingredient::query()
             ->where('bar_id', bar()->id)
-            ->where(function ($query) use ($ingredientId) {
-                $query->where('slug', $ingredientId)
-                    ->orWhere('id', $ingredientId);
-            })
+            ->byIdOrSlug($ingredientId)
             ->firstOrFail();
 
         if ($request->user()->cannot('edit', $ingredient)) {
@@ -428,7 +416,7 @@ class GenerateController extends Controller
             } catch (\Throwable $e) {
                 Log::error("[LLM] shelfFromPhoto: Image processing error", [$e->getMessage()]);
 
-                abort(400, 'Failed to process the uploaded image.');
+                abort(400, __('Failed to process the uploaded image.'));
             }
         }
 
@@ -443,11 +431,11 @@ class GenerateController extends Controller
         } catch (\Throwable $e) {
             Log::error("[LLM] shelfFromPhoto: Structured response error", [$e->getMessage()]);
 
-            abort(400, 'Failed to analyze the shelf photo.');
+            abort(400, __('Failed to analyze the shelf photo.'));
         }
 
         if (!$response instanceof StructuredAgentResponse) {
-            abort(400, 'Provider did not return a structured response.');
+            abort(400, __('Provider did not return a structured response.'));
         }
 
         $identifiedNames = [];

@@ -8,9 +8,11 @@ use Throwable;
 use Kami\Cocktail\Models\User;
 use Kami\Cocktail\Models\Cocktail;
 use Illuminate\Support\Facades\Log;
+use Kami\Cocktail\Models\Ingredient;
 use Kami\Cocktail\External\Model\Schema;
 use Kami\Cocktail\Models\CocktailMethod;
 use Illuminate\Support\Facades\Validator;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use BarAssistant\Application\Image\ImageService;
 use BarAssistant\Application\Matcher\GlassMatcher;
 use BarAssistant\Application\Image\DTO\CreateImage;
@@ -97,27 +99,33 @@ final readonly class FromSchema
             $dilution = CocktailMethod::find($methodId)->dilution_percentage ?? 0.0;
         }
 
+        // Schema v4 carries ingredient names but no bottle strengths. Only
+        // labels already known to the receiving bar can supply that information.
+        $strengths = Ingredient::where('bar_id', $barId)->pluck('strength', 'id');
+        $resolveIngredient = function (string $name) use ($barId, $userId, $strengths): int {
+            $id = $this->ingredientMatcher->matchOrCreateByName(new IngredientMatchRequest(
+                barId: $barId,
+                userId: $userId,
+                ingredientName: $name,
+            ));
+            if (!$strengths->has($id)) {
+                $ingredient = Ingredient::where('bar_id', $barId)->findOrFail($id);
+                $ingredient->knowledge_overrides = ['zh' => ['strength_unverified' => true]];
+                resolve(KnowledgeSync::class)->ingredientAndRecipes($ingredient);
+                $strengths->put($id, $ingredient->strength);
+            }
+            return $id;
+        };
+
         $ingredients = [];
         $sort = 1;
         foreach ($schema->cocktail->ingredients as $scrapedIngredient) {
-            $ingredientId = $this->ingredientMatcher->matchOrCreateByName(
-                new IngredientMatchRequest(
-                    barId: $barId,
-                    userId: $userId,
-                    ingredientName: $scrapedIngredient->ingredient->name,
-                ),
-            );
+            $ingredientId = $resolveIngredient($scrapedIngredient->ingredient->name);
 
             $substitutes = [];
             foreach ($scrapedIngredient->substitutes as $substitute) {
                 $substitutes[] = new CocktailIngredientSubstitute(
-                    ingredientId: $this->ingredientMatcher->matchOrCreateByName(
-                        new IngredientMatchRequest(
-                            barId: $barId,
-                            userId: $userId,
-                            ingredientName: $substitute->ingredient->name,
-                        )
-                    ),
+                    ingredientId: $resolveIngredient($substitute->ingredient->name),
                     amount: $substitute->amount->amountMin,
                     units: $substitute->amount->units->value,
                     amountMax: $substitute->amount->amountMax,
@@ -126,7 +134,7 @@ final readonly class FromSchema
 
             $ingredients[] = new CocktailIngredient(
                 ingredientId: $ingredientId,
-                strength: 0.0, // TODO: Implement strength mapping
+                strength: (float) $strengths->get($ingredientId),
                 amount: $scrapedIngredient->amount->amountMin,
                 units: $scrapedIngredient->amount->units->value,
                 sort: $sort,

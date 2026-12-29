@@ -18,7 +18,7 @@ class SubscriptionChanged extends Mailable
      */
     public function __construct(public readonly string $changeType)
     {
-        //
+        $this->locale(app()->getLocale());
     }
 
     /**
@@ -27,7 +27,7 @@ class SubscriptionChanged extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Subscription changed',
+            subject: __('Subscription changed'),
         );
     }
 

@@ -6,12 +6,12 @@ namespace Kami\Cocktail\Models;
 
 use Illuminate\Support\Str;
 use Laravel\Scout\Searchable;
-use Spatie\Sluggable\HasSlug;
-use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Collection;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasRating;
 use Kami\Cocktail\Models\Concerns\HasAuthors;
+use Kami\Cocktail\Models\Concerns\HasBarSlug;
 use Kami\Cocktail\Models\Concerns\IsExternalized;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Kami\Cocktail\Models\Concerns\HasBarAwareScope;
@@ -22,6 +22,7 @@ use Kami\Cocktail\Models\Relations\HasManyDescendants;
 use Kami\Cocktail\Models\ValueObjects\UnitValueObject;
 use Kami\Cocktail\Models\ValueObjects\MaterializedPath;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 
 #[\Illuminate\Database\Eloquent\Attributes\Fillable([
@@ -40,17 +41,16 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
     use HasFactory;
     use Searchable;
     use HasImages;
-    use HasSlug;
+    use HasBarSlug;
     use HasRating;
     use HasBarAwareScope;
     use HasAuthors;
 
-    /**
-     * @return array{strength: 'float', sugar_g_per_ml: 'float', acidity: 'float'}
-     */
     protected function casts(): array
     {
         return [
+            'zh' => 'array',
+            'knowledge_overrides' => 'array',
             'strength' => 'float',
             'sugar_g_per_ml' => 'float',
             'acidity' => 'float',
@@ -62,16 +62,9 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         return 'ingredients/' . $this->bar_id . '/';
     }
 
-    public function getSlugOptions(): SlugOptions
-    {
-        return SlugOptions::create()
-            ->generateSlugsFrom(['name', 'bar_id'])
-            ->saveSlugsTo('slug');
-    }
-
     public function getExternalId(): string
     {
-        return Str::slug($this->name) . '_' . $this->id;
+        return (Str::slug($this->name) ?: 'ingredient') . '_' . $this->id;
     }
 
     /**
@@ -148,6 +141,12 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         return $this->hasMany(CocktailIngredientSubstitute::class);
     }
 
+    /** @return HasManyThrough<CocktailIngredientSubstitute, CocktailIngredient, $this> */
+    public function substituteOptions(): HasManyThrough
+    {
+        return $this->hasManyThrough(CocktailIngredientSubstitute::class, CocktailIngredient::class);
+    }
+
     /**
      * @return HasMany<ComplexIngredient, $this>
      */
@@ -200,14 +199,6 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         ];
     }
 
-    /**
-     * @return Collection<int, Cocktail>
-     */
-    public function cocktailsAsSubstituteIngredient(): Collection
-    {
-        return $this->cocktailIngredientSubstitutes->pluck('cocktailIngredient.cocktail');
-    }
-
     public function barHasInShelf(): bool
     {
         if (isset($this->in_bar_shelf)) {
@@ -237,7 +228,7 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
     }
 
     /**
-     * Return all ingredinets that use this ingredient as a substitute
+     * Return all ingredients that use this ingredient as a substitute
      *
      * @return Collection<int, Ingredient>
      */
@@ -253,7 +244,7 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
      */
     public function getCanBeSubstitutedWithIngredients(): Collection
     {
-        return Ingredient::query()->substitutableFor($this->id)->get();
+        return $this->substituteOptions->pluck('ingredient')->unique('id')->sortBy('name')->values();
     }
 
     /**
@@ -279,10 +270,13 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
     #[\Override]
     public function delete(): ?bool
     {
+        $ids = $this->cocktails()->pluck('cocktails.id');
         $this->deleteImages();
         $this->deleteRatings();
+        $deleted = parent::delete();
+        resolve(KnowledgeSync::class)->refreshIds($this->bar_id, $ids);
 
-        return parent::delete();
+        return $deleted;
     }
 
     /**
@@ -301,6 +295,18 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
     {
         return [
             'id' => $this->id,
+            'catalog_id' => $this->catalog_id,
+            'zh' => $this->getChineseSummary(),
+            'name_zh' => $this->zh['name'] ?? null,
+            'strength' => $this->strength,
+            'color' => $this->color,
+            // Meilisearch ranks each alias as a separate field. A single array pushes
+            // exact aliases behind longer product names before the first page is returned.
+            // The client still receives the original list in zh.aliases.
+            'aliases' => (object) ($this->zh['aliases'] ?? []),
+            'search_terms' => $this->search_terms,
+            'origin' => $this->origin,
+            'flavors' => $this->zh['flavor'] ?? [],
             'slug' => $this->slug,
             'name' => $this->name,
             'image_url' => $this->getMainImageUrl(),
@@ -309,6 +315,13 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
             'bar_id' => $this->bar_id,
             'units' => $this->getDefaultUnits()?->value,
         ];
+    }
+
+    /** @return array<string,mixed>|null */
+    public function getChineseSummary(): ?array
+    {
+        $zh = $this->zh;
+        return $zh === null ? null : array_intersect_key($zh, array_flip(['name', 'aliases', 'category', 'flavor', 'vessel', 'estimated_color', 'strength_unverified']));
     }
 
     public function getMaterializedPath(): MaterializedPath
@@ -325,13 +338,13 @@ class Ingredient extends BaseModel implements UploadableInterface, IsExternalize
         return $this->parent_ingredient_id === null;
     }
 
-    public function getMaterializedPathAsString(): ?string
+    public function getMaterializedPathAsString(bool $chinese = false): ?string
     {
         if ($this->materialized_path === null) {
             return null;
         }
 
-        return $this->ancestors->map(fn ($i) => $i->name)->implode(' > ');
+        return $this->ancestors->map(fn (self $ingredient) => $chinese ? ($ingredient->zh['name'] ?? $ingredient->name) : $ingredient->name)->implode(' > ');
     }
 
     /**

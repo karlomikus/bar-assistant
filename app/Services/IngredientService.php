@@ -110,6 +110,7 @@ final readonly class IngredientService
         $ingredients = DB::table('ingredients')
             ->where('bar_id', $barId)
             ->whereIn('id', array_keys($potentialCocktails))
+            ->select('id', 'slug', 'name', 'zh->name as name_zh')
             ->get();
 
         return $ingredients
@@ -117,6 +118,7 @@ final readonly class IngredientService
                 'id' => $ingredient->id,
                 'slug' => $ingredient->slug,
                 'name' => $ingredient->name,
+                'name_zh' => $ingredient->name_zh,
                 'potential_cocktails' => $potentialCocktails[$ingredient->id] ?? 0,
             ])
             ->sort(function (object $left, object $right): int {

@@ -1,7 +1,7 @@
 <x-mail::message>
-# Account deleted
+# {{ __('Account deleted') }}
 
-Your account has been deleted. If you had active subscription, it is now canceled.
+{{ __('Your account has been deleted. If you had active subscription, it is now canceled.') }}
 
-Thanks for using Bar Assistant.
+{{ __('Thanks for using Bar Assistant.') }}
 </x-mail::message>

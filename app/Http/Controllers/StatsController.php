@@ -99,7 +99,7 @@ class StatsController extends Controller
 
         $mainCategoryIngredientDistribution = Ingredient::query()
             ->onlyRootIngredients($bar->id)
-            ->select('id', 'slug', 'name')
+            ->select('id', 'slug', 'name', 'zh->name as name_zh')
             ->get()
             ->map(function (Ingredient $ingredient) use ($bar) {
                 $ingredientsCount = BarIngredient::query()
@@ -119,6 +119,7 @@ class StatsController extends Controller
                     'id' => $ingredient->id,
                     'slug' => $ingredient->slug,
                     'name' => $ingredient->name,
+                    'name_zh' => $ingredient->name_zh,
                     'ingredients_count' => $ingredientsCount,
                 ];
             })
@@ -154,7 +155,8 @@ class StatsController extends Controller
         $topRatedCocktails = $cocktailRepo->getTopRatedCocktails($bar->id, $limit);
 
         $topMemberIngredients = DB::table('cocktail_ingredients')
-            ->selectRaw('ingredients.id, ingredients.slug, ingredients.name, COUNT(cocktail_id) AS cocktails_count')
+            ->select('ingredients.id', 'ingredients.slug', 'ingredients.name', 'ingredients.zh->name as name_zh')
+            ->selectRaw('COUNT(cocktail_id) AS cocktails_count')
             ->whereIn('cocktail_id', function ($query) use ($barMembership) {
                 $query->from('cocktail_favorites')->select('cocktail_id')->where('bar_membership_id', $barMembership->id);
             })

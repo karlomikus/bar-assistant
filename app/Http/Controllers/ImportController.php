@@ -41,6 +41,7 @@ class ImportController extends Controller
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\RateLimitResponse]
+    #[BAO\ValidationFailedResponse]
     public function cocktail(FromSchema $importer, ImportRequest $request): Response
     {
         if ($request->user()->cannot('create', Cocktail::class)) {
@@ -48,11 +49,7 @@ class ImportController extends Controller
         }
 
         $source = $request->input('source');
-        $duplicateAction = $request->enum('duplicate_actions', DuplicateActionsEnum::class);
-
-        if (!is_array($source)) {
-            $source = json_decode((string) $source, true, flags: JSON_THROW_ON_ERROR);
-        }
+        $duplicateAction = $request->enum('duplicate_actions', DuplicateActionsEnum::class) ?? DuplicateActionsEnum::None;
 
         $schema = Schema::fromSchema4Array($source);
         $cocktail = $importer->process(bar()->id, $request->user()->id, $schema, $duplicateAction);
@@ -133,7 +130,7 @@ class ImportController extends Controller
             $file = Str::random(10) . '.csv';
             $csv = $request->getContent();
             if (!Storage::disk('temp')->put($file, $csv)) {
-                abort(500, 'Unable to store uploaded file');
+                abort(500, __('Unable to store uploaded file'));
             }
         }
 

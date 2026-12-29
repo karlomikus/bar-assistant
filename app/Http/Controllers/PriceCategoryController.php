@@ -31,7 +31,7 @@ class PriceCategoryController extends Controller
         return PriceCategoryResource::collection($priceCategories);
     }
 
-    #[OAT\Get(path: '/price-categories/{id}', tags: ['Price category'], description: 'Show a single price category', summary: 'Show price category', parameters: [
+    #[OAT\Get(path: '/price-categories/{id}', tags: ['Price category'], operationId: 'showPriceCategory', description: 'Show a single price category', summary: 'Show price category', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [

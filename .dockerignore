@@ -5,6 +5,10 @@ node_modules
 .git
 public/storage
 public/uploads
+resources/data
+bootstrap/cache/*.php
+.phpunit.cache
+.phpunit.result.cache
 storage/logs/*
 storage/http_cache/*
 storage/debugbar/*

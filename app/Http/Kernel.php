@@ -16,6 +16,7 @@ class Kernel extends HttpKernel
     protected $middleware = [
         //\Kami\Cocktail\Http\Middleware\TrustHosts::class,
         \Kami\Cocktail\Http\Middleware\TrustProxies::class,
+        \Kami\Cocktail\Http\Middleware\SetRequestLanguage::class,
         \Illuminate\Http\Middleware\HandleCors::class,
         \Kami\Cocktail\Http\Middleware\PreventRequestsDuringMaintenance::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,

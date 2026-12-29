@@ -9,8 +9,7 @@ use OpenApi\Attributes as OAT;
 #[OAT\OpenApi(
     security: [['user_token' => []]],
     servers: [
-        new OAT\Server(url: 'http://localhost:8000/api', description: 'Local docker development'),
-        new OAT\Server(url: 'https://api.barassistant.app/api', description: 'Production'),
+        new OAT\Server(url: '/bar/api', description: 'Local Docker Compose'),
     ],
 )]
 #[OAT\Info(
@@ -28,7 +27,7 @@ To use the API, you need to generate a token. If you have an account you can use
 
 Treat your token like a password and don't share it with anyone.
 
-Include your login token in the header of every request, using the following format: `Authorization: Bearer 1|dvWHLWuZbmWWFbjaUDla393Q9jK5Ou9ujWYPcvII`.
+Include your login token in the header of every request, using the following format: `Authorization: Bearer <token>`.
 
 A `401 Unauthorized` status code will be returned if you attempt to access a resource without token.
 
@@ -39,6 +38,12 @@ The rate limit is set to 1,000 requests per minute per IP address, or per user I
 ## Content-Type
 
 Ensure that requests include the `Accept: application/json` header.
+
+## Languages and local knowledge
+
+Set `Accept-Language` for validation and authentication messages. Supported languages are `zh-CN`, `en`, `cs`, `de`, `fi`, `fr`, `hr`, `it`, `nl`, `pl` and `sv`. The API uses English when the header is absent. The language setting never overwrites the original recipe. Resources include localized fields under `zh`, alongside the original values.
+
+The stable identifier `catalog_id` links each bar's official entries to the local knowledge catalog. Cocktail preparation steps refer to the current bar's ingredient IDs. Use `filter[catalog_id]` for exact comma-separated lookups within the selected bar. To rank exact bilingual titles before related matches, combine `filter[name]` with `sort=relevance`.
 
 ## Bar context
 

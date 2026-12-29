@@ -169,6 +169,11 @@ final class Bar implements Identity
         return $this->recordTimestamps;
     }
 
+    public function isAcademyEnabled(): bool
+    {
+        return $this->settings->academyEnabled ?? true;
+    }
+
     public function isInviteCodeEnabled(): bool
     {
         return $this->settings->isInviteCodeEnabled ?? false;

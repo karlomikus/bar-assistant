@@ -14,6 +14,7 @@ final readonly class BarSettings
         public ?Unit $defaultUnits = null,
         public ?Currency $defaultCurrency = null,
         public StandardDrinkRegion $standardDrinkRegion = StandardDrinkRegion::Uk,
+        public bool $academyEnabled = true,
     ) {
     }
 
@@ -27,12 +28,14 @@ final readonly class BarSettings
         ?Unit $defaultUnits,
         ?Currency $defaultCurrency,
         ?StandardDrinkRegion $standardDrinkRegion = null,
+        bool $academyEnabled = true,
     ): self {
         return new self(
             isInviteCodeEnabled: $isInviteCodeEnabled,
             defaultUnits: $defaultUnits,
             defaultCurrency: $defaultCurrency,
             standardDrinkRegion: $standardDrinkRegion ?? StandardDrinkRegion::default(),
+            academyEnabled: $academyEnabled,
         );
     }
 }

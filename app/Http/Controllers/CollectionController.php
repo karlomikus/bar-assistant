@@ -189,7 +189,7 @@ class CollectionController extends Controller
                 cocktailIds: $cocktailIds,
             ));
         } catch (Throwable) {
-            abort(500, 'Unable to add cocktails to collection!');
+            abort(500, __('Unable to add cocktails to collection!'));
         }
 
         return new Response(status: 204);

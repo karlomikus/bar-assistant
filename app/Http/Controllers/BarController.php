@@ -12,6 +12,7 @@ use OpenApi\Attributes as OAT;
 use Illuminate\Validation\Rule;
 use Kami\Cocktail\Jobs\SetupBar;
 use Kami\Cocktail\OpenAPI as BAO;
+use Illuminate\Support\Facades\DB;
 use Kami\Cocktail\Rules\ValidSlug;
 use Illuminate\Support\Facades\Cache;
 use Kami\Cocktail\Jobs\SyncBarRecipes;
@@ -73,7 +74,7 @@ class BarController extends Controller
             abort(403);
         }
 
-        $bar->load('createdUser', 'updatedUser', 'images');
+        $bar->load('createdUser', 'updatedUser', 'images', 'memberships');
 
         return new BarResource($bar);
     }
@@ -113,7 +114,7 @@ class BarController extends Controller
     public function store(BarService $barService, MemberService $memberService, BarRequest $request): Response
     {
         if ($request->user()->cannot('create', Bar::class)) {
-            abort(403, 'You can not create any more bars.');
+            abort(403, __('You can not create any more bars.'));
         }
 
         Cache::forget('metrics_bass_total_bars');
@@ -145,6 +146,7 @@ class BarController extends Controller
             defaultCurrency: $barRequest->defaultCurrency,
             defaultUnits: $barRequest->defaultUnits,
             standardDrinkRegion: $barRequest->standardDrinkRegion,
+            academyEnabled: $barRequest->academyEnabled ?? true,
             slug: $barRequest->slug,
         ));
 
@@ -206,6 +208,7 @@ class BarController extends Controller
             defaultCurrency: $barRequest->defaultCurrency,
             defaultUnits: $barRequest->defaultUnits,
             standardDrinkRegion: $barRequest->standardDrinkRegion,
+            academyEnabled: $barRequest->academyEnabled,
             slug: $barRequest->slug,
         ));
 
@@ -292,12 +295,15 @@ class BarController extends Controller
 
         $newOwner = User::findOrFail((int) $request->post('user_id'));
 
-        $bar->created_user_id = $newOwner->id;
-        $bar->save();
+        DB::transaction(function () use ($bar, $newOwner): void {
+            $barOwnership = $newOwner->joinBarAs($bar, UserRoleEnum::Admin);
+            $barOwnership->user_role_id = UserRoleEnum::Admin->value; // Needed for existing members
+            $barOwnership->save();
 
-        $barOwnership = $newOwner->joinBarAs($bar, UserRoleEnum::Admin);
-        $barOwnership->user_role_id = UserRoleEnum::Admin->value; // Needed for existing members
-        $barOwnership->save();
+            $bar->created_user_id = $newOwner->id;
+            $bar->save();
+        });
+        Cache::forget('ba:bar:' . $bar->id);
 
         return response()->noContent();
     }

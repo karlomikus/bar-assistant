@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Kami\Cocktail\Http\Controllers\ServerController;
 use Kami\Cocktail\Http\Controllers\MetricsController;
 use Kami\Cocktail\Http\Middleware\CheckMetricsAccess;
 
@@ -15,8 +16,11 @@ use Kami\Cocktail\Http\Middleware\CheckMetricsAccess;
 |
 */
 
-Route::get('/', fn () => 'This is your Bar Assistant instance. Checkout /docs to see documentation.<br>If you are trying to make a request to the API, make sure you are using the correct endpoint (e.g., /api/cocktails).<br>Also make sure you are using all the required headers: Accept, Authorization.');
+Route::get('/', fn () => app()->isLocale('zh_CN')
+    ? 'Bar Assistant 服务已启动。请查看<a href="./reference">本地 API 文档</a>，按接口要求填写令牌、酒吧编号和请求参数。'
+    : 'Bar Assistant is running. Open the <a href="./reference?lang=en">local API reference</a> for authentication, bar selection and request parameters.');
 
 Route::get('/docs', fn () => view('scalar'));
+Route::get('/reference', [ServerController::class, 'documentation']);
 
 Route::get('/metrics', [MetricsController::class, 'index'])->name('metrics')->middleware(CheckMetricsAccess::class);

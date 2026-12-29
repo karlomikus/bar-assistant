@@ -17,7 +17,7 @@ final class EnsureUserIsNotAnonymized
 
         // Defense in depth: tokens should already be revoked on anonymization
         if ($user instanceof User && $user->isAnonymized()) {
-            abort(401, 'Account has been deleted.');
+            abort(401, __('Account has been deleted.'));
         }
 
         return $next($request);

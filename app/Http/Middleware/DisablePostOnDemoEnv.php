@@ -25,7 +25,7 @@ class DisablePostOnDemoEnv
         if (App::environment('demo') && !$request->isMethodSafe() && !$request->routeIs($allowedDemoPostRoutes)) {
             return response()->json([
                 'error' => 'api_error',
-                'message' => 'Some features are disabled in DEMO environment.'
+                'message' => __('Some features are disabled in DEMO environment.')
             ], 405);
         }
 

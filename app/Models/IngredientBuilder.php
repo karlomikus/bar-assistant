@@ -118,22 +118,4 @@ class IngredientBuilder extends Builder
 
         return $this;
     }
-
-    /**
-     * All ingredients that can be substituted with the given ingredient
-     *
-     * @param int $ingredientId
-     * @return self
-     */
-    public function substitutableFor(int $ingredientId): self
-    {
-        $this->select('ingredients.*')
-            ->distinct()
-            ->from('cocktail_ingredient_substitutes')
-            ->join('cocktail_ingredients', 'cocktail_ingredients.id', 'cocktail_ingredient_substitutes.cocktail_ingredient_id')
-            ->join('ingredients', 'ingredients.id', 'cocktail_ingredient_substitutes.ingredient_id')
-            ->where('cocktail_ingredients.ingredient_id', $ingredientId);
-
-        return $this;
-    }
 }

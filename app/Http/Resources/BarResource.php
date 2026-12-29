@@ -78,6 +78,7 @@ class BarResource extends JsonResource
     {
         $settings = is_array($this->settings) ? $this->settings : [];
         $settings['standard_drink_region'] ??= 'uk';
+        $settings['academy_enabled'] ??= true;
 
         return [
             'id' => $this->id,

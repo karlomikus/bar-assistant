@@ -88,7 +88,7 @@ final readonly class CocktailService
     public function getTopRatedCocktails(int $barId, int $limit = 10): Collection
     {
         return $this->db->table('ratings')
-            ->select('rateable_id AS id', 'cocktails.name as name', 'cocktails.slug as slug', $this->db->raw('AVG(rating) AS avg_rating'), $this->db->raw('COUNT(*) AS votes'))
+            ->select('rateable_id AS id', 'cocktails.name as name', 'cocktails.zh->name as name_zh', 'cocktails.slug as slug', $this->db->raw('AVG(rating) AS avg_rating'), $this->db->raw('COUNT(*) AS votes'))
             ->join('cocktails', 'cocktails.id', '=', 'ratings.rateable_id')
             ->where('rateable_type', Cocktail::class)
             ->where('cocktails.bar_id', $barId)

@@ -12,7 +12,7 @@ Make sure your code changes pass the following:
 
 - All tests pass: `vendor/bin/phpunit`
 - PHPStan analysis pass: `vendor/bin/phpstan analyse`
-- Codestyle pass: `vendor/bin/ecs check --fix --clear-cache`
+- Code style: `vendor/bin/pint --test`
 
 ## Development environment
 
@@ -30,9 +30,9 @@ $ docker compose exec app php artisan storage:link
 $ docker compose exec app php artisan migrate
 ```
 
-5. (Optional) Add bar data
+5. Check out the starter data for recipe knowledge and the integration tests.
 ``` bash
-$ git clone https://github.com/bar-assistant/data.git resources/data
+$ git clone --depth 1 --branch v5 https://github.com/bar-assistant/data.git resources/data
 ```
 
 Example Xdebug vscode launch config:
@@ -48,3 +48,13 @@ Example Xdebug vscode launch config:
     }
 }
 ```
+
+## Starter knowledge and upgrades
+
+The server reads recipes and the optional text associated with them from the same [v5 data checkout](https://github.com/bar-assistant/data/tree/v5). The build argument `BAR_ASSISTANT_DATA` accepts a Git URL with a ref. Use a revision that contains both `data/` and `knowledge/`. The Docker build fetches these files once. The running server reads them locally.
+
+New bars that import starter content receive the associated knowledge during import. After migrating an existing installation, run `php artisan knowledge:sync` to populate the new fields and refresh the search index. Use `--bar=42` to limit the operation to bar 42. Adding missing glassware and utensils requires an explicit bar ID and `--gear`. Use `--no-index` to omit search indexing. Run the command again after changing the data revision. The command respects manual edits to translations, preparation and difficulty.
+
+Academy is enabled by default. A bar owner or administrator can change `academy_enabled` through the existing bar form. The API returns the setting under `settings`. The setting controls visibility in Salt Rim. Recipe access and edits continue to use the existing bar policies. The local API reference is available at `/reference`. The Scalar documentation remains at `/docs`.
+
+Framework translations are adapted from [Laravel Lang](https://github.com/Laravel-Lang/lang/tree/f6a5db2d59cc10d49feb718e845132605d2be33e) and its [locale library](https://github.com/Laravel-Lang/library/tree/1181b800218b37985e338792c71405d5c741f4a6). See [the language license](lang/laravel-lang.txt) and [the library license](lang/laravel-library.txt).

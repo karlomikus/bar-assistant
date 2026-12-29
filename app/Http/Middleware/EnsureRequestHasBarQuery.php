@@ -21,7 +21,7 @@ class EnsureRequestHasBarQuery
         $barId = $request->header('Bar-Assistant-Bar-Id', null);
 
         if (!$barId) {
-            abort(400, sprintf("Missing required bar reference while requesting '%s'. Use 'Bar-Assistant-Bar-Id' header to specify bar id.", $request->path()));
+            abort(400, __("Missing required bar reference while requesting ':path'. Use 'Bar-Assistant-Bar-Id' header to specify bar id.", ['path' => $request->path()]));
         }
 
         $bar = Cache::remember('ba:bar:' . $barId, 60 * 60 * 24, fn () => Bar::findOrFail($barId));

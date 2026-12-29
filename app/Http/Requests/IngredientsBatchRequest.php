@@ -28,7 +28,7 @@ class IngredientsBatchRequest extends FormRequest
         return [
             'ingredients' => 'required|array',
             'ingredients.*.id' => 'required',
-            'ingredients.*.quantity' => 'integer',
+            'ingredients.*.quantity' => 'integer|min:1',
         ];
     }
 }

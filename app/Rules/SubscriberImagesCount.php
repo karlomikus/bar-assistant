@@ -30,7 +30,7 @@ class SubscriberImagesCount implements ValidationRule
         $value = (array) $value;
 
         if (!$this->authenticatedUser->hasActiveSubscription() && (count($value) > $this->maxSubscriberImages)) {
-            $fail('Total images must be less than ' . $this->maxSubscriberImages);
+            $fail(__('Total images must be less than :max', ['max' => $this->maxSubscriberImages]));
         }
     }
 }

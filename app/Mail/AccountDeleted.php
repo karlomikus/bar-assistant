@@ -18,7 +18,7 @@ class AccountDeleted extends Mailable
      */
     public function __construct()
     {
-        //
+        $this->locale(app()->getLocale());
     }
 
     /**
@@ -27,7 +27,7 @@ class AccountDeleted extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Account deleted',
+            subject: __('Account deleted'),
         );
     }
 

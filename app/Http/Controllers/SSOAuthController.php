@@ -73,7 +73,7 @@ class SSOAuthController extends Controller
             $credentials = $ssoService->findOrCreateCredential($socialiteUser, $validProvider);
         } catch (Throwable $e) {
             Log::error('Unable to create SSO credentials for user id: ' . $socialiteUser->getId() . ' provider: ' . $validProvider->value . ' error: ' . $e->getMessage());
-            abort(500, 'Unable to create SSO credentials');
+            abort(500, __('Unable to create SSO credentials'));
         }
 
         $user = $credentials->user;
@@ -82,7 +82,7 @@ class SSOAuthController extends Controller
                 'credential_id' => $credentials->id,
                 'provider' => $validProvider->value,
             ]);
-            abort(500, 'Unable to create SSO credentials');
+            abort(500, __('Unable to create SSO credentials'));
         }
 
         if ($user->isAnonymized()) {
@@ -117,7 +117,7 @@ class SSOAuthController extends Controller
     {
         $validProvider = OauthProvider::tryFrom($provider);
         if ($validProvider === null || !OauthCredential::isProviderConfigured($validProvider)) {
-            abort(404, 'Unsupported provider');
+            abort(404, __('Unsupported provider'));
         }
 
         return $validProvider;

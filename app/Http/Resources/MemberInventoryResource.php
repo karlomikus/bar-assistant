@@ -18,7 +18,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
         new OAT\Property(property: 'name', type: 'string', example: 'My Shelf'),
         new OAT\Property(property: 'ingredient_count', type: 'integer', example: 24),
     ],
-    required: ['id', 'name', 'ingredient_count', 'created_at']
+    required: ['id', 'name', 'ingredient_count']
 )]
 class MemberInventoryResource extends JsonResource
 {

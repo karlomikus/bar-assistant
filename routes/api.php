@@ -25,6 +25,7 @@ use Kami\Cocktail\Http\Controllers\CocktailController;
 use Kami\Cocktail\Http\Controllers\GenerateController;
 use Kami\Cocktail\Http\Controllers\UtensilsController;
 use Laravel\Paddle\Http\Controllers\WebhookController;
+use Kami\Cocktail\Http\Controllers\KnowledgeController;
 use Kami\Cocktail\Http\Controllers\CalculatorController;
 use Kami\Cocktail\Http\Controllers\CollectionController;
 use Kami\Cocktail\Http\Controllers\IngredientController;
@@ -113,6 +114,7 @@ Route::middleware($apiMiddleware)->group(function () {
     Route::delete('/profile/sso/{provider}', [ProfileController::class, 'deleteSSOProvider'])->middleware(['ability:*']);
 
     Route::prefix('ingredients')->group(function () {
+        Route::patch('/{id}/knowledge', [KnowledgeController::class, 'ingredient'])->middleware([EnsureRequestHasBarQuery::class, 'ability:ingredients.write']);
         Route::get('/', [IngredientController::class, 'index'])->middleware([EnsureRequestHasBarQuery::class, 'ability:ingredients.read']);
         Route::post('/', [IngredientController::class, 'store'])->middleware([EnsureRequestHasBarQuery::class, 'ability:ingredients.write']);
         Route::get('/{idOrSlug}', [IngredientController::class, 'show'])->name('ingredients.show')->middleware(['ability:ingredients.read']);
@@ -140,6 +142,7 @@ Route::middleware($apiMiddleware)->group(function () {
     Route::get('/taste-descriptors', [TasteDescriptorController::class, 'index'])->middleware([EnsureRequestHasBarQuery::class, 'ability:ingredients.read']);
 
     Route::prefix('cocktails')->group(function () {
+        Route::patch('/{id}/knowledge', [KnowledgeController::class, 'cocktail'])->middleware([EnsureRequestHasBarQuery::class, 'ability:cocktails.write']);
         Route::get('/', [CocktailController::class, 'index'])->name('cocktails.index')->middleware([EnsureRequestHasBarQuery::class, 'ability:cocktails.read']);
         Route::get('/{idOrSlug}', [CocktailController::class, 'show'])->name('cocktails.show')->middleware(['ability:cocktails.read']);
         Route::get('/{idOrSlug}/share', [CocktailController::class, 'share'])->name('cocktails.share')->middleware(['ability:cocktails.read']);
@@ -351,5 +354,5 @@ Route::middleware($apiMiddleware)->group(function () {
 
 Route::fallback(fn () => response()->json([
     'type' => 'api_error',
-    'message' => 'Endpoint not found.'
+    'message' => __('Endpoint not found.')
 ], 404));

@@ -28,7 +28,7 @@ class IngredientRequest extends FormRequest
     {
         return [
             'name' => 'required',
-            'strength' => 'numeric',
+            'strength' => 'numeric|between:0,100',
             'sugar_g_per_ml' => 'nullable|numeric',
             'acidity' => 'nullable|numeric',
             'calculator_id' => 'nullable|integer',

@@ -36,6 +36,7 @@ final readonly class BarService
             defaultUnits: $request->defaultUnits ? Unit::from($request->defaultUnits) : null,
             defaultCurrency: $request->defaultCurrency ? Currency::of($request->defaultCurrency) : null,
             standardDrinkRegion: $request->standardDrinkRegion ? StandardDrinkRegion::from($request->standardDrinkRegion) : null,
+            academyEnabled: $request->academyEnabled,
         );
 
         $bar = Bar::create(
@@ -91,6 +92,7 @@ final readonly class BarService
             defaultUnits: $request->defaultUnits ? Unit::from($request->defaultUnits) : null,
             defaultCurrency: $request->defaultCurrency ? Currency::of($request->defaultCurrency) : null,
             standardDrinkRegion: $request->standardDrinkRegion ? StandardDrinkRegion::from($request->standardDrinkRegion) : $bar->getStandardDrinkRegion(),
+            academyEnabled: $request->academyEnabled ?? $bar->isAcademyEnabled(),
         ));
 
         if ($request->slug !== null) {

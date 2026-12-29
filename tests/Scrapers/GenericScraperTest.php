@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Scrapers;
 
 use Tests\TestCase;
+use Illuminate\Support\Facades\Http;
+use Tests\Infrastructure\ScraperFixture;
 use Kami\Cocktail\Scraper\Sites\TuxedoNo2;
 use Kami\Cocktail\Scraper\Sites\HausAlpenz;
 use Kami\Cocktail\Scraper\Sites\LiberAndCo;
@@ -29,6 +31,18 @@ class GenericScraperTest extends TestCase
 
         $this->assertNotFalse($fixtureContent, 'Fixture content not found for ' . $class);
 
+        if ($class === TheCocktailDB::class) {
+            // This scraper follows the page id to its JSON endpoint.
+            ScraperFixture::fake('www.thecocktaildb.com', [
+                'https://www.thecocktaildb.com/api/json/v1/1/lookup.php?i=11003' => Http::response(['drinks' => [[
+                    'strDrink' => 'Negroni', 'strInstructions' => 'Stir into glass over ice, garnish and serve.',
+                    'strTags' => 'IBA,Classic', 'strGlass' => 'Old-fashioned glass',
+                    'strIngredient1' => 'Gin', 'strIngredient2' => 'Campari', 'strIngredient3' => 'Sweet Vermouth', 'strIngredient4' => null,
+                    'strMeasure1' => '1 oz ', 'strMeasure2' => '1 oz ', 'strMeasure3' => '1 oz ',
+                    'strDrinkThumb' => 'https://www.thecocktaildb.com/negroni.jpg', 'strImageAttribution' => null,
+                ]]]),
+            ]);
+        }
         $scraper = new $class($url, $fixtureContent);
         $result = $scraper->toArray();
 

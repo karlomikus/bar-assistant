@@ -6,6 +6,7 @@ namespace Kami\Cocktail\Infrastructure;
 
 use Kami\Cocktail\Models\Tag;
 use BarAssistant\Domain\Bar\BarId;
+use Illuminate\Support\Facades\DB;
 use BarAssistant\Domain\Common\ABV;
 use BarAssistant\Domain\Common\Name;
 use BarAssistant\Domain\Common\Slug;
@@ -18,6 +19,7 @@ use BarAssistant\Domain\Cocktail\GlassId;
 use BarAssistant\Domain\Cocktail\Cocktail;
 use BarAssistant\Domain\Cocktail\MethodId;
 use BarAssistant\Domain\Cocktail\PublicId;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use BarAssistant\Domain\Cocktail\UtensilId;
 use Kami\Cocktail\Models\Cocktail as Model;
 use BarAssistant\Domain\Cocktail\CocktailId;
@@ -60,15 +62,15 @@ final class EloquentCocktailRepository implements CocktailRepository
             $model->updated_user_id = $cocktail->getAuthors()->getUpdatedBy()?->value;
             $model->updated_at = $cocktail->getRecordTimestamps()->getUpdatedAt()?->format('Y-m-d H:i:s');
         }
-        $model->save();
+        Model::withoutSyncingToSearch(fn () => $model->save());
 
-        Model::unguard();
+        $existing = $model->ingredients()->get()->groupBy('ingredient_id');
         $currentIngredients = [];
         foreach ($cocktail->getIngredients() as $cocktailIngredient) {
-            $currentIngredients[] = $cocktailIngredient->ingredientId->value;
-            $cocktailIngredientModel = $model->ingredients()->updateOrCreate([
-                'ingredient_id' => $cocktailIngredient->ingredientId->value
-            ], [
+            $ingredientId = $cocktailIngredient->ingredientId->value;
+            $cocktailIngredientModel = $existing->get($ingredientId)?->shift() ?? $model->ingredients()->make();
+            $cocktailIngredientModel->forceFill([
+                'ingredient_id' => $ingredientId,
                 'amount' => $cocktailIngredient->amountWithUnits->amountMin,
                 'units' => $cocktailIngredient->amountWithUnits->units->value,
                 'optional' => $cocktailIngredient->isOptional,
@@ -76,25 +78,26 @@ final class EloquentCocktailRepository implements CocktailRepository
                 'amount_max' => $cocktailIngredient->amountWithUnits->amountMax,
                 'note' => $cocktailIngredient->note,
                 'is_specified' => $cocktailIngredient->isSpecific,
-            ]);
+            ])->save();
+            $currentIngredients[] = $cocktailIngredientModel->id;
 
             $currentSubIngredients = [];
             foreach ($cocktailIngredient->substitutes as $cocktailIngredientSubstitute) {
                 $currentSubIngredients[] = $cocktailIngredientSubstitute->ingredientId->value;
-                $cocktailIngredientModel->substitutes()->updateOrCreate([
-                    'ingredient_id' => $cocktailIngredientSubstitute->ingredientId->value
-                ], [
+                $substituteId = $cocktailIngredientSubstitute->ingredientId->value;
+                $substitute = $cocktailIngredientModel->substitutes()->where('ingredient_id', $substituteId)->first()
+                    ?? $cocktailIngredientModel->substitutes()->make();
+                $substitute->forceFill([
+                    'ingredient_id' => $substituteId,
                     'amount' => $cocktailIngredientSubstitute->amountWithUnits?->amountMin,
                     'amount_max' => $cocktailIngredientSubstitute->amountWithUnits?->amountMax,
                     'units' => $cocktailIngredientSubstitute->amountWithUnits?->units->value,
-                ]);
+                ])->save();
             }
 
             $cocktailIngredientModel->substitutes()->whereNotIn('ingredient_id', $currentSubIngredients)->delete();
         }
-        Model::reguard();
-
-        $model->ingredients()->whereNotIn('ingredient_id', $currentIngredients)->delete();
+        $model->ingredients()->whereNotIn('id', $currentIngredients)->delete();
 
         $tagModels = [];
         foreach (array_filter($cocktail->getTags()) as $tagName) {
@@ -121,6 +124,11 @@ final class EloquentCocktailRepository implements CocktailRepository
             $imageModels = ModelImage::query()->findOrFail($imageIds);
             $model->attachImages($imageModels);
         }
+
+        resolve(KnowledgeSync::class)->cocktail($model);
+        // A manual plan may still fail validation after the recipe lines have
+        // been saved. Publish only the committed projection to the external index.
+        DB::afterCommit(static fn () => $model->refresh()->searchable());
 
         return self::map($model);
     }

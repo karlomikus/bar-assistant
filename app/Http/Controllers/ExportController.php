@@ -113,7 +113,7 @@ class ExportController extends Controller
         return response()->download($export->getFullPath());
     }
 
-    #[OAT\Post(path: '/exports/{id}/download', tags: ['Exports'], operationId: 'generateExportDownloadLink', summary: 'Generate link', description: 'Generates a publicly accessible download link for the export. The link will be valid for 1 minute by default.', parameters: [
+    #[OAT\Post(path: '/exports/{id}/download', tags: ['Exports'], operationId: 'generateExportDownloadLink', summary: 'Generate link', description: 'Generates a publicly accessible download link for the export. The link will be valid for 1 hour.', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -130,7 +130,7 @@ class ExportController extends Controller
         }
 
         if ($export->is_done === false) {
-            abort(400, 'Export still in progress');
+            abort(400, __('Export still in progress'));
         }
 
         $fileTokenService = new FileTokenService((string) config('app.key'));

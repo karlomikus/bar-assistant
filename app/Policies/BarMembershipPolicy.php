@@ -31,13 +31,18 @@ class BarMembershipPolicy
 
     public function edit(User $user, BarMembership $model): bool
     {
-        return (int) $model->bar_id === bar()->id
-            && $user->isBarAdmin(bar()->id);
+        return $this->isManagedMember($model) && $user->isBarAdmin(bar()->id);
     }
 
     public function delete(User $user, BarMembership $model): bool
     {
-        return (int) $model->bar_id === bar()->id
+        return $this->isManagedMember($model)
             && ((int) $user->id === (int) $model->user_id || $user->isBarAdmin(bar()->id));
+    }
+
+    private function isManagedMember(BarMembership $model): bool
+    {
+        // The current owner retains administrative access until ownership is transferred.
+        return (int) $model->bar_id === bar()->id && (int) $model->user_id !== (int) bar()->created_user_id;
     }
 }

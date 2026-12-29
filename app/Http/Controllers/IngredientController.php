@@ -36,7 +36,8 @@ class IngredientController extends Controller
         new BAO\Parameters\PerPageParameter(),
         new OAT\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes. You can specify multiple matching filter values by passing a comma separated list of values.', explode: true, style: 'deepObject', schema: new OAT\Schema(type: 'object', properties: [
             new OAT\Property(property: 'id', type: 'string', description: 'Filter by ingredient id(s)'),
-            new OAT\Property(property: 'name', type: 'string', description: 'Filter by ingredient name(s) (fuzzy search)'),
+            new OAT\Property(property: 'catalog_id', type: 'string', description: 'Stable official ingredient ID(s), comma separated'),
+            new OAT\Property(property: 'name', type: 'string', description: 'Fuzzy Chinese or English name, alias or related term'),
             new OAT\Property(property: 'name_exact', type: 'string', description: 'Filter by ingredient name(s) (exact match)'),
             new OAT\Property(property: 'origin', type: 'string', description: 'Filter by ingredient origin name(s). Comma separated list of origin names. Exact match.'),
             new OAT\Property(property: 'distillery', type: 'string', description: 'Filter by ingredient distillery name(s). Comma separated list of distillery names. Exact match.'),
@@ -46,8 +47,8 @@ class IngredientController extends Controller
             new OAT\Property(property: 'on_shopping_list', type: 'boolean', description: 'Show only ingredients that are on the shopping list'),
             new OAT\Property(property: 'on_shelf', type: 'boolean', description: 'Show only ingredients that are on the shelf'),
             new OAT\Property(property: 'bar_shelf', type: 'boolean', description: 'Show only ingredients that are on the bar shelf'),
-            new OAT\Property(property: 'strength_min', type: 'float', description: 'Show only ingredients with strength greater than or equal to given value'),
-            new OAT\Property(property: 'strength_max', type: 'float', description: 'Show only ingredients with strength less than or equal to given value'),
+            new OAT\Property(property: 'strength_min', type: 'number', format: 'float', description: 'Minimum ABV in percentage points, inclusive (e.g. 40 for 40% vol)'),
+            new OAT\Property(property: 'strength_max', type: 'number', format: 'float', description: 'Maximum ABV in percentage points, inclusive (e.g. 40 for 40% vol)'),
             new OAT\Property(property: 'user_rating_min', type: 'float', description: 'Show only ingredients the requesting member has rated greater than or equal to given value'),
             new OAT\Property(property: 'average_rating_min', type: 'float', description: 'Show only ingredients with an average rating greater than or equal to given value'),
             new OAT\Property(property: 'review_recommendation', type: 'string', description: 'Show only ingredients with a review recommendation in the given comma separated list of `avoid`, `decent`, `recommend`'),
@@ -56,8 +57,8 @@ class IngredientController extends Controller
             new OAT\Property(property: 'parent_ingredient_id', type: 'string', description: 'Show only direct children of given ingredient. Use null as value to get ingredients without parent ingredient'),
             new OAT\Property(property: 'descendants_of', type: 'string', description: 'Show all descendants of given ingredient(s)'),
         ])),
-        new OAT\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`, `strength`, `total_cocktails`.', schema: new OAT\Schema(type: 'string')),
-        new OAT\Parameter(name: 'include', in: 'query', description: 'Include additional relationships. Available relations: `parentIngredient`, `varieties`, `prices`, `ingredientParts`, `descendants`, `ancestors`, `images`.', schema: new OAT\Schema(type: 'string')),
+        new OAT\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `relevance` (exact and partial Chinese/English name matches for `filter[name]`), `name`, `created_at`, `strength`, `total_cocktails`.', schema: new OAT\Schema(type: 'string')),
+        new OAT\Parameter(name: 'include', in: 'query', description: 'Comma-separated parentIngredient, prices, tasteDescriptors, substitutes (can_be_substituted_with and used_as_substitute_for), ingredientParts, descendants, ancestors, images.', schema: new OAT\Schema(type: 'string'), example: 'prices,tasteDescriptors,substitutes'),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\PaginateData(IngredientResource::class, [
@@ -140,6 +141,7 @@ class IngredientController extends Controller
             'updatedUser',
             'ingredientParts.ingredient',
             'prices.priceCategory',
+            'substituteOptions.ingredient',
             'cocktailIngredientSubstitutes.cocktailIngredient.ingredient',
             'descendants',
             'ancestors',
@@ -148,8 +150,7 @@ class IngredientController extends Controller
             'tasteDescriptors'
         )
             ->withCount('cocktails')
-            ->where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+            ->byIdOrSlug($idOrSlug)
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $ingredient)) {
@@ -171,6 +172,7 @@ class IngredientController extends Controller
         new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string')),
     ])]
     #[BAO\NotAuthorizedResponse]
+    #[BAO\ValidationFailedResponse]
     public function store(IngredientService $ingredientService, IngredientRequest $request): Response
     {
         if ($request->user()->cannot('create', Ingredient::class)) {
@@ -241,6 +243,7 @@ class IngredientController extends Controller
     #[OAT\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
+    #[BAO\ValidationFailedResponse]
     public function update(IngredientService $ingredientService, IngredientRequest $request, int $id): Response
     {
         $ingredient = Ingredient::findOrFail($id);
@@ -348,8 +351,7 @@ class IngredientController extends Controller
     public function cocktails(Request $request, string $idOrSlug): JsonResource
     {
         $ingredient = Ingredient::with('cocktails')
-            ->where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+            ->byIdOrSlug($idOrSlug)
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $ingredient)) {
@@ -358,12 +360,12 @@ class IngredientController extends Controller
 
         $cocktailIds = DB::table('cocktail_ingredients')
             ->select('cocktail_id')
-            ->where('ingredient_id', $idOrSlug) // Matches cocktails that use the ingredient directly
+            ->where('ingredient_id', $ingredient->id) // Matches cocktails that use the ingredient directly
             ->union(
                 DB::table('cocktail_ingredients')
                     ->select('cocktail_id')
                     ->join('cocktail_ingredient_substitutes', 'cocktail_ingredient_substitutes.cocktail_ingredient_id', '=', 'cocktail_ingredients.id')
-                    ->where('cocktail_ingredient_substitutes.ingredient_id', $idOrSlug) // Matches cocktails that use the ingredient as a substitute
+                    ->where('cocktail_ingredient_substitutes.ingredient_id', $ingredient->id) // Matches cocktails that use the ingredient as a substitute
             )
             ->pluck('cocktail_id');
 
@@ -389,8 +391,7 @@ class IngredientController extends Controller
     public function substitutes(Request $request, string $idOrSlug): JsonResource
     {
         $ingredient = Ingredient::with('cocktails')
-            ->where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+            ->byIdOrSlug($idOrSlug)
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $ingredient)) {
@@ -399,7 +400,7 @@ class IngredientController extends Controller
 
         $ids = DB::table('cocktail_ingredients')
             ->select('cocktail_ingredient_substitutes.ingredient_id')
-            ->where('cocktail_ingredients.ingredient_id', $idOrSlug)
+            ->where('cocktail_ingredients.ingredient_id', $ingredient->id)
             ->join('cocktail_ingredient_substitutes', 'cocktail_ingredient_substitutes.cocktail_ingredient_id', '=', 'cocktail_ingredients.id')
             ->pluck('cocktail_ingredient_substitutes.ingredient_id');
 
@@ -422,7 +423,7 @@ class IngredientController extends Controller
     #[BAO\NotFoundResponse]
     public function similar(\Kami\Cocktail\Services\IngredientService $ingredientRepo, Request $request, string $idOrSlug): JsonResource
     {
-        $ingredient = Ingredient::where('id', $idOrSlug)->orWhere('slug', $idOrSlug)->firstOrFail();
+        $ingredient = Ingredient::byIdOrSlug($idOrSlug)->firstOrFail();
 
         if ($request->user()->cannot('show', $ingredient)) {
             abort(403);
@@ -455,8 +456,7 @@ class IngredientController extends Controller
     public function tree(Request $request, string $idOrSlug): IngredientTreeResource
     {
         $ingredient = Ingredient::with('allChildren')
-            ->where('id', $idOrSlug)
-            ->orWhere('slug', $idOrSlug)
+            ->byIdOrSlug($idOrSlug)
             ->firstOrFail();
 
         if ($request->user()->cannot('show', $ingredient)) {

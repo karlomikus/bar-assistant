@@ -10,6 +10,15 @@ use Kami\Cocktail\Services\VersionCheckService;
 
 class VersionCheckServiceTest extends TestCase
 {
+    public function test_local_mode_does_not_contact_the_release_service(): void
+    {
+        Http::fake();
+        config(['bar-assistant.check_for_updates' => false]);
+
+        $this->assertNull((new VersionCheckService())->getLatestVersion());
+        Http::assertNothingSent();
+    }
+
     public function test_latest_version_is_cached(): void
     {
         Http::fake([

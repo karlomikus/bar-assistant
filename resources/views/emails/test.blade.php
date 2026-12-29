@@ -1,5 +1,5 @@
 <x-mail::message>
-# Test email
+# {{ __('Test email') }}
 
-If you got this email, it means that your email settings are valid.
+{{ __('If you got this email, it means that your email settings are valid.') }}
 </x-mail::message>

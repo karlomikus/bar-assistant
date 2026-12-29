@@ -6,6 +6,7 @@ namespace Kami\Cocktail\Infrastructure\DomainEventSubscriber;
 
 use Kami\Cocktail\Models\Cocktail;
 use BarAssistant\Domain\Event\DomainEvent;
+use Kami\Cocktail\Knowledge\KnowledgeSync;
 use BarAssistant\Domain\Event\EventSubscriber;
 use BarAssistant\Domain\Cocktail\Event\GlassUpdated;
 
@@ -17,15 +18,9 @@ final class GlassUpdatedSearchReindexSubscriber implements EventSubscriber
             return;
         }
 
-        if (empty(config('scout.driver'))) {
-            return;
-        }
-
-        Cocktail::query()
+        resolve(KnowledgeSync::class)->refreshRecipes(Cocktail::query()
             ->where('bar_id', $event->barId)
-            ->where('glass_id', $event->glassId)
-            ->get()
-            ->each(static fn (Cocktail $cocktail) => $cocktail->searchable());
+            ->where('glass_id', $event->glassId));
     }
 
     public function subscribedTo(): array

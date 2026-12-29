@@ -20,7 +20,7 @@ class IngredientRequest
         #[OAT\Property(example: 'Gin')]
         public string $name,
         public int $userId,
-        #[OAT\Property(example: 40.0)]
+        #[OAT\Property(maximum: 100, minimum: 0, example: 40.0)]
         public float $strength = 0.0,
         #[OAT\Property(example: 'Gin is a type of alcoholic spirit')]
         public ?string $description = null,

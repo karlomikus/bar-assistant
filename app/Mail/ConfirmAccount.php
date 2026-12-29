@@ -20,9 +20,10 @@ class ConfirmAccount extends Mailable
      */
     public function __construct(int $userId, string $hash)
     {
-        $mailResetUrl = config('bar-assistant.mail_confirm_url');
-        if ($mailResetUrl) {
-            $this->url = (string) str_replace('[id]', (string) $userId, $mailResetUrl);
+        $this->locale(app()->getLocale());
+        $confirmUrl = config('bar-assistant.mail_confirm_url');
+        if ($confirmUrl) {
+            $this->url = (string) str_replace('[id]', (string) $userId, $confirmUrl);
             $this->url = str_replace('[hash]', $hash, $this->url);
         } else {
             $this->url = '';
@@ -35,7 +36,7 @@ class ConfirmAccount extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Bar Assistant - Confirm Account',
+            subject: __('Bar Assistant - Confirm Account'),
         );
     }
 

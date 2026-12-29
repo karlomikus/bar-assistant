@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Kami\Cocktail\Models\Bar;
 use OpenApi\Attributes as OAT;
 use Kami\RecipeUtils\UnitConverter\Units;
 use Kami\Cocktail\External\BarOptionsEnum;
@@ -27,6 +27,8 @@ class BarRequest
     public ?string $defaultCurrency = null;
     #[OAT\Property(property: 'standard_drink_region', type: 'string', enum: ['us', 'uk'], example: 'uk', description: 'Convention used to express the alcohol content of cocktails. `uk` for UK alcohol units, `us` for US standard drinks. Default `uk`.')]
     public ?string $standardDrinkRegion = null;
+    #[OAT\Property(property: 'academy_enabled', type: 'boolean', description: 'Enable Academy for this bar. Enabled on creation by default. Omit on update to keep the current setting.')]
+    public ?bool $academyEnabled = null;
     #[OAT\Property(property: 'enable_invites', description: 'Enable users with invite code to join this bar. Default `false`.')]
     public bool $invitesEnabled = false;
     #[OAT\Property(description: 'List of data that the bar will start with. Cocktails cannot be imported without ingredients.')]
@@ -43,14 +45,17 @@ class BarRequest
 
         $result = new self();
 
-        $result->options = BarOptionsEnum::tryFrom($request->input('options', ''));
+        $result->options = BarOptionsEnum::tryFrom($request->input('options') ?? '');
         $result->name = $request->input('name');
         $result->subtitle = $request->input('subtitle');
         $result->description = $request->input('description');
         $result->invitesEnabled = $inviteEnabled;
+        if ($request->has('academy_enabled')) {
+            $result->academyEnabled = $request->boolean('academy_enabled');
+        }
         $result->isPublic = $request->boolean('is_public', false);
-        if ($request->input('slug')) {
-            $slug = Str::slug($request->input('slug'));
+        if ($request->filled('slug')) {
+            $slug = Bar::normalizeSlug($request->input('slug'));
             if ($slug !== '') {
                 $result->slug = $slug;
             }

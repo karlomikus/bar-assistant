@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 #[OAT\Schema(
     schema: 'UserTasteProfile',
-    description: 'Represents a user taste profile with favorite and negative tags, and favorite ingredients',
+    description: 'Represents a user taste profile with favorite and disliked tags and the ABV distribution of preferred cocktails',
     properties: [
         new OAT\Property(property: 'favorite_tags', type: 'array', items: new OAT\Items(type: 'object', required: ['name', 'weight'], properties: [
             new OAT\Property(property: 'name', type: 'string', example: 'Tropical'),
@@ -23,13 +23,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
             new OAT\Property(property: 'weight', type: 'number', format: 'float', example: 1.0),
         ])),
         new OAT\Property(property: 'abv_distribution', type: 'array', items: new OAT\Items(type: 'object', required: ['bucket', 'count', 'ratio'], properties: [
-            new OAT\Property(property: 'bucket', type: 'string', enum: ['low', 'medium', 'high'], example: 'medium', description: 'low: 0–10%, medium: >10–20%, high: >20%'),
+            new OAT\Property(property: 'bucket', type: 'string', enum: ['low', 'medium', 'high'], example: 'medium', description: 'low: 0–13%, medium: >13–20%, high: >20%'),
             new OAT\Property(property: 'count', type: 'integer', example: 4),
             new OAT\Property(property: 'ratio', type: 'number', format: 'float', example: 0.5714),
         ])),
         new OAT\Property(property: 'average_abv', type: 'number', format: 'float', nullable: true, example: 18.5, description: 'Average ABV of preferred cocktails; null when no preference data exists'),
     ],
-    required: ['favorite_tags', 'negative_tags', 'favorite_ingredients', 'average_abv', 'abv_distribution']
+    required: ['favorite_tags', 'disliked_tags', 'average_abv', 'abv_distribution']
 )]
 class UserTasteProfileResource extends JsonResource
 {

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Models;
 
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Kami\Cocktail\Models\Concerns\HasBarAwareScope;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Utensil extends BaseModel
 {
@@ -16,11 +16,11 @@ class Utensil extends BaseModel
     use HasBarAwareScope;
 
     /**
-     * @return HasMany<Cocktail, $this>
+     * @return BelongsToMany<Cocktail, $this>
      */
-    public function cocktails(): HasMany
+    public function cocktails(): BelongsToMany
     {
-        return $this->hasMany(Cocktail::class);
+        return $this->belongsToMany(Cocktail::class);
     }
 
     /**

@@ -37,14 +37,24 @@ final class CocktailQueryFilter extends QueryBuilder
 
         $barMembership = $this->request->user()->getBarMembership(bar()->id);
         if (!$barMembership) {
-            abort(403, 'No bar membership');
+            abort(403, __('No bar membership'));
         }
 
         $this
             ->allowedFilters([
                 AllowedFilter::exact('id'),
+                AllowedFilter::exact('catalog_id'),
+                AllowedFilter::exact('difficulty'),
+                AllowedFilter::exact('simulation', 'preparation->simulation'),
+                AllowedFilter::custom('technique', new FilterKnowledge('techniques')),
+                AllowedFilter::custom('flavor', new FilterKnowledge('flavors')),
+                AllowedFilter::custom('tool', new FilterKnowledge('tools')),
+                AllowedFilter::custom('utensil_id', new FilterKnowledge('tools')),
+                AllowedFilter::custom('base', new FilterKnowledge('bases')),
                 AllowedFilter::custom('name', new FilterNameSearch()),
-                AllowedFilter::partial('ingredient_name', 'ingredients.ingredient.name'),
+                AllowedFilter::callback('ingredient_name', function ($query, $value) {
+                    $query->whereHas('ingredients.ingredient', fn ($ingredients) => (new FilterNameSearch())($ingredients, $value, 'name'));
+                }),
                 AllowedFilter::exact('ingredient_substitute_id', 'ingredients.substitutes.ingredient.id'),
                 AllowedFilter::callback('ingredient_id', function ($query, $value) {
                     if (!is_array($value)) {
@@ -237,7 +247,9 @@ final class CocktailQueryFilter extends QueryBuilder
             ])
             ->defaultSort('name')
             ->allowedSorts([
+                AllowedSort::custom('relevance', new SortNameRelevance($this->request->input('filter.name'))),
                 'name',
+                'difficulty',
                 'created_at',
                 'average_rating',
                 'user_rating',

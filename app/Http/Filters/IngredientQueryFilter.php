@@ -9,6 +9,7 @@ use Kami\Cocktail\Models\Ingredient;
 use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\AllowedInclude;
 use Kami\Cocktail\Services\IngredientService;
 use BarAssistant\Domain\Review\Recommendation;
 
@@ -26,6 +27,7 @@ final class IngredientQueryFilter extends QueryBuilder
         $this
             ->allowedFilters([
                 AllowedFilter::exact('id'),
+                AllowedFilter::exact('catalog_id'),
                 AllowedFilter::callback('parent_ingredient_id', function ($query, $value) use ($barMembership) {
                     if ($value === 'null') {
                         $query->onlyRootIngredients($barMembership->bar_id);
@@ -135,18 +137,18 @@ final class IngredientQueryFilter extends QueryBuilder
                     }
                 }),
                 AllowedFilter::callback('descendants_of', function ($query, $value) {
-                    if (!is_array($value)) {
-                        $value = [$value];
-                    }
-
-                    // TODO: Move to sqlite LIKE ANY when supported
-                    foreach ($value as $id) {
-                        $query->descendantsOf((int) $id);
-                    }
+                    // descendantsOf adds OR predicates. Keep the entire group
+                    // under the current bar and the user's other filters.
+                    $query->where(function ($families) use ($value): void {
+                        foreach ((array) $value as $id) {
+                            $families->descendantsOf((int) $id);
+                        }
+                    });
                 }),
             ])
             ->defaultSort('name')
             ->allowedSorts([
+                AllowedSort::custom('relevance', new SortNameRelevance($this->request->input('filter.name'))),
                 'name',
                 'created_at',
                 'strength',
@@ -163,7 +165,11 @@ final class IngredientQueryFilter extends QueryBuilder
                 }),
                 AllowedSort::field('total_cocktails', 'cocktails_count'),
             ])
-            ->allowedIncludes(['parentIngredient', 'prices', 'ingredientParts', 'images', 'descendants', 'ancestors'])
+            ->allowedIncludes([
+                'parentIngredient', 'ingredientParts', 'images', 'descendants', 'ancestors', 'tasteDescriptors',
+                AllowedInclude::callback('prices', fn ($prices) => $prices->with('priceCategory')),
+                AllowedInclude::custom('substitutes', new IncludeSubstitutes()),
+            ])
             ->withCount('cocktails')
             ->filterByBar('ingredients')
             ->withInBarShelfColumn()

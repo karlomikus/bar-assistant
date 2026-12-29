@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Models;
 
-use Spatie\Sluggable\HasSlug;
 use Laravel\Scout\EngineManager;
-use Spatie\Sluggable\SlugOptions;
 use Illuminate\Support\Facades\Log;
 use Kami\Cocktail\Models\Concerns\HasImages;
 use Kami\Cocktail\Models\Concerns\HasAuthors;
+use Kami\Cocktail\Models\Concerns\HasBarSlug;
 use Kami\Cocktail\Models\Enums\BarStatusEnum;
 use Kami\Cocktail\Services\MeilisearchService;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -23,7 +22,7 @@ class Bar extends BaseModel implements UploadableInterface
     /** @use \Illuminate\Database\Eloquent\Factories\HasFactory<\Database\Factories\BarFactory> */
     use HasFactory;
     use HasAuthors;
-    use HasSlug;
+    use HasBarSlug;
     use HasImages;
 
     public function getUploadPath(): string
@@ -67,15 +66,6 @@ class Bar extends BaseModel implements UploadableInterface
 
         $this->search_token = $tenantToken;
         $this->save();
-    }
-
-    public function getSlugOptions(): SlugOptions
-    {
-        return SlugOptions::create()
-            ->generateSlugsFrom(['name'])
-            ->saveSlugsTo('slug')
-            ->slugsShouldBeNoLongerThan(100)
-            ->doNotGenerateSlugsOnUpdate();
     }
 
     /**

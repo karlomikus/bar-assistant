@@ -47,7 +47,8 @@ RUN composer install --optimize-autoloader --no-dev --no-scripts
 
 COPY --chown=www-data:www-data . .
 
-ADD --chown=www-data:www-data "https://github.com/bar-assistant/data.git" ./resources/data
+ARG BAR_ASSISTANT_DATA=https://github.com/bar-assistant/data.git#v5
+ADD --chown=www-data:www-data "$BAR_ASSISTANT_DATA" ./resources/data
 
 RUN composer dump-autoload --optimize \
     && sed -i "s/{{VERSION}}/$BAR_ASSISTANT_VERSION/g" ./docs/openapi-generated.yaml \

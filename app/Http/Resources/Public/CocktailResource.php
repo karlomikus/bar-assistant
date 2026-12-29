@@ -9,6 +9,7 @@ use Kami\Cocktail\Models\CocktailIngredient;
 use Kami\Cocktail\Http\Resources\AmountFormats;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Kami\Cocktail\Models\CocktailIngredientSubstitute;
+use Kami\Cocktail\OpenAPI\Schemas\CocktailTranslation;
 use Kami\Cocktail\Services\BarCocktailInventoryService;
 
 /**
@@ -19,6 +20,7 @@ use Kami\Cocktail\Services\BarCocktailInventoryService;
     description: 'Public details about a cocktail',
     required: ['slug', 'name', 'instructions', 'garnish', 'description', 'source', 'public_id', 'public_at', 'images', 'tags', 'glass', 'utensils', 'method', 'created_at', 'abv', 'year', 'ingredients'],
     properties: [
+        new OAT\Property(property: 'zh', type: CocktailTranslation::class, nullable: true),
        new OAT\Property(property: 'slug', type: 'string', example: 'cocktail-name-1', description: 'Unique string that can be used to reference a specific cocktail.'),
        new OAT\Property(property: 'name', type: 'string', example: 'Cocktail Name', description: 'Name of the cocktail'),
        new OAT\Property(property: 'instructions', type: 'string', example: 'Shake well and serve.', description: 'Instructions for preparing the cocktail'),
@@ -46,6 +48,7 @@ use Kami\Cocktail\Services\BarCocktailInventoryService;
                type: 'object',
                required: ['name', 'amount', 'amount_max', 'units', 'units_formatted', 'optional', 'note', 'substitutes'],
                properties: [
+                   new OAT\Property(property: 'name_zh', type: ['string', 'null']),
                    new OAT\Property(property: 'name', type: 'string', example: 'Gin', description: 'Name of the ingredient'),
                    new OAT\Property(property: 'amount', type: 'number', format: 'float', example: 50, description: 'Amount of the ingredient in the cocktail'),
                    new OAT\Property(property: 'amount_max', type: 'number', format: 'float', nullable: true, example: null, description: 'Maximum amount of the ingredient that can be used'),
@@ -61,6 +64,7 @@ use Kami\Cocktail\Services\BarCocktailInventoryService;
                            type: 'object',
                            required: ['name', 'amount', 'amount_max', 'units'],
                            properties: [
+                               new OAT\Property(property: 'name_zh', type: ['string', 'null']),
                                new OAT\Property(property: 'name', type: 'string', example: 'Vodka', description: 'Name of the substitute ingredient'),
                                new OAT\Property(property: 'amount', type: 'number', format: 'float', example: 50, description: 'Amount of the substitute ingredient'),
                                new OAT\Property(property: 'amount_max', type: 'number', format: 'float', nullable: true, example: null, description: 'Maximum amount of the substitute ingredient that can be used'),
@@ -86,6 +90,7 @@ class CocktailResource extends JsonResource
     public function toArray($request)
     {
         return [
+            'zh' => $this->zh,
             'slug' => $this->slug,
             'name' => $this->name,
             'instructions' => $this->instructions,
@@ -111,6 +116,7 @@ class CocktailResource extends JsonResource
             'author' => $this->author,
             'ingredients' => $this->ingredients->map(fn (CocktailIngredient $cocktailIngredient) => [
                 'name' => $cocktailIngredient->ingredient->name,
+                'name_zh' => $cocktailIngredient->ingredient->zh['name'] ?? null,
                 'amount' => $cocktailIngredient->amount,
                 'amount_max' => $cocktailIngredient->amount_max,
                 'units' => $cocktailIngredient->units,
@@ -119,6 +125,7 @@ class CocktailResource extends JsonResource
                 'note' => $cocktailIngredient->note,
                 'substitutes' => $cocktailIngredient->substitutes->map(fn (CocktailIngredientSubstitute $substitute) => [
                     'name' => $substitute->ingredient->name,
+                    'name_zh' => $substitute->ingredient->zh['name'] ?? null,
                     'amount' => $substitute->amount,
                     'amount_max' => $substitute->amount_max,
                     'units' => $substitute->units,

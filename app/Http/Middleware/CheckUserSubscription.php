@@ -21,7 +21,7 @@ class CheckUserSubscription
         if ($request->user() && !$request->user()->hasActiveSubscription()) {
             return response()->json([
                 'error' => 'api_error',
-                'message' => 'You can not do that on your current subscription plan!'
+                'message' => __('You can not do that on your current subscription plan!')
             ], 400);
         }
 
