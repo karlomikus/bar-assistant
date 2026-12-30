@@ -20,7 +20,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
         'is_bar_shared' => OA\Type::Boolean,
         'created_at' => new OA\Schema(format: 'date-time', example: '2023-05-14T21:23:40.000000Z'),
         'created_user' => new OA\Schema(ref: UserBasicResource::class),
-        'cocktails' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: CocktailBasicResource::class)),
+        'cocktails' => new OA\Schema\Items(ref: CocktailBasicResource::class),
     ],
     required: ['id', 'name', 'description', 'is_bar_shared', 'created_at']
 )]

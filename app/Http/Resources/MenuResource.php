@@ -18,7 +18,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
         'is_enabled' => new OA\Schema(type: 'boolean', example: true, description: 'Is menu enabled'),
         'created_at' => new OA\Schema(format: 'date-time', type: 'string', description: 'Creation date'),
         'updated_at' => new OA\Schema(format: 'date-time', type: 'string', description: 'Last update date', nullable: true),
-        'categories' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: MenuCategoryResource::class), description: 'Menu categories'),
+        'categories' => new OA\Schema\Items(ref: MenuCategoryResource::class, description: 'Menu categories'),
     ],
     required: ['id', 'is_enabled', 'created_at', 'updated_at', 'categories']
 )]

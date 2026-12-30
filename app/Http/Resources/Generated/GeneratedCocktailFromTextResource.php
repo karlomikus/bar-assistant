@@ -19,8 +19,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
         'author' => new OA\Schema(type: 'string', nullable: true, example: 'Donn Beach', description: 'Generated author or creator of the cocktail'),
         'year' => new OA\Schema(type: 'integer', nullable: true, example: 1934, description: 'Year the cocktail was created or first published'),
         'origin_bar' => new OA\Schema(type: 'string', nullable: true, example: 'American Bar, London', description: 'Historical bar or venue where the cocktail was created'),
-        'tags' => new OA\Schema(type: 'array', description: 'Suggested tags derived from the recipe text', items: new OA\Schema\Items(type: 'string', example: 'citrusy')),
-        'ingredients' => new OA\Schema(type: 'array', description: 'List of ingredients required for the cocktail', items: new OA\Schema\Items(
+        'tags' => new OA\Schema\Items(type: 'string', example: 'citrusy', description: 'Suggested tags derived from the recipe text'),
+        'ingredients' => new OA\Schema\Items(
             type: 'object',
             properties: [
                 'name' => new OA\Schema(type: 'string', example: 'White Rum', description: 'Name of the ingredient'),
@@ -30,7 +30,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
                 'note' => new OA\Schema(type: 'string', example: 'White Rum', description: 'Additional note about the ingredient', nullable: true)
             ],
             required: ['name', 'amount', 'units'],
-        )),
+            description: 'List of ingredients required for the cocktail',
+        ),
     ],
     required: ['name', 'instructions', 'ingredients'],
 )]

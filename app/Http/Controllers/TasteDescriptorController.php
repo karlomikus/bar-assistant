@@ -22,7 +22,7 @@ class TasteDescriptorController extends Controller
     ])]
     #[BAO\SuccessfulResponse(content: [
         new OA\MediaType\Json(properties: [
-            'data' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: TasteDescriptorResource::class)),
+            'data' => new OA\Schema\Items(ref: TasteDescriptorResource::class),
         ]),
     ])]
     #[BAO\NotAuthorizedResponse]

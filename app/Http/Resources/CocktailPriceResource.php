@@ -21,12 +21,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
         'missing_prices_count' => new OA\Schema(type: 'integer', example: 2, description: 'Number of ingredients that are missing defined prices in this category'),
         'price_category' => new OA\Schema(ref: PriceCategoryResource::class),
         'total_price' => new OA\Schema(ref: PriceResource::class, description: 'Total cocktail price, sum of `price_per_pour` amounts'),
-        'prices_per_ingredient' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['ingredient', 'price_per_unit', 'price_per_use', 'units'], properties: [
+        'prices_per_ingredient' => new OA\Schema\Items(type: 'object', required: ['ingredient', 'price_per_unit', 'price_per_use', 'units'], properties: [
             'ingredient' => new OA\Schema(ref: IngredientBasicResource::class),
             'units' => new OA\Schema(type: 'string', description: 'Units used for price calculation'),
             'price_per_unit' => new OA\Schema(ref: PriceResource::class, description: 'Price per 1 unit of ingredient amount'),
             'price_per_use' => new OA\Schema(ref: PriceResource::class, description: 'Price per cocktail ingredient part'),
-        ]), description: 'Prices per each ingredient.'),
+        ], description: 'Prices per each ingredient.'),
     ],
     required: ['missing_prices_count', 'price_category', 'total_price', 'prices_per_ingredient']
 )]

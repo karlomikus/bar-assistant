@@ -76,10 +76,10 @@ class ImportController extends Controller
             'data' => new OA\Schema(type: 'object', properties: [
                 'schema_version' => new OA\Schema(type: 'string', example: 'schema4'),
                 'schema' => new OA\Schema(ref: Schema::SCHEMA_URL),
-                'scraper_meta' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
+                'scraper_meta' => new OA\Schema\Items(type: 'object', properties: [
                     'ingredient_name' => OA\Type::String,
                     'source' => OA\Type::String,
-                ], required: ['ingredient_name', 'source'])),
+                ], required: ['ingredient_name', 'source']),
             ], required: ['schema_version', 'schema', 'scraper_meta']),
         ], required: ['data']),
     ])]

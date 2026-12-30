@@ -46,7 +46,7 @@ class ImageController extends Controller
         required: true,
         content: [
             new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(type: 'object', required: ['images'], properties: [
-                'images' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: BAO\Schemas\ImageRequest::class)),
+                'images' => new OA\Schema\Items(ref: BAO\Schemas\ImageRequest::class),
             ])),
         ]
     ))]

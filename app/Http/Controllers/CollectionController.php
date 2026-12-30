@@ -163,7 +163,7 @@ class CollectionController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                'cocktails' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer')),
+                'cocktails' => new OA\Schema\Items(type: 'integer'),
             ]),
         ]
     ))]

@@ -400,7 +400,7 @@ class GenerateController extends Controller
         required: true,
         content: [
             new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(type: 'object', required: ['images'], properties: [
-                'images' => new OA\Schema(type: 'array', minItems: 1, maxItems: 10, description: 'One or more photos of the bar shelf', items: new OA\Schema\Items(type: 'string', format: 'binary')),
+                'images' => new OA\Schema\Items(type: 'string', format: 'binary', minItems: 1, maxItems: 10, description: 'One or more photos of the bar shelf'),
             ])),
         ]
     ))]

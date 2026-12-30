@@ -92,9 +92,9 @@ class ShoppingListController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                'ingredients' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
+                'ingredients' => new OA\Schema\Items(type: 'object', properties: [
                     'id' => OA\Type::Integer,
-                ])),
+                ]),
             ]),
         ]
     ))]

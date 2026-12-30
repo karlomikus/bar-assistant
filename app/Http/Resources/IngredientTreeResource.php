@@ -15,7 +15,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
     description: 'Represents an ingredient tree with its children',
     properties: [
         'ingredient' => new OA\Schema(ref: IngredientBasicResource::class),
-        'children' => new OA\Schema(type: 'array', description: 'Recursive list of child ingredients', items: new OA\Schema\Items(ref: self::class)),
+        'children' => new OA\Schema\Items(ref: self::class, description: 'Recursive list of child ingredients'),
     ],
     required: ['ingredient', 'children']
 )]

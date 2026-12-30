@@ -20,7 +20,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
         'cocktails_count' => new OA\Schema(type: 'integer', example: 32, description: 'The number of cocktails that use this glassware'),
         'volume' => new OA\Schema(type: 'number', format: 'float', nullable: true, example: 120.0, description: 'The volume of the glassware'),
         'volume_units' => new OA\Schema(type: 'string', nullable: true, example: 'ml', description: 'The volume units of the glassware'),
-        'images' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: ImageResource::class), description: 'Glassware images'),
+        'images' => new OA\Schema\Items(ref: ImageResource::class, description: 'Glassware images'),
     ],
     required: ['id', 'name', 'description', 'cocktails_count', 'volume', 'volume_units']
 )]

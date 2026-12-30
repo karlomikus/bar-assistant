@@ -31,7 +31,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
         ], required: ['currency', 'amount', 'date'], nullable: true),
         'update_payment_url' => OA\Format::Uri,
         'cancel_url' => OA\Format::Uri,
-        'transactions' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
+        'transactions' => new OA\Schema\Items(type: 'object', properties: [
             'total' => OA\Type::String,
             'tax' => OA\Type::String,
             'currency' => OA\Type::String,
@@ -41,7 +41,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
             'billed_at' => OA\Format::DateTime,
             'created_at' => OA\Format::DateTime,
             'updated_at' => new OA\Schema(type: 'string', format: 'date-time', nullable: true),
-        ], required: ['total', 'tax', 'currency', 'status', 'invoice_number', 'url', 'billed_at', 'created_at', 'updated_at'])),
+        ], required: ['total', 'tax', 'currency', 'status', 'invoice_number', 'url', 'billed_at', 'created_at', 'updated_at']),
     ],
     required: ['type', 'paddle_id', 'status', 'created_at', 'updated_at', 'paused_at', 'ends_at', 'past_due', 'is_recurring', 'next_billed_at', 'update_payment_url', 'cancel_url'],
 )]

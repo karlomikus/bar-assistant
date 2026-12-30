@@ -19,8 +19,8 @@ use Kami\Cocktail\OpenAPI\Schemas\ProfileSettings;
         'name' => new OA\Schema(type: 'string', example: 'Floral'),
         'email' => new OA\Schema(type: 'string', format: 'email', example: 'example@example.com', description: 'User email'),
         'is_subscribed' => new OA\Schema(type: 'boolean', example: true, description: 'Is user subscribed'),
-        'memberships' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: BarMembershipResource::class), description: 'User memberships'),
-        'oauth_credentials' => new OA\Schema(type: 'array', description: 'OAuth credentials', items: new OA\Schema\Items(ref: OauthCredentialResource::class)),
+        'memberships' => new OA\Schema\Items(ref: BarMembershipResource::class, description: 'User memberships'),
+        'oauth_credentials' => new OA\Schema\Items(ref: OauthCredentialResource::class, description: 'OAuth credentials'),
         'settings' => new OA\Schema(ref: ProfileSettings::class, nullable: true),
     ],
     required: ['id', 'name', 'email', 'is_subscribed', 'memberships', 'oauth_credentials', 'settings']

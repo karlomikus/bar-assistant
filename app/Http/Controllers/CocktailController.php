@@ -91,12 +91,12 @@ class CocktailController extends Controller
     #[BAO\SuccessfulResponse(content: [
         new BAO\PaginateData(CocktailResource::class, [
             new OA\Property(property: 'filters', schema: new OA\Schema(type: 'object', required: ['authors', 'origin_bars'], properties: [
-                'authors' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
+                'authors' => new OA\Schema\Items(type: 'object', required: ['name'], properties: [
                     'name' => OA\Type::String,
-                ])),
-                'origin_bars' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
+                ]),
+                'origin_bars' => new OA\Schema\Items(type: 'object', required: ['name'], properties: [
                     'name' => OA\Type::String,
-                ])),
+                ]),
             ])),
         ]),
     ])]

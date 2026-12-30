@@ -19,7 +19,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
        'name' => new OA\Schema(type: 'string', example: 'Bar name', description: 'Name of the bar'),
        'subtitle' => new OA\Schema(type: 'string', nullable: true, example: 'A short subtitle of a bar', description: 'Optional short quip about the bar'),
        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Bar description', description: 'Description of the bar'),
-       'images' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: ImageResource::class), description: 'Images associated with the bar'),
+       'images' => new OA\Schema\Items(ref: ImageResource::class, description: 'Images associated with the bar'),
        'is_menu_enabled' => new OA\Schema(type: 'boolean', example: true, description: 'Whether the bar has enabled its menu for public viewing'),
     ],
     required: ['id', 'slug', 'name', 'subtitle', 'description', 'images', 'is_menu_enabled'],

@@ -29,9 +29,9 @@ use Kami\Cocktail\Models\Enums\MenuItemTypeEnum;
             ]),
         ], required: ['name', 'is_public', 'slug', 'subtitle', 'description']),
         'updated_at' => new OA\Schema(format: 'date-time', type: 'string', description: 'Last update date', nullable: true),
-        'categories' => new OA\Schema(type: 'array', description: 'List of menu categories', items: new OA\Schema\Items(type: 'object', properties: [
+        'categories' => new OA\Schema\Items(type: 'object', properties: [
             'name' => new OA\Schema(type: 'string', example: 'Category name'),
-            'items' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
+            'items' => new OA\Schema\Items(type: 'object', properties: [
                 'in_bar_shelf' => new OA\Schema(type: 'boolean', example: false),
                 'type' => new OA\Schema(ref: MenuItemTypeEnum::class),
                 'sort' => new OA\Schema(type: 'integer', example: 1),
@@ -41,8 +41,8 @@ use Kami\Cocktail\Models\Enums\MenuItemTypeEnum;
                 'name' => new OA\Schema(type: 'string', example: 'Cocktail name'),
                 'description' => new OA\Schema(type: 'string', nullable: true),
                 'image' => new OA\Schema(type: 'string', nullable: true, description: 'Image URL'),
-            ], required: ['in_bar_shelf', 'type', 'sort', 'price', 'public_id', 'name', 'description'])),
-            ], required: ['name', 'items'])),
+            ], required: ['in_bar_shelf', 'type', 'sort', 'price', 'public_id', 'name', 'description']),
+            ], required: ['name', 'items'], description: 'List of menu categories'),
     ],
     required: ['bar', 'updated_at', 'categories']
 )]

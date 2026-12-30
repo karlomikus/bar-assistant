@@ -44,7 +44,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
             'can_activate',
             'can_deactivate',
         ]),
-        'images' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: ImageResource::class), description: 'Images associated with the bar'),
+        'images' => new OA\Schema\Items(ref: ImageResource::class, description: 'Images associated with the bar'),
         'is_public' => new OA\Schema(type: 'boolean', default: false, example: true),
     ],
     required: [

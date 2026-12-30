@@ -17,7 +17,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
         'id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the cocktail'),
         'slug' => new OA\Schema(type: 'string', example: 'old-fashioned-1', description: 'The slug of the cocktail'),
         'name' => new OA\Schema(type: 'string', example: 'Old fashioned', description: 'The name of the cocktail'),
-        'short_ingredients' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'string', example: 'Vodka'), description: 'List of short ingredient names'),
+        'short_ingredients' => new OA\Schema\Items(type: 'string', example: 'Vodka', description: 'List of short ingredient names'),
         'image' => new OA\Schema(ref: ImageResource::class),
     ],
     required: ['id', 'slug', 'name']

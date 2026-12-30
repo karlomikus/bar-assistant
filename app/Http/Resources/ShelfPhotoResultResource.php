@@ -11,8 +11,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'ShelfPhotoResultResource',
     description: 'Result of identifying bottles on an uploaded shelf photo',
     properties: [
-        'stocked' => new OA\Schema(type: 'array', description: 'Bar ingredients marked as in stock', items: new OA\Schema\Items(ref: IngredientBasicResource::class)),
-        'unmatched' => new OA\Schema(type: 'array', description: 'Bottle names read from the photo that match no bar ingredient and were not stocked', items: new OA\Schema\Items(type: 'string', example: 'Captin Morgon')),
+        'stocked' => new OA\Schema\Items(ref: IngredientBasicResource::class, description: 'Bar ingredients marked as in stock'),
+        'unmatched' => new OA\Schema\Items(type: 'string', example: 'Captin Morgon', description: 'Bottle names read from the photo that match no bar ingredient and were not stocked'),
     ],
     required: ['stocked', 'unmatched'],
 )]

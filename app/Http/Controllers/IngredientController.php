@@ -62,16 +62,16 @@ class IngredientController extends Controller
     #[BAO\SuccessfulResponse(content: [
         new BAO\PaginateData(IngredientResource::class, [
             new OA\Property(property: 'filters', schema: new OA\Schema(type: 'object', required: ['origins', 'distilleries'], properties: [
-                'origins' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
+                'origins' => new OA\Schema\Items(type: 'object', required: ['name'], properties: [
                     'name' => OA\Type::String,
-                ])),
-                'distilleries' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
+                ]),
+                'distilleries' => new OA\Schema\Items(type: 'object', required: ['name'], properties: [
                     'name' => OA\Type::String,
-                ])),
-                'taste_descriptors' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
+                ]),
+                'taste_descriptors' => new OA\Schema\Items(type: 'object', required: ['name'], properties: [
                     'name' => OA\Type::String,
                     'group' => new OA\Schema(type: 'string', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile']),
-                ])),
+                ]),
             ])),
         ]),
     ])]

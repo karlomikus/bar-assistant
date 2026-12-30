@@ -14,6 +14,6 @@ class WrapItemsWithData extends OA\MediaType\Json
      */
     public function __construct(string $className)
     {
-        parent::__construct(properties: [new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: $className)))], required: ['data']);
+        parent::__construct(properties: [new OA\Property(property: 'data', schema: new OA\Schema\Items(ref: $className))], required: ['data']);
     }
 }

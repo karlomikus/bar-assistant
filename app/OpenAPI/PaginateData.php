@@ -16,7 +16,7 @@ class PaginateData extends OA\MediaType\Json
     public function __construct(string $className, array $meta = [])
     {
         parent::__construct(properties: [
-            new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: $className), description: 'The data for the current page')),
+            new OA\Property(property: 'data', schema: new OA\Schema\Items(ref: $className, description: 'The data for the current page')),
             new OA\Property(property: 'links', schema: new OA\Schema(type: 'object', properties: [
                 'first' => new OA\Schema(type: 'string', nullable: true, description: 'Link to the first page'),
                 'last' => new OA\Schema(type: 'string', nullable: true, description: 'Link to the last page'),

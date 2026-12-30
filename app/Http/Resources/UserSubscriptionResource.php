@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'UserSubscription',
     description: 'User subscription resource',
     properties: [
-        'prices' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'string')),
+        'prices' => new OA\Schema\Items(type: 'string'),
         'customer' => new OA\Schema(type: 'object', properties: [
             'paddle_id' => new OA\Schema(type: 'string', nullable: true),
             'paddle_email' => new OA\Schema(type: 'string', nullable: true),
