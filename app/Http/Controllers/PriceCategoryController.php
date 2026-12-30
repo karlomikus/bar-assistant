@@ -60,7 +60,7 @@ class PriceCategoryController extends Controller
         ]
     ))]
     #[OA\Response(response: 201, description: 'Successful response', headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     public function store(PriceCategoryService $service, PriceCategoryRequest $request): Response

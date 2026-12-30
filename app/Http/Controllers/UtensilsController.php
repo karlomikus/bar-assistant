@@ -61,7 +61,7 @@ class UtensilsController extends Controller
     #[OA\Response(response: 201, description: 'Successful response', content: [
         new BAO\WrapObjectWithData(UtensilResource::class),
     ], headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     public function store(UtensilService $utensilService, UtensilRequest $request): Response

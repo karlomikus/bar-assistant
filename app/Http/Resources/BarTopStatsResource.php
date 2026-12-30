@@ -11,19 +11,19 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'BarTopStatsResource',
     description: 'Resource representing total stats for a bar',
     properties: [
-        new OA\Property(property: 'top_bar_cocktails', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['id', 'slug', 'name', 'avg_rating', 'votes'], properties: [
-            new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
-            new OA\Property(property: 'slug', schema: new OA\Schema(type: 'string', example: 'gin')),
-            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Gin')),
-            new OA\Property(property: 'avg_rating', schema: new OA\Schema(type: 'number', example: 1)),
-            new OA\Property(property: 'votes', schema: new OA\Schema(type: 'integer', example: 1)),
-        ]))),
-        new OA\Property(property: 'top_member_ingredients', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['id', 'slug', 'name', 'cocktails_count'], properties: [
-            new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
-            new OA\Property(property: 'slug', schema: new OA\Schema(type: 'string', example: 'old-fashioned')),
-            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Old Fashioned')),
-            new OA\Property(property: 'cocktails_count', schema: new OA\Schema(type: 'integer', example: 3)),
-        ])))
+        'top_bar_cocktails' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['id', 'slug', 'name', 'avg_rating', 'votes'], properties: [
+            'id' => new OA\Schema(type: 'integer', example: 1),
+            'slug' => new OA\Schema(type: 'string', example: 'gin'),
+            'name' => new OA\Schema(type: 'string', example: 'Gin'),
+            'avg_rating' => new OA\Schema(type: 'number', example: 1),
+            'votes' => new OA\Schema(type: 'integer', example: 1),
+        ])),
+        'top_member_ingredients' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['id', 'slug', 'name', 'cocktails_count'], properties: [
+            'id' => new OA\Schema(type: 'integer', example: 1),
+            'slug' => new OA\Schema(type: 'string', example: 'old-fashioned'),
+            'name' => new OA\Schema(type: 'string', example: 'Old Fashioned'),
+            'cocktails_count' => new OA\Schema(type: 'integer', example: 3),
+        ]))
     ],
     required: ['top_bar_cocktails', 'top_member_ingredients']
 )]

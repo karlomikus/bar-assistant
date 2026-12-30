@@ -66,7 +66,7 @@ class NoteController extends Controller
     #[OA\Response(response: 201, description: 'Successful response', content: [
         new BAO\WrapObjectWithData(NoteResource::class),
     ], headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]

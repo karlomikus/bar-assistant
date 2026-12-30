@@ -92,9 +92,9 @@ class ShoppingListController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'ingredients', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
-                    new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
-                ]))),
+                'ingredients' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
+                    'id' => OA\Type::Integer,
+                ])),
             ]),
         ]
     ))]
@@ -124,14 +124,14 @@ class ShoppingListController extends Controller
     #[OA\Operation\Get(path: '/members/{id}/shopping-list/share', tags: ['Member shopping list'], operationId: 'shareShoppingList', description: 'Get a shopping list in a specific format', summary: 'Share shopping list', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OA\Parameter(name: 'type', in: 'query', description: 'Type of share. Available types: `markdown`.', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'type', in: 'query', description: 'Type of share. Available types: `markdown`.', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new OA\MediaType\Json(required: ['data'], properties: [
-            new OA\Property(property: 'data', schema: new OA\Schema(type: 'object', required: ['type', 'content'], properties: [
-                new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', example: 'markdown')),
-                new OA\Property(property: 'content', schema: new OA\Schema(type: 'string', example: '<content in requested format>')),
-            ])),
+            'data' => new OA\Schema(type: 'object', required: ['type', 'content'], properties: [
+                'type' => new OA\Schema(type: 'string', example: 'markdown'),
+                'content' => new OA\Schema(type: 'string', example: '<content in requested format>'),
+            ]),
         ]),
     ])]
     #[BAO\NotAuthorizedResponse]

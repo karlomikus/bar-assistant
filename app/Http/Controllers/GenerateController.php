@@ -52,7 +52,7 @@ class GenerateController extends Controller
             new OA\MediaType\Json(
                 type: 'object',
                 properties: [
-                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', maxLength: 500, example: 'Vodka', description: 'Name of the ingredient to complete information for')),
+                    'name' => new OA\Schema(type: 'string', maxLength: 500, example: 'Vodka', description: 'Name of the ingredient to complete information for'),
                 ],
                 required: ['name'],
             ),
@@ -92,7 +92,7 @@ class GenerateController extends Controller
             new OA\MediaType\Json(
                 type: 'object',
                 properties: [
-                    new OA\Property(property: 'ingredient_id', schema: new OA\Schema(type: 'string', example: 'vodka', description: 'Id or slug of the ingredient to classify')),
+                    'ingredient_id' => new OA\Schema(type: 'string', example: 'vodka', description: 'Id or slug of the ingredient to classify'),
                 ],
                 required: ['ingredient_id'],
             ),
@@ -156,7 +156,7 @@ class GenerateController extends Controller
             new OA\MediaType\Json(
                 type: 'object',
                 properties: [
-                    new OA\Property(property: 'cocktail_id', schema: new OA\Schema(type: 'string', example: 'Vodka', description: 'Id or slug of the ingredient')),
+                    'cocktail_id' => new OA\Schema(type: 'string', example: 'Vodka', description: 'Id or slug of the ingredient'),
                 ],
                 required: ['cocktail_id'],
             ),
@@ -247,7 +247,7 @@ class GenerateController extends Controller
             new OA\MediaType\Json(
                 type: 'object',
                 properties: [
-                    new OA\Property(property: 'recipe', schema: new OA\Schema(type: 'string', maxLength: 10000, example: 'My recipe details are here...', description: 'The raw text of the cocktail recipe to parse'))
+                    'recipe' => new OA\Schema(type: 'string', maxLength: 10000, example: 'My recipe details are here...', description: 'The raw text of the cocktail recipe to parse')
                 ],
                 required: ['recipe'],
             ),
@@ -297,8 +297,8 @@ class GenerateController extends Controller
             new OA\MediaType\Json(
                 type: 'object',
                 properties: [
-                    new OA\Property(property: 'cocktail_id', schema: new OA\Schema(type: 'string', example: 'negroni', description: 'Id or slug of the cocktail to generate an image for')),
-                    new OA\Property(property: 'style', schema: new OA\Schema(type: 'string', nullable: true, enum: ['editorial', 'vintage', 'moody', 'illustration'], example: 'editorial', description: 'Optional predefined backend style identifier for the generated image')),
+                    'cocktail_id' => new OA\Schema(type: 'string', example: 'negroni', description: 'Id or slug of the cocktail to generate an image for'),
+                    'style' => new OA\Schema(type: 'string', nullable: true, enum: ['editorial', 'vintage', 'moody', 'illustration'], example: 'editorial', description: 'Optional predefined backend style identifier for the generated image'),
                 ],
                 required: ['cocktail_id'],
             ),
@@ -350,8 +350,8 @@ class GenerateController extends Controller
             new OA\MediaType\Json(
                 type: 'object',
                 properties: [
-                    new OA\Property(property: 'ingredient_id', schema: new OA\Schema(type: 'string', example: 'vodka', description: 'Id or slug of the ingredient to generate an image for')),
-                    new OA\Property(property: 'style', schema: new OA\Schema(type: 'string', nullable: true, maxLength: 255, example: 'editorial studio photo', description: 'Optional visual style hint for the generated image')),
+                    'ingredient_id' => new OA\Schema(type: 'string', example: 'vodka', description: 'Id or slug of the ingredient to generate an image for'),
+                    'style' => new OA\Schema(type: 'string', nullable: true, maxLength: 255, example: 'editorial studio photo', description: 'Optional visual style hint for the generated image'),
                 ],
                 required: ['ingredient_id'],
             ),
@@ -400,7 +400,7 @@ class GenerateController extends Controller
         required: true,
         content: [
             new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(type: 'object', required: ['images'], properties: [
-                new OA\Property(property: 'images', schema: new OA\Schema(type: 'array', minItems: 1, maxItems: 10, description: 'One or more photos of the bar shelf', items: new OA\Schema\Items(type: 'string', format: 'binary'))),
+                'images' => new OA\Schema(type: 'array', minItems: 1, maxItems: 10, description: 'One or more photos of the bar shelf', items: new OA\Schema\Items(type: 'string', format: 'binary')),
             ])),
         ]
     ))]

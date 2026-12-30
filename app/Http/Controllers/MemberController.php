@@ -86,7 +86,7 @@ class MemberController extends Controller
         ]
     ))]
     #[OA\Response(response: 201, description: 'Successful response', headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string', format: 'uri-reference')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Format::UriReference),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]

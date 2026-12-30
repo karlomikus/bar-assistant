@@ -11,8 +11,8 @@ class ShoppingListRequest
 {
     /** @var array<mixed> */
     #[OA\Property(schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
-        new OA\Property(property: 'quantity', schema: new OA\Schema(type: 'integer')),
+        'id' => OA\Type::Integer,
+        'quantity' => OA\Type::Integer,
     ])))]
     public array $ingredients;
 }

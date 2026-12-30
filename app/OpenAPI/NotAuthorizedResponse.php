@@ -13,10 +13,10 @@ class NotAuthorizedResponse extends OA\Response
     public function __construct()
     {
         parent::__construct(response: 403, description: 'You are not authorized for this action.', content: [
-            new OA\MediaType\Json(properties: [new OA\Property(property: 'data', schema: new OA\Schema(type: 'object', ref: APIError::class))]),
+            new OA\MediaType\Json(properties: ['data' => new OA\Schema(type: 'object', ref: APIError::class)]),
         ], headers: [
-            new OA\Header(header: 'x-ratelimit-limit', description: 'Max number of attempts.', schema: new OA\Schema(type: 'integer')),
-            new OA\Header(header: 'x-ratelimit-remaining', description: 'Remaining number of attempts.', schema: new OA\Schema(type: 'integer')),
+            new OA\Header(header: 'x-ratelimit-limit', description: 'Max number of attempts.', schema: OA\Type::Integer),
+            new OA\Header(header: 'x-ratelimit-remaining', description: 'Remaining number of attempts.', schema: OA\Type::Integer),
         ]);
     }
 }

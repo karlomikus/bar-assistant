@@ -14,11 +14,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'Export',
     description: 'Export resource',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'filename', schema: new OA\Schema(type: 'string', example: 'cocktails.csv')),
-        new OA\Property(property: 'created_at', schema: new OA\Schema(format: 'date-time', type: 'string')),
-        new OA\Property(property: 'bar_name', schema: new OA\Schema(type: 'string', example: 'Bar name')),
-        new OA\Property(property: 'is_done', schema: new OA\Schema(type: 'boolean', example: true)),
+        'id' => new OA\Schema(type: 'integer', example: 1),
+        'filename' => new OA\Schema(type: 'string', example: 'cocktails.csv'),
+        'created_at' => OA\Format::DateTime,
+        'bar_name' => new OA\Schema(type: 'string', example: 'Bar name'),
+        'is_done' => new OA\Schema(type: 'boolean', example: true),
     ],
 )]
 class ExportResource extends JsonResource

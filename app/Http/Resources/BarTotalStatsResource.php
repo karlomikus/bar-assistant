@@ -11,14 +11,14 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'BarTotalStatsResource',
     description: 'Resource representing total stats for a bar',
     properties: [
-        new OA\Property(property: 'total_cocktails', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'total_ingredients', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'total_favorited_cocktails', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'total_shelf_cocktails', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'total_bar_shelf_ingredients', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'total_bar_shelf_cocktails', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'total_collections', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'total_bar_members', schema: new OA\Schema(type: 'integer', example: 1)),
+        'total_cocktails' => new OA\Schema(type: 'integer', example: 1),
+        'total_ingredients' => new OA\Schema(type: 'integer', example: 1),
+        'total_favorited_cocktails' => new OA\Schema(type: 'integer', example: 1),
+        'total_shelf_cocktails' => new OA\Schema(type: 'integer', example: 1),
+        'total_bar_shelf_ingredients' => new OA\Schema(type: 'integer', example: 1),
+        'total_bar_shelf_cocktails' => new OA\Schema(type: 'integer', example: 1),
+        'total_collections' => new OA\Schema(type: 'integer', example: 1),
+        'total_bar_members' => new OA\Schema(type: 'integer', example: 1),
     ],
     required: ['total_cocktails', 'total_ingredients', 'total_favorited_cocktails', 'total_shelf_cocktails', 'total_bar_shelf_ingredients', 'total_bar_shelf_cocktails', 'total_bar_members', 'total_collections']
 )]

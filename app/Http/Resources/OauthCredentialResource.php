@@ -14,9 +14,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'OauthCredential',
     description: 'OAuth Credential information',
     properties: [
-        new OA\Property(property: 'provider', schema: new OA\Schema(ref: SSOProviderResource::class)),
-        new OA\Property(property: 'created_at', schema: new OA\Schema(type: 'string', format: 'date-time')),
-        new OA\Property(property: 'updated_at', schema: new OA\Schema(type: 'string', format: 'date-time', nullable: true)),
+        'provider' => new OA\Schema(ref: SSOProviderResource::class),
+        'created_at' => OA\Format::DateTime,
+        'updated_at' => new OA\Schema(type: 'string', format: 'date-time', nullable: true),
     ],
     required: ['provider', 'created_at', 'updated_at'],
 )]

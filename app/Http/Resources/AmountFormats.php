@@ -14,24 +14,24 @@ use Kami\Cocktail\Models\ValueObjects\CocktailIngredientFormatter;
     schema: 'AmountFormats',
     description: 'Represents the amount of cocktail ingredient in different formats',
     properties: [
-        new OA\Property(property: 'ml', schema: new OA\Schema(type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
-            new OA\Property(property: 'amount', schema: new OA\Schema(type: 'number', format: 'float', example: 30)),
-            new OA\Property(property: 'amount_max', schema: new OA\Schema(type: 'number', format: 'float', example: 60)),
-            new OA\Property(property: 'units', schema: new OA\Schema(type: 'string', example: 'ml')),
-            new OA\Property(property: 'full_text', schema: new OA\Schema(type: 'string', example: '30-60 ml')),
-        ])),
-        new OA\Property(property: 'oz', schema: new OA\Schema(type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
-            new OA\Property(property: 'amount', schema: new OA\Schema(type: 'number', format: 'float', example: 1)),
-            new OA\Property(property: 'amount_max', schema: new OA\Schema(type: 'number', format: 'float', example: 2)),
-            new OA\Property(property: 'units', schema: new OA\Schema(type: 'string', example: 'oz')),
-            new OA\Property(property: 'full_text', schema: new OA\Schema(type: 'string', example: '1-2 oz')),
-        ])),
-        new OA\Property(property: 'cl', schema: new OA\Schema(type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
-            new OA\Property(property: 'amount', schema: new OA\Schema(type: 'number', format: 'float', example: 3)),
-            new OA\Property(property: 'amount_max', schema: new OA\Schema(type: 'number', format: 'float', example: 6)),
-            new OA\Property(property: 'units', schema: new OA\Schema(type: 'string', example: 'cl')),
-            new OA\Property(property: 'full_text', schema: new OA\Schema(type: 'string', example: '3-6 cl')),
-        ])),
+        'ml' => new OA\Schema(type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
+            'amount' => new OA\Schema(type: 'number', format: 'float', example: 30),
+            'amount_max' => new OA\Schema(type: 'number', format: 'float', example: 60),
+            'units' => new OA\Schema(type: 'string', example: 'ml'),
+            'full_text' => new OA\Schema(type: 'string', example: '30-60 ml'),
+        ]),
+        'oz' => new OA\Schema(type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
+            'amount' => new OA\Schema(type: 'number', format: 'float', example: 1),
+            'amount_max' => new OA\Schema(type: 'number', format: 'float', example: 2),
+            'units' => new OA\Schema(type: 'string', example: 'oz'),
+            'full_text' => new OA\Schema(type: 'string', example: '1-2 oz'),
+        ]),
+        'cl' => new OA\Schema(type: 'object', required: ['amount', 'amount_max', 'units', 'full_text'], properties: [
+            'amount' => new OA\Schema(type: 'number', format: 'float', example: 3),
+            'amount_max' => new OA\Schema(type: 'number', format: 'float', example: 6),
+            'units' => new OA\Schema(type: 'string', example: 'cl'),
+            'full_text' => new OA\Schema(type: 'string', example: '3-6 cl'),
+        ]),
     ],
     required: ['ml', 'oz', 'cl']
 )]

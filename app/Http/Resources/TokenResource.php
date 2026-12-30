@@ -14,7 +14,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'Token',
     description: 'Auth token resource',
     properties: [
-        new OA\Property(property: 'token', schema: new OA\Schema(example: '1|dvWHLWuZbmWWFbjaUDla393Q9jK5Ou9ujWYPcvII', type: 'string', description: 'Access token')),
+        'token' => new OA\Schema(example: '1|dvWHLWuZbmWWFbjaUDla393Q9jK5Ou9ujWYPcvII', type: 'string', description: 'Access token'),
     ],
     required: ['token'],
 )]

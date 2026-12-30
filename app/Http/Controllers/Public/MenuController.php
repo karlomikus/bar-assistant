@@ -13,7 +13,7 @@ use Kami\Cocktail\Http\Resources\MenuPublicResource;
 class MenuController extends Controller
 {
     #[OA\Operation\Get(path: '/public/bars/{slugOrId}/menu', tags: ['Public'], operationId: 'showPublicBarMenu', description: 'Show a public bar menu details. The bar must have menu enabled.', summary: 'Show public menu', parameters: [
-    new OA\Parameter(name: 'slugOrId', in: 'path', required: true, description: 'Database id or slug of bar', schema: new OA\Schema(type: 'string')),
+    new OA\Parameter(name: 'slugOrId', in: 'path', required: true, description: 'Database id or slug of bar', schema: OA\Type::String),
     ], security: [])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(MenuPublicResource::class),

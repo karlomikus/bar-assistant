@@ -14,13 +14,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'UserSubscription',
     description: 'User subscription resource',
     properties: [
-        new OA\Property(property: 'prices', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'string'))),
-        new OA\Property(property: 'customer', schema: new OA\Schema(type: 'object', properties: [
-            new OA\Property(property: 'paddle_id', schema: new OA\Schema(type: 'string', nullable: true)),
-            new OA\Property(property: 'paddle_email', schema: new OA\Schema(type: 'string', nullable: true)),
-            new OA\Property(property: 'paddle_name', schema: new OA\Schema(type: 'string', nullable: true)),
-        ], required: ['paddle_id', 'paddle_email', 'paddle_name'])),
-        new OA\Property(property: 'subscription', schema: new OA\Schema(ref: SubscriptionResource::class, nullable: true)),
+        'prices' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'string')),
+        'customer' => new OA\Schema(type: 'object', properties: [
+            'paddle_id' => new OA\Schema(type: 'string', nullable: true),
+            'paddle_email' => new OA\Schema(type: 'string', nullable: true),
+            'paddle_name' => new OA\Schema(type: 'string', nullable: true),
+        ], required: ['paddle_id', 'paddle_email', 'paddle_name']),
+        'subscription' => new OA\Schema(ref: SubscriptionResource::class, nullable: true),
     ],
     required: ['prices', 'customer', 'subscription']
 )]

@@ -15,13 +15,13 @@ use Kami\Cocktail\OpenAPI\Schemas\CalculatorBlockSettings;
     schema: 'CalculatorBlock',
     description: 'Represents a calculator block with basic information',
     properties: [
-        new OA\Property(property: 'label', schema: new OA\Schema(type: 'string', example: 'Block label', description: 'The label of the block')),
-        new OA\Property(property: 'variable_name', schema: new OA\Schema(type: 'string', example: 'block_variable_name', description: 'The variable name of the block')),
-        new OA\Property(property: 'value', schema: new OA\Schema(type: 'string', example: 'block_value', description: 'The value of the block')),
-        new OA\Property(property: 'sort', schema: new OA\Schema(type: 'integer', example: 1, description: 'The sort order of the block')),
-        new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', example: 'number', description: 'The type of the block')),
-        new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true, example: 'Block description', description: 'The description of the block')),
-        new OA\Property(property: 'settings', schema: new OA\Schema(ref: CalculatorBlockSettings::class, description: 'The settings of the block')),
+        'label' => new OA\Schema(type: 'string', example: 'Block label', description: 'The label of the block'),
+        'variable_name' => new OA\Schema(type: 'string', example: 'block_variable_name', description: 'The variable name of the block'),
+        'value' => new OA\Schema(type: 'string', example: 'block_value', description: 'The value of the block'),
+        'sort' => new OA\Schema(type: 'integer', example: 1, description: 'The sort order of the block'),
+        'type' => new OA\Schema(type: 'string', example: 'number', description: 'The type of the block'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Block description', description: 'The description of the block'),
+        'settings' => new OA\Schema(ref: CalculatorBlockSettings::class, description: 'The settings of the block'),
     ],
     required: ['sort', 'label', 'variable_name', 'value', 'description', 'settings']
 )]

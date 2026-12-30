@@ -22,7 +22,7 @@ class CocktailMethodController extends Controller
     #[OA\Operation\Get(path: '/cocktail-methods', tags: ['Cocktail method'], operationId: 'listCocktailMethods', description: 'Show a list of all cocktail methods in a bar', summary: 'List methods', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
         new OA\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes', explode: true, style: 'deepObject', schema: new OA\Schema(type: 'object', properties: [
-            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
+            'name' => OA\Type::String,
         ])),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -65,7 +65,7 @@ class CocktailMethodController extends Controller
         ]
     ))]
     #[BAO\SuccessfulResponse(response: 201, headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string', format: 'uri-reference')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Format::UriReference),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\ValidationFailedResponse]

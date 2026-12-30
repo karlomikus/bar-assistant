@@ -14,10 +14,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'BarMembership',
     description: 'Represents a bar membership',
     properties: [
-        new OA\Property(property: 'user_id', schema: new OA\Schema(type: 'integer', example: 1, description: 'The ID of the user')),
-        new OA\Property(property: 'user_name', schema: new OA\Schema(type: 'string', example: 'Bartender', description: 'The name of the user')),
-        new OA\Property(property: 'bar_id', schema: new OA\Schema(type: 'integer', example: 1, description: 'The ID of the bar')),
-        new OA\Property(property: 'user_role_id', schema: new OA\Schema(type: 'integer', example: 1, description: 'The ID of the role')),
+        'user_id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the user'),
+        'user_name' => new OA\Schema(type: 'string', example: 'Bartender', description: 'The name of the user'),
+        'bar_id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the bar'),
+        'user_role_id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the role'),
     ],
     required: ['user_id', 'user_name', 'bar_id', 'user_role_id']
 )]

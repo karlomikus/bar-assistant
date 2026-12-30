@@ -14,11 +14,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'IngredientTree',
     description: 'Represents an ingredient tree with its children',
     properties: [
-        new OA\Property(property: 'ingredient', schema: new OA\Schema(ref: IngredientBasicResource::class)),
-        new OA\Property(
-            property: 'children',
-            schema: new OA\Schema(type: 'array', description: 'Recursive list of child ingredients', items: new OA\Schema\Items(ref: self::class))
-        ),
+        'ingredient' => new OA\Schema(ref: IngredientBasicResource::class),
+        'children' => new OA\Schema(type: 'array', description: 'Recursive list of child ingredients', items: new OA\Schema\Items(ref: self::class)),
     ],
     required: ['ingredient', 'children']
 )]

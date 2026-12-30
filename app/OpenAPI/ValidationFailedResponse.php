@@ -15,8 +15,8 @@ class ValidationFailedResponse extends OA\Response
         parent::__construct(response: 422, description: 'Request validation failed.', content: [
             new OA\MediaType\Json(ref: ValidationError::class),
         ], headers: [
-            new OA\Header(header: 'x-ratelimit-limit', description: 'Max number of attempts.', schema: new OA\Schema(type: 'integer')),
-            new OA\Header(header: 'x-ratelimit-remaining', description: 'Remaining number of attempts.', schema: new OA\Schema(type: 'integer')),
+            new OA\Header(header: 'x-ratelimit-limit', description: 'Max number of attempts.', schema: OA\Type::Integer),
+            new OA\Header(header: 'x-ratelimit-remaining', description: 'Remaining number of attempts.', schema: OA\Type::Integer),
         ]);
     }
 }

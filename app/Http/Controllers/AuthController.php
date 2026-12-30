@@ -107,7 +107,7 @@ class AuthController extends Controller
         ]
     ), security: [])]
     #[BAO\SuccessfulResponse(response: 201, headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotFoundResponse]
     #[BAO\ValidationFailedResponse]
@@ -129,7 +129,7 @@ class AuthController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', required: ['email'], properties: [
-                new OA\Property(property: 'email', schema: new OA\Schema(type: 'string', format: 'email', maxLength: 255, example: 'admin@example.com')),
+                'email' => new OA\Schema(type: 'string', format: 'email', maxLength: 255, example: 'admin@example.com'),
             ]),
         ]
     ), security: [])]
@@ -161,10 +161,10 @@ class AuthController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', required: ['token', 'email', 'password', 'password_confirmation'], properties: [
-                new OA\Property(property: 'token', schema: new OA\Schema(type: 'string', maxLength: 255, example: 'token-from-email')),
-                new OA\Property(property: 'email', schema: new OA\Schema(type: 'string', format: 'email', maxLength: 255, example: 'admin@example.com')),
-                new OA\Property(property: 'password', schema: new OA\Schema(type: 'string', format: 'password', example: 'password', minLength: 5, maxLength: 255)),
-                new OA\Property(property: 'password_confirmation', schema: new OA\Schema(type: 'string', format: 'password', example: 'password', minLength: 5, maxLength: 255)),
+                'token' => new OA\Schema(type: 'string', maxLength: 255, example: 'token-from-email'),
+                'email' => new OA\Schema(type: 'string', format: 'email', maxLength: 255, example: 'admin@example.com'),
+                'password' => new OA\Schema(type: 'string', format: 'password', example: 'password', minLength: 5, maxLength: 255),
+                'password_confirmation' => new OA\Schema(type: 'string', format: 'password', example: 'password', minLength: 5, maxLength: 255),
             ]),
         ]
     ), security: [])]
@@ -203,8 +203,8 @@ class AuthController extends Controller
     }
 
     #[OA\Operation\Get(path: '/auth/verify/{id}/{hash}', tags: ['Authentication'], operationId: 'confirmAccount', description: 'Verify user email. This will return 404 if email verifications is disabled.', summary: 'Confirm account', parameters: [
-        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id of a user', schema: new OA\Schema(type: 'integer')),
-        new OA\Parameter(name: 'hash', in: 'path', required: true, description: 'Hash string sent to user email', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id of a user', schema: OA\Type::Integer),
+        new OA\Parameter(name: 'hash', in: 'path', required: true, description: 'Hash string sent to user email', schema: OA\Type::String),
     ], security: [])]
     #[OA\Response(response: 204, description: 'Account confirmed')]
     #[BAO\NotAuthorizedResponse]

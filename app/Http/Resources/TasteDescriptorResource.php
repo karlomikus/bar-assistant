@@ -14,9 +14,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'TasteDescriptor',
     description: 'Taste descriptor resource',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1, description: 'Taste descriptor ID')),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Smoky', description: 'Taste descriptor display name')),
-        new OA\Property(property: 'group', schema: new OA\Schema(type: 'string', example: 'family', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile'], description: 'Taxonomy group the descriptor belongs to')),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'Taste descriptor ID'),
+        'name' => new OA\Schema(type: 'string', example: 'Smoky', description: 'Taste descriptor display name'),
+        'group' => new OA\Schema(type: 'string', example: 'family', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile'], description: 'Taxonomy group the descriptor belongs to'),
     ],
     required: ['id', 'name', 'group'],
 )]

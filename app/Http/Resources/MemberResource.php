@@ -14,17 +14,17 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'User',
     description: 'Represents a user in current bar',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1, description: 'User ID')),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Bartender', description: 'User name')),
-        new OA\Property(property: 'email', schema: new OA\Schema(type: 'string', example: 'test@email.com', description: 'User email')),
-        new OA\Property(property: 'is_subscribed', schema: new OA\Schema(type: 'boolean', example: true, description: 'Subscription status')),
-        new OA\Property(property: 'role', schema: new OA\Schema(type: 'object', properties: [
-            new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', nullable: true, example: 1, description: 'Role ID')),
-            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', nullable: true, example: 'Admin', description: 'Role name')),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'User ID'),
+        'name' => new OA\Schema(type: 'string', example: 'Bartender', description: 'User name'),
+        'email' => new OA\Schema(type: 'string', example: 'test@email.com', description: 'User email'),
+        'is_subscribed' => new OA\Schema(type: 'boolean', example: true, description: 'Subscription status'),
+        'role' => new OA\Schema(type: 'object', properties: [
+            'id' => new OA\Schema(type: 'integer', nullable: true, example: 1, description: 'Role ID'),
+            'name' => new OA\Schema(type: 'string', nullable: true, example: 'Admin', description: 'Role name'),
         ], required: [
             'id',
             'name',
-        ])),
+        ]),
     ],
     required: [
         'id',

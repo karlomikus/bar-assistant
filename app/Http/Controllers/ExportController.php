@@ -89,8 +89,8 @@ class ExportController extends Controller
 
     #[OA\Operation\Get(path: '/exports/{id}/download', tags: ['Exports'], operationId: 'downloadExport', description: 'Download a specific export', summary: 'Download export', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-        new OA\Parameter(name: 't', in: 'query', description: 'Token', required: true, schema: new OA\Schema(type: 'string')),
-        new OA\Parameter(name: 'e', in: 'query', description: 'Timestamp', required: true, schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 't', in: 'query', description: 'Token', required: true, schema: OA\Type::String),
+        new OA\Parameter(name: 'e', in: 'query', description: 'Timestamp', required: true, schema: OA\Type::String),
     ], security: [])]
     #[BAO\SuccessfulResponse(content: [
         new OA\MediaType(mediaType: 'application/octet-stream', example: 'binary'),

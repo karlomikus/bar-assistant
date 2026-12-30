@@ -16,8 +16,8 @@ final class SuccessfulResponse extends OA\Response
         OA\MediaType|OA\MediaType\Json|OA\MediaType\Xml|OA\Attachable|array|null $content = null,
     ) {
         $headers = array_merge([
-            new OA\Header(header: 'x-ratelimit-limit', description: 'Max number of attempts.', schema: new OA\Schema(type: 'integer')),
-            new OA\Header(header: 'x-ratelimit-remaining', description: 'Remaining number of attempts.', schema: new OA\Schema(type: 'integer')),
+            new OA\Header(header: 'x-ratelimit-limit', description: 'Max number of attempts.', schema: OA\Type::Integer),
+            new OA\Header(header: 'x-ratelimit-remaining', description: 'Remaining number of attempts.', schema: OA\Type::Integer),
         ], $headers);
 
         parent::__construct(response: $response, description: $description, headers: $headers, content: $content);

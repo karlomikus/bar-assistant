@@ -14,13 +14,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'Calculator',
     description: 'Represents a calculator with basic information',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1, description: 'The ID of the calculator')),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Calculator name', description: 'The name of the calculator')),
-        new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true, example: 'Calculator description', description: 'The description of the calculator')),
-        new OA\Property(
-            property: 'blocks',
-            schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: CalculatorBlockResource::class), description: 'The blocks of the calculator')
-        ),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the calculator'),
+        'name' => new OA\Schema(type: 'string', example: 'Calculator name', description: 'The name of the calculator'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Calculator description', description: 'The description of the calculator'),
+        'blocks' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: CalculatorBlockResource::class), description: 'The blocks of the calculator'),
     ],
     required: ['id', 'name', 'blocks']
 )]

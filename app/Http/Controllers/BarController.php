@@ -106,7 +106,7 @@ class BarController extends Controller
         ]
     ))]
     #[OA\Response(response: 201, description: 'Successful response', headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\ValidationFailedResponse]
@@ -238,7 +238,7 @@ class BarController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'invite_code', schema: new OA\Schema(type: 'string', example: '01H8S3VH2HTEB3D893AW8NTBBC')),
+                'invite_code' => new OA\Schema(type: 'string', example: '01H8S3VH2HTEB3D893AW8NTBBC'),
             ]),
         ]
     ))]
@@ -275,7 +275,7 @@ class BarController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'user_id', schema: new OA\Schema(type: 'integer', example: 1, description: 'Database id of a user you want to transfer ownership to')),
+                'user_id' => new OA\Schema(type: 'integer', example: 1, description: 'Database id of a user you want to transfer ownership to'),
             ]),
         ]
     ))]
@@ -308,7 +308,7 @@ class BarController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'status', schema: new OA\Schema(ref: BarStatusEnum::class, example: BarStatusEnum::Active->value)),
+                'status' => new OA\Schema(ref: BarStatusEnum::class, example: BarStatusEnum::Active->value),
             ]),
         ]
     ))]

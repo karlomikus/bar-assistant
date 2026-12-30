@@ -13,12 +13,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
 #[OA\Schema(
     schema: 'IngredientBasic',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1, description: 'The ID of the ingredient')),
-        new OA\Property(property: 'slug', schema: new OA\Schema(type: 'string', example: 'gin-1', description: 'The slug of the ingredient')),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Gin', description: 'The name of the ingredient')),
-        new OA\Property(property: 'color', schema: new OA\Schema(type: 'string', nullable: true, example: '#FFFFFF', description: 'The color of the ingredient')),
-        new OA\Property(property: 'category', schema: new OA\Schema(type: 'string', nullable: true, example: 'Spirits > Gin', description: 'The category of the ingredient')),
-        new OA\Property(property: 'image', schema: new OA\Schema(ref: ImageResource::class, description: 'Main resource image')),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the ingredient'),
+        'slug' => new OA\Schema(type: 'string', example: 'gin-1', description: 'The slug of the ingredient'),
+        'name' => new OA\Schema(type: 'string', example: 'Gin', description: 'The name of the ingredient'),
+        'color' => new OA\Schema(type: 'string', nullable: true, example: '#FFFFFF', description: 'The color of the ingredient'),
+        'category' => new OA\Schema(type: 'string', nullable: true, example: 'Spirits > Gin', description: 'The category of the ingredient'),
+        'image' => new OA\Schema(ref: ImageResource::class, description: 'Main resource image'),
     ],
     description: 'Minimal ingredient information',
     required: ['id', 'slug', 'name']

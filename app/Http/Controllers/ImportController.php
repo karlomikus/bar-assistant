@@ -31,13 +31,13 @@ class ImportController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'source', schema: new OA\Schema(type: 'string', description: 'Valid JSON structure to import.')),
-                new OA\Property(property: 'duplicate_actions', schema: new OA\Schema(ref: DuplicateActionsEnum::class, example: 'none', description: 'How to handle duplicates. Cocktails are matched by lowercase name.')),
+                'source' => new OA\Schema(type: 'string', description: 'Valid JSON structure to import.'),
+                'duplicate_actions' => new OA\Schema(ref: DuplicateActionsEnum::class, example: 'none', description: 'How to handle duplicates. Cocktails are matched by lowercase name.'),
             ]),
         ]
     ))]
     #[OA\Response(response: 201, description: 'Successful response', headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\RateLimitResponse]
@@ -66,21 +66,21 @@ class ImportController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'source', schema: new OA\Schema(type: 'string', example: 'https://www.example.com/recipe-url')),
-                new OA\Property(property: 'html_content', schema: new OA\Schema(type: 'string', nullable: true, example: '<p>HTML content</p>')),
+                'source' => new OA\Schema(type: 'string', example: 'https://www.example.com/recipe-url'),
+                'html_content' => new OA\Schema(type: 'string', nullable: true, example: '<p>HTML content</p>'),
             ], required: ['source']),
         ]
     ))]
     #[BAO\SuccessfulResponse(content: [
         new OA\MediaType\Json(type: 'object', properties: [
-            new OA\Property(property: 'data', schema: new OA\Schema(type: 'object', properties: [
-                new OA\Property(property: 'schema_version', schema: new OA\Schema(type: 'string', example: 'schema4')),
-                new OA\Property(property: 'schema', schema: new OA\Schema(ref: Schema::SCHEMA_URL)),
-                new OA\Property(property: 'scraper_meta', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
-                    new OA\Property(property: 'ingredient_name', schema: new OA\Schema(type: 'string')),
-                    new OA\Property(property: 'source', schema: new OA\Schema(type: 'string')),
-                ], required: ['ingredient_name', 'source']))),
-            ], required: ['schema_version', 'schema', 'scraper_meta'])),
+            'data' => new OA\Schema(type: 'object', properties: [
+                'schema_version' => new OA\Schema(type: 'string', example: 'schema4'),
+                'schema' => new OA\Schema(ref: Schema::SCHEMA_URL),
+                'scraper_meta' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', properties: [
+                    'ingredient_name' => OA\Type::String,
+                    'source' => OA\Type::String,
+                ], required: ['ingredient_name', 'source'])),
+            ], required: ['schema_version', 'schema', 'scraper_meta']),
         ], required: ['data']),
     ])]
     #[BAO\NotAuthorizedResponse]
@@ -111,7 +111,7 @@ class ImportController extends Controller
         content: [
             new OA\MediaType(mediaType: 'text/csv'),
             new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(type: 'object', required: ['source'], properties: [
-                new OA\Property(property: 'source', schema: new OA\Schema(type: 'string', format: 'binary', description: 'CSV file')),
+                'source' => new OA\Schema(type: 'string', format: 'binary', description: 'CSV file'),
             ])),
         ]
     ))]

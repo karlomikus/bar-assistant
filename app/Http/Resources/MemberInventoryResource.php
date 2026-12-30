@@ -14,9 +14,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'MemberInventory',
     description: 'Represents a member-owned inventory',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'My Shelf')),
-        new OA\Property(property: 'ingredient_count', schema: new OA\Schema(type: 'integer', example: 24)),
+        'id' => new OA\Schema(type: 'integer', example: 1),
+        'name' => new OA\Schema(type: 'string', example: 'My Shelf'),
+        'ingredient_count' => new OA\Schema(type: 'integer', example: 24),
     ],
     required: ['id', 'name', 'ingredient_count', 'created_at']
 )]

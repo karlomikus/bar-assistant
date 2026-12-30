@@ -16,13 +16,13 @@ class TasteDescriptorController extends Controller
     #[OA\Operation\Get(path: '/taste-descriptors', tags: ['Taste Descriptors'], operationId: 'listTasteDescriptors', description: 'List application-managed taste descriptors', summary: 'List taste descriptors', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
         new OA\Parameter(name: 'filter', in: 'query', description: 'Filter descriptors by attributes.', explode: true, style: 'deepObject', schema: new OA\Schema(type: 'object', properties: [
-            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', description: 'Filter by descriptor name (case-insensitive partial match)')),
-            new OA\Property(property: 'group', schema: new OA\Schema(type: 'string', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile'], description: 'Filter by taxonomy group')),
+            'name' => new OA\Schema(type: 'string', description: 'Filter by descriptor name (case-insensitive partial match)'),
+            'group' => new OA\Schema(type: 'string', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile'], description: 'Filter by taxonomy group'),
         ])),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new OA\MediaType\Json(properties: [
-            new OA\Property(property: 'data', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: TasteDescriptorResource::class))),
+            'data' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: TasteDescriptorResource::class)),
         ]),
     ])]
     #[BAO\NotAuthorizedResponse]

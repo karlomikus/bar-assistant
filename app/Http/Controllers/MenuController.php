@@ -114,7 +114,7 @@ class MenuController extends Controller
         new BAO\Parameters\BarIdHeaderParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
-        new OA\MediaType(mediaType: 'text/csv', schema: new OA\Schema(type: 'string')),
+        new OA\MediaType(mediaType: 'text/csv', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     public function export(Request $request): Response

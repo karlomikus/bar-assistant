@@ -14,9 +14,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'Tag',
     description: 'Represents a tag with basic information',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1, description: 'The ID of the tag')),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Floral', description: 'The name of the tag')),
-        new OA\Property(property: 'cocktails_count', schema: new OA\Schema(type: 'integer', example: 12, description: 'The number of cocktails associated with the tag')),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the tag'),
+        'name' => new OA\Schema(type: 'string', example: 'Floral', description: 'The name of the tag'),
+        'cocktails_count' => new OA\Schema(type: 'integer', example: 12, description: 'The number of cocktails associated with the tag'),
     ],
     required: ['id', 'name', 'cocktails_count']
 )]

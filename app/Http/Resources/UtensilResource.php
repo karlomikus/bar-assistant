@@ -14,9 +14,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'Utensil',
     description: 'Represents a utensil with basic information',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1, description: 'The ID of the utensil')),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Shaker', description: 'The name of the utensil')),
-        new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true, example: 'Used to shake ingredients', description: 'The description of the utensil')),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the utensil'),
+        'name' => new OA\Schema(type: 'string', example: 'Shaker', description: 'The name of the utensil'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Used to shake ingredients', description: 'The description of the utensil'),
     ],
     required: ['id', 'name', 'description']
 )]

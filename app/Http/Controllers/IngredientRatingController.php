@@ -23,7 +23,7 @@ class IngredientRatingController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'rating', schema: new OA\Schema(type: 'number', description: 'Rating value on a 0.5 step (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0)')),
+                'rating' => new OA\Schema(type: 'number', description: 'Rating value on a 0.5 step (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0)'),
             ]),
         ]
     ))]

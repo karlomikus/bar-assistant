@@ -15,13 +15,13 @@ use Kami\Cocktail\OpenAPI\Schemas\ProfileSettings;
     schema: 'Profile',
     description: 'User profile resource',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Floral')),
-        new OA\Property(property: 'email', schema: new OA\Schema(type: 'string', format: 'email', example: 'example@example.com', description: 'User email')),
-        new OA\Property(property: 'is_subscribed', schema: new OA\Schema(type: 'boolean', example: true, description: 'Is user subscribed')),
-        new OA\Property(property: 'memberships', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: BarMembershipResource::class), description: 'User memberships')),
-        new OA\Property(property: 'oauth_credentials', schema: new OA\Schema(type: 'array', description: 'OAuth credentials', items: new OA\Schema\Items(ref: OauthCredentialResource::class))),
-        new OA\Property(property: 'settings', schema: new OA\Schema(ref: ProfileSettings::class, nullable: true)),
+        'id' => new OA\Schema(type: 'integer', example: 1),
+        'name' => new OA\Schema(type: 'string', example: 'Floral'),
+        'email' => new OA\Schema(type: 'string', format: 'email', example: 'example@example.com', description: 'User email'),
+        'is_subscribed' => new OA\Schema(type: 'boolean', example: true, description: 'Is user subscribed'),
+        'memberships' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: BarMembershipResource::class), description: 'User memberships'),
+        'oauth_credentials' => new OA\Schema(type: 'array', description: 'OAuth credentials', items: new OA\Schema\Items(ref: OauthCredentialResource::class)),
+        'settings' => new OA\Schema(ref: ProfileSettings::class, nullable: true),
     ],
     required: ['id', 'name', 'email', 'is_subscribed', 'memberships', 'oauth_credentials', 'settings']
 )]

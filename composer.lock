@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "777c69d3f06668a4091ef6312d389ad9",
+    "content-hash": "e3a9d3727b26f6bc49a9bea9c4fe1a26",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -10528,16 +10528,16 @@
         },
         {
             "name": "zircote/swagger-php",
-            "version": "7.16.0",
+            "version": "7.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/zircote/swagger-php.git",
-                "reference": "2534dcb00edfae0dbcc73292f23e7a942b971d39"
+                "reference": "e8b0dc64f3b0c2544aec722ee02069158f1efa23"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/zircote/swagger-php/zipball/2534dcb00edfae0dbcc73292f23e7a942b971d39",
-                "reference": "2534dcb00edfae0dbcc73292f23e7a942b971d39",
+                "url": "https://api.github.com/repos/zircote/swagger-php/zipball/e8b0dc64f3b0c2544aec722ee02069158f1efa23",
+                "reference": "e8b0dc64f3b0c2544aec722ee02069158f1efa23",
                 "shasum": ""
             },
             "require": {
@@ -10559,7 +10559,7 @@
                 "doctrine/annotations": "^2.0",
                 "friendsofphp/php-cs-fixer": "3.95.33",
                 "phpbench/phpbench": "^1.7",
-                "phpstan/phpstan": "2.4.0",
+                "phpstan/phpstan": "2.4.1",
                 "phpunit/phpunit": "^11.5 || >=12.5.22",
                 "rector/rector": "2.9.7"
             },
@@ -10608,7 +10608,7 @@
             ],
             "support": {
                 "issues": "https://github.com/zircote/swagger-php/issues",
-                "source": "https://github.com/zircote/swagger-php/tree/7.16.0"
+                "source": "https://github.com/zircote/swagger-php/tree/7.17.0"
             },
             "funding": [
                 {
@@ -10616,8 +10616,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-22T19:58:06+00:00",
-            "published-time": "2026-12-22T20:04:52+00:00"
+            "time": "2026-12-30T03:20:47+00:00",
+            "published-time": "2026-12-30T03:22:46+00:00"
         }
     ],
     "packages-dev": [

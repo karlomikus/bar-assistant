@@ -14,11 +14,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'IngredientPart',
     description: 'Represents a part of a complex ingredient with amount',
     properties: [
-        new OA\Property(property: 'amount', schema: new OA\Schema(type: 'number', format: 'float', example: 200.0, description: 'The amount of this part')),
-        new OA\Property(property: 'amount_max', schema: new OA\Schema(type: 'number', format: 'float', nullable: true, example: null, description: 'The maximum amount range')),
-        new OA\Property(property: 'units', schema: new OA\Schema(type: 'string', example: 'ml', description: 'The units of measurement')),
-        new OA\Property(property: 'note', schema: new OA\Schema(type: 'string', nullable: true, example: 'freshly squeezed', description: 'Optional note for this part')),
-        new OA\Property(property: 'ingredient', schema: new OA\Schema(ref: IngredientBasicResource::class, description: 'The ingredient used in this part')),
+        'amount' => new OA\Schema(type: 'number', format: 'float', example: 200.0, description: 'The amount of this part'),
+        'amount_max' => new OA\Schema(type: 'number', format: 'float', nullable: true, example: null, description: 'The maximum amount range'),
+        'units' => new OA\Schema(type: 'string', example: 'ml', description: 'The units of measurement'),
+        'note' => new OA\Schema(type: 'string', nullable: true, example: 'freshly squeezed', description: 'Optional note for this part'),
+        'ingredient' => new OA\Schema(ref: IngredientBasicResource::class, description: 'The ingredient used in this part'),
     ],
     required: ['amount', 'units', 'note', 'ingredient']
 )]

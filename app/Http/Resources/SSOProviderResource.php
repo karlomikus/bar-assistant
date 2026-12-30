@@ -15,9 +15,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'SSOProvider',
     description: 'SSO Provider information',
     properties: [
-        new OA\Property(property: 'name', schema: new OA\Schema(ref: OauthProvider::class)),
-        new OA\Property(property: 'display_name', schema: new OA\Schema(type: 'string', example: 'GitHub')),
-        new OA\Property(property: 'enabled', schema: new OA\Schema(description: 'Whether the provider is configured and enabled by server', type: 'boolean', example: true)),
+        'name' => new OA\Schema(ref: OauthProvider::class),
+        'display_name' => new OA\Schema(type: 'string', example: 'GitHub'),
+        'enabled' => new OA\Schema(description: 'Whether the provider is configured and enabled by server', type: 'boolean', example: true),
     ],
     required: ['name', 'display_name', 'enabled'],
 )]

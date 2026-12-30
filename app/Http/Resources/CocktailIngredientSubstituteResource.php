@@ -14,11 +14,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'CocktailIngredientSubstitute',
     description: 'Cocktail ingredient substitute',
     properties: [
-        new OA\Property(property: 'ingredient', schema: new OA\Schema(ref: IngredientBasicResource::class)),
-        new OA\Property(property: 'amount', schema: new OA\Schema(type: 'number', example: 30, nullable: true)),
-        new OA\Property(property: 'amount_max', schema: new OA\Schema(type: 'number', example: 60, nullable: true)),
-        new OA\Property(property: 'units', schema: new OA\Schema(type: 'string', example: 'ml', nullable: true)),
-        new OA\Property(property: 'in_bar_shelf', schema: new OA\Schema(type: 'boolean', example: true)),
+        'ingredient' => new OA\Schema(ref: IngredientBasicResource::class),
+        'amount' => new OA\Schema(type: 'number', example: 30, nullable: true),
+        'amount_max' => new OA\Schema(type: 'number', example: 60, nullable: true),
+        'units' => new OA\Schema(type: 'string', example: 'ml', nullable: true),
+        'in_bar_shelf' => new OA\Schema(type: 'boolean', example: true),
     ],
     required: ['ingredient', 'amount', 'amount_max', 'units', 'in_shelf', 'in_bar_shelf']
 )]

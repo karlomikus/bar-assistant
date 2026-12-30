@@ -45,7 +45,7 @@ class SubscriptionController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', required: ['type'], properties: [
-                new OA\Property(property: 'type', schema: new OA\Schema(type: 'string')),
+                'type' => OA\Type::String,
             ]),
         ]
     ))]

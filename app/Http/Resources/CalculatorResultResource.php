@@ -14,8 +14,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'CalculatorResult',
     description: 'Represents the result of a calculator',
     properties: [
-        new OA\Property(property: 'inputs', schema: new OA\Schema(type: 'object', additionalProperties: new OA\Schema\AdditionalProperties(type: 'string'), description: 'The inputs of the calculator')),
-        new OA\Property(property: 'results', schema: new OA\Schema(type: 'object', additionalProperties: new OA\Schema\AdditionalProperties(type: 'string'), description: 'The results of the calculator')),
+        'inputs' => new OA\Schema(type: 'object', additionalProperties: new OA\Schema\AdditionalProperties(type: 'string'), description: 'The inputs of the calculator'),
+        'results' => new OA\Schema(type: 'object', additionalProperties: new OA\Schema\AdditionalProperties(type: 'string'), description: 'The results of the calculator'),
     ],
     required: ['inputs', 'results']
 )]

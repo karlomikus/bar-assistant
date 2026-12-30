@@ -14,11 +14,11 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'CocktailMethod',
     description: 'Cocktail method resource',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1, description: 'Cocktail method ID')),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Shake', description: 'Cocktail method name')),
-        new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true, example: 'Shake with ice to chill and dilute', description: 'Cocktail method description')),
-        new OA\Property(property: 'dilution_percentage', schema: new OA\Schema(type: 'integer', minimum: 0, maximum: 100, example: 20, description: 'Dilution percentage')),
-        new OA\Property(property: 'cocktails_count', schema: new OA\Schema(type: 'integer', example: 32, description: 'Number of cocktails using this method')),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'Cocktail method ID'),
+        'name' => new OA\Schema(type: 'string', example: 'Shake', description: 'Cocktail method name'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Shake with ice to chill and dilute', description: 'Cocktail method description'),
+        'dilution_percentage' => new OA\Schema(type: 'integer', minimum: 0, maximum: 100, example: 20, description: 'Dilution percentage'),
+        'cocktails_count' => new OA\Schema(type: 'integer', example: 32, description: 'Number of cocktails using this method'),
     ],
     required: ['id', 'name', 'description', 'dilution_percentage'],
 )]

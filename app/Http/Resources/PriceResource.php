@@ -14,10 +14,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'Price',
     description: 'Schema representing a price',
     properties: [
-        new OA\Property(property: 'price', schema: new OA\Schema(type: 'number', example: 13.39, description: 'Price in major units (e.g., euros)')),
-        new OA\Property(property: 'price_minor', schema: new OA\Schema(type: 'integer', example: 1339, description: 'Price in minor units (e.g., cents)')),
-        new OA\Property(property: 'formatted_price', schema: new OA\Schema(type: 'string', example: 'EUR 13.39', description: 'Pretty formatted price string')),
-        new OA\Property(property: 'currency', schema: new OA\Schema(type: 'string', example: 'EUR', description: 'Currency code in ISO 4217 format')),
+        'price' => new OA\Schema(type: 'number', example: 13.39, description: 'Price in major units (e.g., euros)'),
+        'price_minor' => new OA\Schema(type: 'integer', example: 1339, description: 'Price in minor units (e.g., cents)'),
+        'formatted_price' => new OA\Schema(type: 'string', example: 'EUR 13.39', description: 'Pretty formatted price string'),
+        'currency' => new OA\Schema(type: 'string', example: 'EUR', description: 'Currency code in ISO 4217 format'),
     ],
     required: ['price', 'price_minor', 'formatted_price', 'currency']
 )]

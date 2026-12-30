@@ -94,7 +94,7 @@ class IngredientReviewController extends Controller
 
     #[OA\Operation\Put(path: '/ingredients/{id}/reviews/{reviewId}', tags: ['Ingredient Reviews'], operationId: 'updateIngredientReview', description: 'Update a review for a single ingredient', summary: 'Update ingredient review', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-        new OA\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: OA\Type::Integer),
     ], requestBody: new OA\RequestBody(
         required: true,
         content: [
@@ -132,7 +132,7 @@ class IngredientReviewController extends Controller
 
     #[OA\Operation\Delete(path: '/ingredients/{id}/reviews/{reviewId}', tags: ['Ingredient Reviews'], operationId: 'deleteIngredientReview', description: 'Delete a review for a single ingredient', summary: 'Delete ingredient review', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-        new OA\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: OA\Type::Integer),
     ])]
     #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]

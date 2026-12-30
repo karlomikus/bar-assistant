@@ -25,9 +25,9 @@ class GlassController extends Controller
     #[OA\Operation\Get(path: '/glasses', tags: ['Glasses'], operationId: 'listGlassware', description: 'Show a list of all glassware in the bar', summary: 'List glassware', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
         new OA\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes', explode: true, style: 'deepObject', schema: new OA\Schema(type: 'object', properties: [
-            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
+            'name' => OA\Type::String,
         ])),
-        new OA\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`.', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`.', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapItemsWithData(GlassResource::class),
@@ -71,7 +71,7 @@ class GlassController extends Controller
         ]
     ))]
     #[BAO\SuccessfulResponse(response: 201, headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string', format: 'uri-reference')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Format::UriReference),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\ValidationFailedResponse]

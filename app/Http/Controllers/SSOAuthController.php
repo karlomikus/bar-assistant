@@ -25,7 +25,7 @@ class SSOAuthController extends Controller
         new OA\Parameter(name: 'provider', in: 'path', required: true, description: 'Provider ID', schema: new OA\Schema(ref: OauthProvider::class)),
     ], security: [])]
     #[OA\Response(response: 302, description: 'Redirect response', headers: [
-        new OA\Header(header: 'Location', description: 'SSO provider authorization URL', schema: new OA\Schema(type: 'string', format: 'uri')),
+        new OA\Header(header: 'Location', description: 'SSO provider authorization URL', schema: OA\Format::Uri),
     ])]
     #[BAO\NotFoundResponse]
     public function redirect(string $provider): RedirectResponse
@@ -45,7 +45,7 @@ class SSOAuthController extends Controller
 
     #[OA\Operation\Get(path: '/auth/sso/{provider}/callback', tags: ['Authentication'], operationId: 'ssoCallback', description: 'Callback for SSO login.', summary: 'SSO callback', parameters: [
         new OA\Parameter(name: 'provider', in: 'path', required: true, description: 'Provider ID', schema: new OA\Schema(ref: OauthProvider::class)),
-        new OA\Parameter(name: 'code', in: 'query', required: true, description: 'Oauth token', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'code', in: 'query', required: true, description: 'Oauth token', schema: OA\Type::String),
     ], security: [])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(TokenResource::class),

@@ -56,7 +56,7 @@ class BarInventoryController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'ingredients', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer'))),
+                'ingredients' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer')),
             ]),
         ]
     ))]
@@ -86,7 +86,7 @@ class BarInventoryController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'ingredients', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer'))),
+                'ingredients' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer')),
             ]),
         ]
     ))]
@@ -159,8 +159,8 @@ class BarInventoryController extends Controller
     }
 
     #[OA\Operation\Get(path: '/bars/{id}/inventory/ingredients/{idOrSlug}/extra', tags: ['Bar inventory'], operationId: 'extraIngredients', description: 'Show a list of extra cocktails you can make if you add given ingredient to bar inventory', summary: 'Extra cocktails', parameters: [
-        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id of a bar', schema: new OA\Schema(type: 'integer')),
-        new OA\Parameter(name: 'idOrSlug', in: 'path', required: true, description: 'Database id or slug of an ingredient', schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id of a bar', schema: OA\Type::Integer),
+        new OA\Parameter(name: 'idOrSlug', in: 'path', required: true, description: 'Database id or slug of an ingredient', schema: OA\Type::Integer),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapItemsWithData(CocktailBasicResource::class),

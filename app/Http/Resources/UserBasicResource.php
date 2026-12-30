@@ -14,8 +14,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'UserBasic',
     description: 'Represents a user with basic information',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1, description: 'The ID of the user')),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Bartender', description: 'The name of the user')),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the user'),
+        'name' => new OA\Schema(type: 'string', example: 'Bartender', description: 'The name of the user'),
     ],
     required: ['id', 'name']
 )]

@@ -59,12 +59,12 @@ class MemberInventoryController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', required: ['name'], properties: [
-                new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Back Bar')),
+                'name' => new OA\Schema(type: 'string', example: 'Back Bar'),
             ]),
         ]
     ))]
     #[OA\Response(response: 201, description: 'Successful response', headers: [
-        new OA\Header(header: 'Location', description: 'URL of the inventories collection', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the inventories collection', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
@@ -87,12 +87,12 @@ class MemberInventoryController extends Controller
     #[OA\Operation\Patch(path: '/members/{id}/inventories/{inventoryId}', tags: ['Member inventory'], operationId: 'updateMemberInventory', summary: 'Update member inventory', description: 'Rename a member inventory', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: OA\Type::Integer),
     ], requestBody: new OA\RequestBody(
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', required: ['name'], properties: [
-                new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Back Bar')),
+                'name' => new OA\Schema(type: 'string', example: 'Back Bar'),
             ]),
         ]
     ))]
@@ -118,7 +118,7 @@ class MemberInventoryController extends Controller
     #[OA\Operation\Delete(path: '/members/{id}/inventories/{inventoryId}', tags: ['Member inventory'], operationId: 'deleteMemberInventory', summary: 'Delete member inventory', description: 'Delete a member inventory', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: OA\Type::Integer),
     ])]
     #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
@@ -137,7 +137,7 @@ class MemberInventoryController extends Controller
     #[OA\Operation\Get(path: '/members/{id}/inventories/{inventoryId}/ingredients', tags: ['Member inventory'], operationId: 'listMemberInventoryIngredients', summary: 'List member inventory ingredients', description: 'List ingredients stored in a member inventory', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: OA\Type::Integer),
         new BAO\Parameters\PageParameter(),
         new BAO\Parameters\PerPageParameter(),
     ])]
@@ -161,12 +161,12 @@ class MemberInventoryController extends Controller
     #[OA\Operation\Post(path: '/members/{id}/inventories/{inventoryId}/ingredients/batch-store', tags: ['Member inventory'], operationId: 'batchStoreMemberInventoryIngredients', summary: 'Save member inventory ingredients', description: 'Save multiple ingredients to a member inventory', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: OA\Type::Integer),
     ], requestBody: new OA\RequestBody(
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'ingredients', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer'))),
+                'ingredients' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer')),
             ]),
         ]
     ))]
@@ -193,12 +193,12 @@ class MemberInventoryController extends Controller
     #[OA\Operation\Post(path: '/members/{id}/inventories/{inventoryId}/ingredients/batch-delete', tags: ['Member inventory'], operationId: 'batchDeleteMemberInventoryIngredients', summary: 'Delete member inventory ingredients', description: 'Delete multiple ingredients from a member inventory', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: OA\Type::Integer),
     ], requestBody: new OA\RequestBody(
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'ingredients', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer'))),
+                'ingredients' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer')),
             ]),
         ]
     ))]
@@ -225,7 +225,7 @@ class MemberInventoryController extends Controller
     #[OA\Operation\Get(path: '/members/{id}/inventories/{inventoryId}/cocktails', tags: ['Member inventory'], operationId: 'listMemberInventoryCocktails', summary: 'List member inventory cocktails', description: 'List cocktails makeable from a member inventory', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: OA\Type::Integer),
         new BAO\Parameters\PageParameter(),
         new BAO\Parameters\PerPageParameter(),
     ])]
@@ -255,7 +255,7 @@ class MemberInventoryController extends Controller
     #[OA\Operation\Get(path: '/members/{id}/inventories/{inventoryId}/recommend', tags: ['Member inventory'], operationId: 'recommendMemberInventoryIngredients', summary: 'Recommend member inventory ingredients', description: 'Recommend ingredients for a member inventory', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'inventoryId', in: 'path', required: true, schema: OA\Type::Integer),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapItemsWithData(BAO\Schemas\IngredientRecommend::class),

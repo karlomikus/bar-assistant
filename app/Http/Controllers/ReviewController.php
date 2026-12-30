@@ -94,7 +94,7 @@ class ReviewController extends Controller
 
     #[OA\Operation\Delete(path: '/cocktails/{id}/reviews/{reviewId}', tags: ['Reviews'], operationId: 'deleteCocktailReview', description: 'Delete a review for a single cocktail', summary: 'Delete cocktail review', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-        new OA\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: OA\Type::Integer),
     ])]
     #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]

@@ -14,8 +14,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'ShoppingList',
     description: 'Shopping list resource',
     properties: [
-        new OA\Property(property: 'ingredient', schema: new OA\Schema(ref: IngredientBasicResource::class)),
-        new OA\Property(property: 'quantity', schema: new OA\Schema(type: 'integer', nullable: true, example: 3)),
+        'ingredient' => new OA\Schema(ref: IngredientBasicResource::class),
+        'quantity' => new OA\Schema(type: 'integer', nullable: true, example: 3),
     ],
     required: ['ingredient', 'quantity']
 )]

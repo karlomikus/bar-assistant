@@ -35,43 +35,43 @@ class IngredientController extends Controller
         new BAO\Parameters\PageParameter(),
         new BAO\Parameters\PerPageParameter(),
         new OA\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes. You can specify multiple matching filter values by passing a comma separated list of values.', explode: true, style: 'deepObject', schema: new OA\Schema(type: 'object', properties: [
-            new OA\Property(property: 'id', schema: new OA\Schema(type: 'string', description: 'Filter by ingredient id(s)')),
-            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', description: 'Filter by ingredient name(s) (fuzzy search)')),
-            new OA\Property(property: 'name_exact', schema: new OA\Schema(type: 'string', description: 'Filter by ingredient name(s) (exact match)')),
-            new OA\Property(property: 'origin', schema: new OA\Schema(type: 'string', description: 'Filter by ingredient origin name(s). Comma separated list of origin names. Exact match.')),
-            new OA\Property(property: 'distillery', schema: new OA\Schema(type: 'string', description: 'Filter by ingredient distillery name(s). Comma separated list of distillery names. Exact match.')),
-            new OA\Property(property: 'taste_descriptor', schema: new OA\Schema(type: 'string', description: 'Filter by attached taste descriptor name(s). Comma separated list of descriptor names. Case-insensitive match.')),
-            new OA\Property(property: 'taste_descriptor_match', schema: new OA\Schema(type: 'string', enum: ['any', 'all'], description: 'How to combine multiple `taste_descriptor` values. `any` (default) matches ingredients with at least one of the given descriptors, `all` matches ingredients that have every given descriptor.')),
-            new OA\Property(property: 'created_user_id', schema: new OA\Schema(type: 'string', description: 'Filter by user(s) who created the ingredient')),
-            new OA\Property(property: 'on_shopping_list', schema: new OA\Schema(type: 'boolean', description: 'Show only ingredients that are on the shopping list')),
-            new OA\Property(property: 'on_shelf', schema: new OA\Schema(type: 'boolean', description: 'Show only ingredients that are on the shelf')),
-            new OA\Property(property: 'bar_shelf', schema: new OA\Schema(type: 'boolean', description: 'Show only ingredients that are on the bar shelf')),
-            new OA\Property(property: 'strength_min', schema: new OA\Schema(type: 'number', description: 'Show only ingredients with strength greater than or equal to given value', format: 'float')),
-            new OA\Property(property: 'strength_max', schema: new OA\Schema(type: 'number', description: 'Show only ingredients with strength less than or equal to given value', format: 'float')),
-            new OA\Property(property: 'user_rating_min', schema: new OA\Schema(type: 'number', description: 'Show only ingredients the requesting member has rated greater than or equal to given value', format: 'float')),
-            new OA\Property(property: 'average_rating_min', schema: new OA\Schema(type: 'number', description: 'Show only ingredients with an average rating greater than or equal to given value', format: 'float')),
-            new OA\Property(property: 'review_recommendation', schema: new OA\Schema(type: 'string', description: 'Show only ingredients with a review recommendation in the given comma separated list of `avoid`, `decent`, `recommend`')),
-            new OA\Property(property: 'main_ingredients', schema: new OA\Schema(type: 'boolean', description: 'Show only ingredients that are used as main ingredients in cocktails')),
-            new OA\Property(property: 'complex', schema: new OA\Schema(type: 'boolean', description: 'Show only ingredients that can be made with other ingredients')),
-            new OA\Property(property: 'parent_ingredient_id', schema: new OA\Schema(type: 'string', description: 'Show only direct children of given ingredient. Use null as value to get ingredients without parent ingredient')),
-            new OA\Property(property: 'descendants_of', schema: new OA\Schema(type: 'string', description: 'Show all descendants of given ingredient(s)')),
+            'id' => new OA\Schema(type: 'string', description: 'Filter by ingredient id(s)'),
+            'name' => new OA\Schema(type: 'string', description: 'Filter by ingredient name(s) (fuzzy search)'),
+            'name_exact' => new OA\Schema(type: 'string', description: 'Filter by ingredient name(s) (exact match)'),
+            'origin' => new OA\Schema(type: 'string', description: 'Filter by ingredient origin name(s). Comma separated list of origin names. Exact match.'),
+            'distillery' => new OA\Schema(type: 'string', description: 'Filter by ingredient distillery name(s). Comma separated list of distillery names. Exact match.'),
+            'taste_descriptor' => new OA\Schema(type: 'string', description: 'Filter by attached taste descriptor name(s). Comma separated list of descriptor names. Case-insensitive match.'),
+            'taste_descriptor_match' => new OA\Schema(type: 'string', enum: ['any', 'all'], description: 'How to combine multiple `taste_descriptor` values. `any` (default) matches ingredients with at least one of the given descriptors, `all` matches ingredients that have every given descriptor.'),
+            'created_user_id' => new OA\Schema(type: 'string', description: 'Filter by user(s) who created the ingredient'),
+            'on_shopping_list' => new OA\Schema(type: 'boolean', description: 'Show only ingredients that are on the shopping list'),
+            'on_shelf' => new OA\Schema(type: 'boolean', description: 'Show only ingredients that are on the shelf'),
+            'bar_shelf' => new OA\Schema(type: 'boolean', description: 'Show only ingredients that are on the bar shelf'),
+            'strength_min' => new OA\Schema(type: 'number', description: 'Show only ingredients with strength greater than or equal to given value', format: 'float'),
+            'strength_max' => new OA\Schema(type: 'number', description: 'Show only ingredients with strength less than or equal to given value', format: 'float'),
+            'user_rating_min' => new OA\Schema(type: 'number', description: 'Show only ingredients the requesting member has rated greater than or equal to given value', format: 'float'),
+            'average_rating_min' => new OA\Schema(type: 'number', description: 'Show only ingredients with an average rating greater than or equal to given value', format: 'float'),
+            'review_recommendation' => new OA\Schema(type: 'string', description: 'Show only ingredients with a review recommendation in the given comma separated list of `avoid`, `decent`, `recommend`'),
+            'main_ingredients' => new OA\Schema(type: 'boolean', description: 'Show only ingredients that are used as main ingredients in cocktails'),
+            'complex' => new OA\Schema(type: 'boolean', description: 'Show only ingredients that can be made with other ingredients'),
+            'parent_ingredient_id' => new OA\Schema(type: 'string', description: 'Show only direct children of given ingredient. Use null as value to get ingredients without parent ingredient'),
+            'descendants_of' => new OA\Schema(type: 'string', description: 'Show all descendants of given ingredient(s)'),
         ])),
-        new OA\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`, `strength`, `total_cocktails`.', schema: new OA\Schema(type: 'string')),
-        new OA\Parameter(name: 'include', in: 'query', description: 'Include additional relationships. Available relations: `parentIngredient`, `varieties`, `prices`, `ingredientParts`, `descendants`, `ancestors`, `images`.', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`, `strength`, `total_cocktails`.', schema: OA\Type::String),
+        new OA\Parameter(name: 'include', in: 'query', description: 'Include additional relationships. Available relations: `parentIngredient`, `varieties`, `prices`, `ingredientParts`, `descendants`, `ancestors`, `images`.', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\PaginateData(IngredientResource::class, [
             new OA\Property(property: 'filters', schema: new OA\Schema(type: 'object', required: ['origins', 'distilleries'], properties: [
-                new OA\Property(property: 'origins', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
-                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
-                ]))),
-                new OA\Property(property: 'distilleries', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
-                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
-                ]))),
-                new OA\Property(property: 'taste_descriptors', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
-                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
-                    new OA\Property(property: 'group', schema: new OA\Schema(type: 'string', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile'])),
-                ]))),
+                'origins' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
+                    'name' => OA\Type::String,
+                ])),
+                'distilleries' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
+                    'name' => OA\Type::String,
+                ])),
+                'taste_descriptors' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
+                    'name' => OA\Type::String,
+                    'group' => new OA\Schema(type: 'string', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile']),
+                ])),
             ])),
         ]),
     ])]
@@ -123,7 +123,7 @@ class IngredientController extends Controller
     }
 
     #[OA\Operation\Get(path: '/ingredients/{id}', tags: ['Ingredients'], operationId: 'showIngredient', description: 'Show a specific ingredient', summary: 'Show ingredient', parameters: [
-        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(IngredientResource::class),
@@ -168,7 +168,7 @@ class IngredientController extends Controller
         ]
     ))]
     #[OA\Response(response: 201, description: 'Successful response', headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     public function store(IngredientService $ingredientService, IngredientRequest $request): Response
@@ -412,7 +412,7 @@ class IngredientController extends Controller
     }
 
     #[OA\Operation\Get(path: '/ingredients/{idOrSlug}/similar', tags: ['Ingredients'], operationId: 'showSimilarIngredients', description: 'Shows a ranked list of ingredients similar to the given one. Similarity is scored from taste descriptors, ingredient family (parent), distillery, origin, strength and substitution links in cocktail recipes. Returns up to 5 ingredients by default.', summary: 'Show similar ingredients', parameters: [
-        new OA\Parameter(name: 'idOrSlug', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'idOrSlug', in: 'path', required: true, description: 'Database id or slug of a resource', schema: OA\Type::String),
         new OA\Parameter(name: 'limit', in: 'query', description: 'Maximum number of similar ingredients to return', schema: new OA\Schema(type: 'integer', default: 5, maximum: 50)),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -445,7 +445,7 @@ class IngredientController extends Controller
     }
 
     #[OA\Operation\Get(path: '/ingredients/{id}/tree', tags: ['Ingredients'], operationId: 'showIngredientTree', description: 'Show a ingredient hierarchy as a tree', summary: 'Show tree', parameters: [
-        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(IngredientTreeResource::class),

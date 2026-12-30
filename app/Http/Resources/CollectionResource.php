@@ -14,13 +14,13 @@ use Illuminate\Http\Resources\Json\JsonResource;
     schema: 'Collection',
     description: 'Collection resource',
     properties: [
-        new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
-        new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', example: 'Collection name')),
-        new OA\Property(property: 'description', schema: new OA\Schema(type: 'string', nullable: true, example: 'Collection description')),
-        new OA\Property(property: 'is_bar_shared', schema: new OA\Schema(type: 'boolean')),
-        new OA\Property(property: 'created_at', schema: new OA\Schema(format: 'date-time', example: '2023-05-14T21:23:40.000000Z')),
-        new OA\Property(property: 'created_user', schema: new OA\Schema(ref: UserBasicResource::class)),
-        new OA\Property(property: 'cocktails', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: CocktailBasicResource::class))),
+        'id' => new OA\Schema(type: 'integer', example: 1),
+        'name' => new OA\Schema(type: 'string', example: 'Collection name'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Collection description'),
+        'is_bar_shared' => OA\Type::Boolean,
+        'created_at' => new OA\Schema(format: 'date-time', example: '2023-05-14T21:23:40.000000Z'),
+        'created_user' => new OA\Schema(ref: UserBasicResource::class),
+        'cocktails' => new OA\Schema(type: 'array', items: new OA\Schema\Items(ref: CocktailBasicResource::class)),
     ],
     required: ['id', 'name', 'description', 'is_bar_shared', 'created_at']
 )]

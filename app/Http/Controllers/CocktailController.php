@@ -50,53 +50,53 @@ class CocktailController extends Controller
         new BAO\Parameters\PageParameter(),
         new BAO\Parameters\PerPageParameter(),
         new OA\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes. You can specify multiple matching filter values by passing a comma separated list of values. The `author` and `origin_bar` filters use a pipe separated list of values.', explode: true, style: 'deepObject', schema: new OA\Schema(type: 'object', properties: [
-            new OA\Property(property: 'id', schema: new OA\Schema(type: 'string', description: 'Filter by cocktail ID(s)')),
-            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string', description: 'Filter by cocktail names(s) (fuzzy search)')),
-            new OA\Property(property: 'ingredient_name', schema: new OA\Schema(type: 'string', description: 'Filter by cocktail ingredient names(s) (fuzzy search)')),
-            new OA\Property(property: 'tag_id', schema: new OA\Schema(type: 'string', description: 'Filter by tag ID(s)')),
-            new OA\Property(property: 'created_user_id', schema: new OA\Schema(type: 'string', description: 'Filter by creator ID(s)')),
-            new OA\Property(property: 'author', schema: new OA\Schema(type: 'string', description: 'Filter by cocktail author name(s). Pipe separated list of author names. Exact match.')),
-            new OA\Property(property: 'origin_bar', schema: new OA\Schema(type: 'string', description: 'Filter by origin bar name(s). Pipe separated list of origin bar names. Exact match.')),
-            new OA\Property(property: 'glass_id', schema: new OA\Schema(type: 'string', description: 'Filter by glass ID(s)')),
-            new OA\Property(property: 'cocktail_method_id', schema: new OA\Schema(type: 'string', description: 'Filter by cocktail method ID(s)')),
-            new OA\Property(property: 'collection_id', schema: new OA\Schema(type: 'string', description: 'Filter by collection ID(s)')),
-            new OA\Property(property: 'favorites', schema: new OA\Schema(type: 'boolean', description: 'Show only user favorites')),
-            new OA\Property(property: 'favorited_by_user', schema: new OA\Schema(type: 'string', description: 'Show only cocktails favorited by any of the given users. Comma separated list of user IDs')),
-            new OA\Property(property: 'on_shelf', schema: new OA\Schema(type: 'boolean', description: 'Show only cocktails on the user\'s shelf')),
-            new OA\Property(property: 'bar_shelf', schema: new OA\Schema(type: 'boolean', description: 'Show only cocktails on the bar shelf')),
-            new OA\Property(property: 'user_shelves', schema: new OA\Schema(type: 'string', description: 'Show only cocktails on the user\'s shelves. Comma separated list of user IDs')),
-            new OA\Property(property: 'shelf_ingredients', schema: new OA\Schema(type: 'string', description: 'Show only cocktails that can be made with the given ingredients. Used as on-the-fly custom shelf filter')),
-            new OA\Property(property: 'is_public', schema: new OA\Schema(type: 'boolean', description: 'Show only cocktails with public links')),
-            new OA\Property(property: 'user_rating_min', schema: new OA\Schema(type: 'number', description: 'Filter by greater than or equal user rating')),
-            new OA\Property(property: 'user_rating_max', schema: new OA\Schema(type: 'number', description: 'Filter by less than or equal user rating')),
-            new OA\Property(property: 'average_rating_min', schema: new OA\Schema(type: 'number', description: 'Filter by greater than or equal average rating')),
-            new OA\Property(property: 'average_rating_max', schema: new OA\Schema(type: 'number', description: 'Filter by less than or equal average rating')),
-            new OA\Property(property: 'abv_min', schema: new OA\Schema(type: 'number', description: 'Filter by greater than or equal ABV')),
-            new OA\Property(property: 'abv_max', schema: new OA\Schema(type: 'number', description: 'Filter by less than or equal ABV')),
-            new OA\Property(property: 'year_min', schema: new OA\Schema(type: 'number', description: 'Filter by greater than or equal recipe year')),
-            new OA\Property(property: 'year_max', schema: new OA\Schema(type: 'number', description: 'Filter by less than or equal recipe year')),
-            new OA\Property(property: 'main_ingredient_id', schema: new OA\Schema(type: 'string', description: 'Show only cocktails whose main ingredient is in the given list. Comma separated list of ingredient IDs')),
-            new OA\Property(property: 'ingredient_id', schema: new OA\Schema(type: 'string', description: 'Show only cocktails that contain this ingredient. Comma separated list of ingredient IDs')),
-            new OA\Property(property: 'ingredient_substitute_id', schema: new OA\Schema(type: 'string', description: 'Show only cocktails that contain this substitute. Comma separated list of ingredient IDs')),
-            new OA\Property(property: 'total_ingredients', schema: new OA\Schema(type: 'number', description: 'Filter by total number of ingredients')),
-            new OA\Property(property: 'missing_ingredients', schema: new OA\Schema(type: 'number', description: 'Filter by total number of missing ingredients')),
-            new OA\Property(property: 'missing_bar_ingredients', schema: new OA\Schema(type: 'number', description: 'Filter by total number of missing bar ingredients')),
-            new OA\Property(property: 'specific_ingredients', schema: new OA\Schema(type: 'string', description: 'Show cocktails that contain given ingredient ID(s)')),
-            new OA\Property(property: 'ignore_ingredients', schema: new OA\Schema(type: 'string', description: 'Show cocktails that do not contain given ingredient ID(s)')),
-            new OA\Property(property: 'locked_bar_cocktails', schema: new OA\Schema(type: 'boolean', description: 'Show only cocktails that bar can\'t make')),
+            'id' => new OA\Schema(type: 'string', description: 'Filter by cocktail ID(s)'),
+            'name' => new OA\Schema(type: 'string', description: 'Filter by cocktail names(s) (fuzzy search)'),
+            'ingredient_name' => new OA\Schema(type: 'string', description: 'Filter by cocktail ingredient names(s) (fuzzy search)'),
+            'tag_id' => new OA\Schema(type: 'string', description: 'Filter by tag ID(s)'),
+            'created_user_id' => new OA\Schema(type: 'string', description: 'Filter by creator ID(s)'),
+            'author' => new OA\Schema(type: 'string', description: 'Filter by cocktail author name(s). Pipe separated list of author names. Exact match.'),
+            'origin_bar' => new OA\Schema(type: 'string', description: 'Filter by origin bar name(s). Pipe separated list of origin bar names. Exact match.'),
+            'glass_id' => new OA\Schema(type: 'string', description: 'Filter by glass ID(s)'),
+            'cocktail_method_id' => new OA\Schema(type: 'string', description: 'Filter by cocktail method ID(s)'),
+            'collection_id' => new OA\Schema(type: 'string', description: 'Filter by collection ID(s)'),
+            'favorites' => new OA\Schema(type: 'boolean', description: 'Show only user favorites'),
+            'favorited_by_user' => new OA\Schema(type: 'string', description: 'Show only cocktails favorited by any of the given users. Comma separated list of user IDs'),
+            'on_shelf' => new OA\Schema(type: 'boolean', description: 'Show only cocktails on the user\'s shelf'),
+            'bar_shelf' => new OA\Schema(type: 'boolean', description: 'Show only cocktails on the bar shelf'),
+            'user_shelves' => new OA\Schema(type: 'string', description: 'Show only cocktails on the user\'s shelves. Comma separated list of user IDs'),
+            'shelf_ingredients' => new OA\Schema(type: 'string', description: 'Show only cocktails that can be made with the given ingredients. Used as on-the-fly custom shelf filter'),
+            'is_public' => new OA\Schema(type: 'boolean', description: 'Show only cocktails with public links'),
+            'user_rating_min' => new OA\Schema(type: 'number', description: 'Filter by greater than or equal user rating'),
+            'user_rating_max' => new OA\Schema(type: 'number', description: 'Filter by less than or equal user rating'),
+            'average_rating_min' => new OA\Schema(type: 'number', description: 'Filter by greater than or equal average rating'),
+            'average_rating_max' => new OA\Schema(type: 'number', description: 'Filter by less than or equal average rating'),
+            'abv_min' => new OA\Schema(type: 'number', description: 'Filter by greater than or equal ABV'),
+            'abv_max' => new OA\Schema(type: 'number', description: 'Filter by less than or equal ABV'),
+            'year_min' => new OA\Schema(type: 'number', description: 'Filter by greater than or equal recipe year'),
+            'year_max' => new OA\Schema(type: 'number', description: 'Filter by less than or equal recipe year'),
+            'main_ingredient_id' => new OA\Schema(type: 'string', description: 'Show only cocktails whose main ingredient is in the given list. Comma separated list of ingredient IDs'),
+            'ingredient_id' => new OA\Schema(type: 'string', description: 'Show only cocktails that contain this ingredient. Comma separated list of ingredient IDs'),
+            'ingredient_substitute_id' => new OA\Schema(type: 'string', description: 'Show only cocktails that contain this substitute. Comma separated list of ingredient IDs'),
+            'total_ingredients' => new OA\Schema(type: 'number', description: 'Filter by total number of ingredients'),
+            'missing_ingredients' => new OA\Schema(type: 'number', description: 'Filter by total number of missing ingredients'),
+            'missing_bar_ingredients' => new OA\Schema(type: 'number', description: 'Filter by total number of missing bar ingredients'),
+            'specific_ingredients' => new OA\Schema(type: 'string', description: 'Show cocktails that contain given ingredient ID(s)'),
+            'ignore_ingredients' => new OA\Schema(type: 'string', description: 'Show cocktails that do not contain given ingredient ID(s)'),
+            'locked_bar_cocktails' => new OA\Schema(type: 'boolean', description: 'Show only cocktails that bar can\'t make'),
         ])),
-        new OA\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`, `average_rating`, `user_rating`, `abv`, `year`, `total_ingredients`, `reviews_count`, `missing_ingredients`, `missing_bar_ingredients`, `favorited_at`, `random`.', schema: new OA\Schema(type: 'string')),
-        new OA\Parameter(name: 'include', in: 'query', description: 'Include additional relationships. Available relations: `glass`, `method`, `user`, `navigation`, `utensils`, `createdUser`, `updatedUser`, `images`, `tags`, `ingredients.ingredient`, `ratings`.', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`, `average_rating`, `user_rating`, `abv`, `year`, `total_ingredients`, `reviews_count`, `missing_ingredients`, `missing_bar_ingredients`, `favorited_at`, `random`.', schema: OA\Type::String),
+        new OA\Parameter(name: 'include', in: 'query', description: 'Include additional relationships. Available relations: `glass`, `method`, `user`, `navigation`, `utensils`, `createdUser`, `updatedUser`, `images`, `tags`, `ingredients.ingredient`, `ratings`.', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\PaginateData(CocktailResource::class, [
             new OA\Property(property: 'filters', schema: new OA\Schema(type: 'object', required: ['authors', 'origin_bars'], properties: [
-                new OA\Property(property: 'authors', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
-                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
-                ]))),
-                new OA\Property(property: 'origin_bars', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
-                    new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
-                ]))),
+                'authors' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
+                    'name' => OA\Type::String,
+                ])),
+                'origin_bars' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'object', required: ['name'], properties: [
+                    'name' => OA\Type::String,
+                ])),
             ])),
         ]),
     ])]
@@ -140,7 +140,7 @@ class CocktailController extends Controller
     }
 
     #[OA\Operation\Get(path: '/cocktails/{id}', tags: ['Cocktails'], operationId: 'showCocktail', description: 'Show details of a specific cocktail', summary: 'Show cocktail', parameters: [
-        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(CocktailResource::class),
@@ -171,7 +171,7 @@ class CocktailController extends Controller
         ]
     ))]
     #[OA\Response(response: 201, description: 'Successful response', headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\ValidationFailedResponse]
@@ -365,10 +365,10 @@ class CocktailController extends Controller
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
-        new OA\MediaType\Json(properties: [new OA\Property(property: 'data', schema: new OA\Schema(type: 'object', properties: [
-            new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer', example: 1)),
-            new OA\Property(property: 'is_favorited', schema: new OA\Schema(type: 'boolean', example: true)),
-        ]))]),
+        new OA\MediaType\Json(properties: ['data' => new OA\Schema(type: 'object', properties: [
+            'id' => new OA\Schema(type: 'integer', example: 1),
+            'is_favorited' => new OA\Schema(type: 'boolean', example: true),
+        ])]),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
@@ -438,16 +438,16 @@ class CocktailController extends Controller
     }
 
     #[OA\Operation\Get(path: '/cocktails/{id}/share', tags: ['Cocktails'], operationId: 'shareCocktail', description: 'Get cocktail details in a specific shareable format', summary: 'Share cocktail', parameters: [
-        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: OA\Type::String),
         new OA\Parameter(name: 'type', in: 'query', description: 'Share format', schema: new OA\Schema(type: 'string', enum: ['json', 'json-ld', 'yaml', 'yml', 'xml', 'text', 'markdown', 'md'])),
-        new OA\Parameter(name: 'units', in: 'query', description: 'Units of measurement', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'units', in: 'query', description: 'Units of measurement', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new OA\MediaType\Json(required: ['data'], properties: [
-            new OA\Property(property: 'data', schema: new OA\Schema(type: 'object', required: ['type', 'content'], properties: [
-                new OA\Property(property: 'type', schema: new OA\Schema(type: 'string', example: 'json')),
-                new OA\Property(property: 'content', schema: new OA\Schema(type: 'string', example: '<content in requested format>')),
-            ])),
+            'data' => new OA\Schema(type: 'object', required: ['type', 'content'], properties: [
+                'type' => new OA\Schema(type: 'string', example: 'json'),
+                'content' => new OA\Schema(type: 'string', example: '<content in requested format>'),
+            ]),
         ]),
     ])]
     #[BAO\NotAuthorizedResponse]
@@ -532,10 +532,10 @@ class CocktailController extends Controller
     }
 
     #[OA\Operation\Post(path: '/cocktails/{id}/copy', tags: ['Cocktails'], operationId: 'copyCocktail', description: 'Create a copy of a cocktail', summary: 'Copy cocktail', parameters: [
-        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: OA\Type::String),
     ])]
     #[OA\Response(response: 201, description: 'Successful response', headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     public function copy(string $idOrSlug, CocktailService $cocktailService, ImageUploadService $imageUploadService, ImageService $imageService, ImageStorageService $imageStorage, Request $request): Response
@@ -583,7 +583,7 @@ class CocktailController extends Controller
     }
 
     #[OA\Operation\Get(path: '/cocktails/{id}/prices', tags: ['Cocktails'], operationId: 'getCocktailPrices', summary: 'Show cocktail prices', description: 'Show calculated prices categorized by bar price categories. Prices are calculated using ingredient prices. If price category is missing, the ingredients don\'t have a price in that category. If there are multiple prices in category, the minimum price is used. Keep in mind that the price is just an estimate and might not be accurate.', parameters: [
-        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapItemsWithData(CocktailPriceResource::class),

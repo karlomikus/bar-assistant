@@ -27,12 +27,12 @@ class CollectionController extends Controller
     #[OA\Operation\Get(path: '/collections', tags: ['Collections'], operationId: 'listCollections', description: 'Show a list of all user collections in a specific bar', summary: 'List collections', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
         new OA\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes', explode: true, style: 'deepObject', schema: new OA\Schema(type: 'object', properties: [
-            new OA\Property(property: 'id', schema: new OA\Schema(type: 'integer')),
-            new OA\Property(property: 'name', schema: new OA\Schema(type: 'string')),
-            new OA\Property(property: 'cocktail_id', schema: new OA\Schema(type: 'string')),
+            'id' => OA\Type::Integer,
+            'name' => OA\Type::String,
+            'cocktail_id' => OA\Type::String,
         ])),
-        new OA\Parameter(name: 'include', in: 'query', description: 'Include additional relationships. Available relations: `cocktails`.', schema: new OA\Schema(type: 'string')),
-        new OA\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`.', schema: new OA\Schema(type: 'string')),
+        new OA\Parameter(name: 'include', in: 'query', description: 'Include additional relationships. Available relations: `cocktails`.', schema: OA\Type::String),
+        new OA\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`.', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapItemsWithData(CollectionResource::class),
@@ -72,7 +72,7 @@ class CollectionController extends Controller
     }
 
     #[OA\Operation\Get(path: '/collections/{id}', tags: ['Collections'], operationId: 'showCollection', description: 'Show a specific collection', summary: 'Show collection', parameters: [
-        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: new OA\Schema(type: 'integer')),
+        new OA\Parameter(name: 'id', in: 'path', required: true, description: 'Database id or slug of a resource', schema: OA\Type::Integer),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(CollectionResource::class),
@@ -99,7 +99,7 @@ class CollectionController extends Controller
         ]
     ))]
     #[OA\Response(response: 201, description: 'Successful response', headers: [
-        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: new OA\Schema(type: 'string')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     public function store(CollectionService $collectionService, CollectionRequest $request): Response
@@ -163,7 +163,7 @@ class CollectionController extends Controller
         required: true,
         content: [
             new OA\MediaType\Json(type: 'object', properties: [
-                new OA\Property(property: 'cocktails', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer'))),
+                'cocktails' => new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'integer')),
             ]),
         ]
     ))]
