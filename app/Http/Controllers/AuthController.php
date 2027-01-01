@@ -186,6 +186,7 @@ class AuthController extends Controller
             function (User $user, string $password) {
                 $user->password = Hash::make($password);
                 $user->save();
+                $user->tokens()->delete();
             }
         );
 
