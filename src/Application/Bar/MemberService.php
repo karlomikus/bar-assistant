@@ -10,6 +10,8 @@ use BarAssistant\Domain\User\UserId;
 use BarAssistant\Domain\Bar\MemberId;
 use BarAssistant\Domain\Bar\MemberRole;
 use BarAssistant\Domain\Bar\MemberRepository;
+use BarAssistant\Domain\DomainEventDispatcher;
+use BarAssistant\Domain\Bar\Event\MemberRemoved;
 use BarAssistant\Application\Bar\DTO\CreateMemberRequest;
 use BarAssistant\Application\Bar\DTO\RemoveMemberRequest;
 use BarAssistant\Application\Bar\DTO\ChangeMemberRoleRequest;
@@ -51,6 +53,8 @@ final readonly class MemberService
         }
 
         $this->memberRepository->delete($member);
+
+        DomainEventDispatcher::instance()->publish(new MemberRemoved($barId, $userId));
     }
 
     public function changeMemberRole(ChangeMemberRoleRequest $request): void

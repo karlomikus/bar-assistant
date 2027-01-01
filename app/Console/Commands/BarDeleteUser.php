@@ -9,9 +9,13 @@ use Kami\Cocktail\Models\Bar;
 use Kami\Cocktail\Models\User;
 use Illuminate\Console\Command;
 use Kami\Cocktail\Models\Image;
+use BarAssistant\Domain\Bar\BarId;
 use Illuminate\Support\Facades\DB;
 use Kami\Cocktail\Models\Cocktail;
+use BarAssistant\Domain\User\UserId;
 use Kami\Cocktail\Models\Ingredient;
+use BarAssistant\Domain\DomainEventDispatcher;
+use BarAssistant\Domain\Bar\Event\MemberRemoved;
 
 #[\Illuminate\Console\Attributes\Description('Delete user and all his data')]
 #[\Illuminate\Console\Attributes\Signature('bar:delete-user {email}')]
@@ -44,6 +48,8 @@ class BarDeleteUser extends Command
         $delete = $this->confirm('Are you sure you want to delete this user?');
 
         if ($delete) {
+            $membershipBarIds = $user->memberships()->pluck('bar_id');
+
             DB::beginTransaction();
             try {
                 $ingredients = Ingredient::where('created_user_id', $user->id)->get();
@@ -77,6 +83,15 @@ class BarDeleteUser extends Command
                 throw $e;
             }
             DB::commit();
+
+            // Publish member removal events after the user is deleted so that
+            // bars can revoke access granted to the deleted user
+            foreach ($membershipBarIds as $barId) {
+                DomainEventDispatcher::instance()->publish(new MemberRemoved(
+                    new BarId((int) $barId),
+                    new UserId((int) $user->id),
+                ));
+            }
 
             $this->output->success('User deleted successfully!');
 

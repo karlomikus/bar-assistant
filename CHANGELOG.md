@@ -1,3 +1,8 @@
+# Unreleased
+
+## Security
+- Removed bar members no longer keep access to the bar's search data. Each bar now gets its own Meilisearch search API key, and the key and search token are rotated when a member is removed from the bar, when a user account is deleted, and when a user is deleted with `bar:delete-user`. The invite code is also renewed on member removal so a removed member cannot rejoin with a code they saw while a member. After upgrading, run `bar:setup-meilisearch` once to create the per-bar keys and revoke all search tokens issued by older versions
+
 # v6.17.0
 ## New
 - Added `GET /ingredients/{idOrSlug}/similar` endpoint that returns a ranked list of ingredients similar to the given one, scored from taste descriptors, ingredient family, distillery, origin, strength and substitution links

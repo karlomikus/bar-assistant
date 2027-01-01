@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Models;
 
+use Throwable;
 use Spatie\Sluggable\HasSlug;
 use Laravel\Scout\EngineManager;
 use Spatie\Sluggable\SlugOptions;
@@ -40,9 +41,21 @@ class Bar extends BaseModel implements UploadableInterface
             }
 
             $meilisearch = resolve(MeilisearchService::class);
-            $searchApiKey = $meilisearch->getSearchAPIKey();
+            $searchApiKey = $meilisearch->getBarSearchAPIKey($bar->id);
 
             $bar->updateSearchToken($searchApiKey->getUid(), $searchApiKey->getKey());
+        });
+
+        static::deleted(function (Bar $bar) {
+            if (config('scout.driver') !== 'meilisearch') {
+                return;
+            }
+
+            try {
+                resolve(MeilisearchService::class)->deleteBarSearchAPIKey($bar->id);
+            } catch (Throwable $e) {
+                Log::error('Unable to delete search API key for bar ' . $bar->id . ': ' . $e->getMessage());
+            }
         });
     }
 
