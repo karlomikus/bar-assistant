@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Kami\Cocktail\OpenAPI\Schemas\CalculatorBlockSettings;
 
 /**
  * @mixin \Kami\Cocktail\Models\CalculatorBlock
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'CalculatorBlock',
     description: 'Represents a calculator block with basic information',
     properties: [
-        new OAT\Property(property: 'label', type: 'string', example: 'Block label', description: 'The label of the block'),
-        new OAT\Property(property: 'variable_name', type: 'string', example: 'block_variable_name', description: 'The variable name of the block'),
-        new OAT\Property(property: 'value', type: 'string', example: 'block_value', description: 'The value of the block'),
-        new OAT\Property(property: 'sort', type: 'integer', example: 1, description: 'The sort order of the block'),
-        new OAT\Property(property: 'type', type: 'string', example: 'number', description: 'The type of the block'),
-        new OAT\Property(property: 'description', type: 'string', nullable: true, example: 'Block description', description: 'The description of the block'),
-        new OAT\Property(property: 'settings', type: CalculatorBlockSettings::class, description: 'The settings of the block'),
+        'label' => new OA\Schema(type: 'string', example: 'Block label', description: 'The label of the block'),
+        'variable_name' => new OA\Schema(type: 'string', example: 'block_variable_name', description: 'The variable name of the block'),
+        'value' => new OA\Schema(type: 'string', example: 'block_value', description: 'The value of the block'),
+        'sort' => new OA\Schema(type: 'integer', example: 1, description: 'The sort order of the block'),
+        'type' => new OA\Schema(type: 'string', example: 'number', description: 'The type of the block'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Block description', description: 'The description of the block'),
+        'settings' => new OA\Schema(ref: CalculatorBlockSettings::class, description: 'The settings of the block'),
     ],
     required: ['sort', 'label', 'variable_name', 'value', 'description', 'settings']
 )]

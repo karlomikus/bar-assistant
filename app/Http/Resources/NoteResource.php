@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\Note
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'Note',
     description: 'Note resource',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'Note ID'),
-        new OAT\Property(property: 'note', type: 'string', example: 'Note text', description: 'Note text'),
-        new OAT\Property(property: 'user_id', type: 'integer', example: 1, description: 'User ID'),
-        new OAT\Property(property: 'created_at', type: 'string', format: 'date-time', example: '2022-01-01T00:00:00+00:00', description: 'Creation date and time'),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'Note ID'),
+        'note' => new OA\Schema(type: 'string', example: 'Note text', description: 'Note text'),
+        'user_id' => new OA\Schema(type: 'integer', example: 1, description: 'User ID'),
+        'created_at' => new OA\Schema(type: 'string', format: 'date-time', example: '2022-01-01T00:00:00+00:00', description: 'Creation date and time'),
     ],
     required: [
         'id',

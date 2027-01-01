@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Kami\Cocktail\Models\ValueObjects\Price;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\IngredientPrice
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'IngredientPrice',
     description: 'Ingredient price',
     properties: [
-        new OAT\Property(type: PriceCategoryResource::class, property: 'price_category'),
-        new OAT\Property(type: PriceResource::class, property: 'price'),
-        new OAT\Property(type: 'number', example: 30.0, property: 'amount'),
-        new OAT\Property(type: 'string', example: 'ml', property: 'units'),
-        new OAT\Property(type: 'string', nullable: true, example: 'Updated price', property: 'description'),
-        new OAT\Property(property: 'created_at', format: 'date-time', type: 'string'),
-        new OAT\Property(property: 'updated_at', format: 'date-time', type: 'string', nullable: true),
+        'price_category' => new OA\Schema(ref: PriceCategoryResource::class),
+        'price' => new OA\Schema(ref: PriceResource::class),
+        'amount' => new OA\Schema(type: 'number', example: 30.0),
+        'units' => new OA\Schema(type: 'string', example: 'ml'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Updated price'),
+        'created_at' => OA\Format::DateTime,
+        'updated_at' => new OA\Schema(format: 'date-time', type: 'string', nullable: true),
     ],
     required: ['price_category', 'price', 'amount', 'units', 'description', 'created_at', 'updated_at']
 )]

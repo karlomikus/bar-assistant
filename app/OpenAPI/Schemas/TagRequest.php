@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OAT;
 
-#[OAT\Schema(required: ['name'])]
+#[OA\Schema(required: ['name'])]
 readonly class TagRequest
 {
     public function __construct(
-        #[OAT\Property(type: 'string', maxLength: 255, example: 'Floral')]
+        #[OA\Property(schema: new OA\Schema(type: 'string', maxLength: 255, example: 'Floral'))]
         public string $name,
     ) {
     }

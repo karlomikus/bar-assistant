@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\Glass
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'Glass',
     description: 'Represents glassware',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'The ID of the glassware'),
-        new OAT\Property(property: 'name', type: 'string', example: 'Lowball', description: 'The name of the glassware'),
-        new OAT\Property(property: 'description', type: 'string', nullable: true, example: 'Glass for smaller cocktails', description: 'The description of the glassware'),
-        new OAT\Property(property: 'cocktails_count', type: 'integer', example: 32, description: 'The number of cocktails that use this glassware'),
-        new OAT\Property(property: 'volume', type: 'number', format: 'float', nullable: true, example: 120.0, description: 'The volume of the glassware'),
-        new OAT\Property(property: 'volume_units', type: 'string', nullable: true, example: 'ml', description: 'The volume units of the glassware'),
-        new OAT\Property(property: 'images', type: 'array', items: new OAT\Items(type: ImageResource::class), description: 'Glassware images'),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the glassware'),
+        'name' => new OA\Schema(type: 'string', example: 'Lowball', description: 'The name of the glassware'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Glass for smaller cocktails', description: 'The description of the glassware'),
+        'cocktails_count' => new OA\Schema(type: 'integer', example: 32, description: 'The number of cocktails that use this glassware'),
+        'volume' => new OA\Schema(type: 'number', format: 'float', nullable: true, example: 120.0, description: 'The volume of the glassware'),
+        'volume_units' => new OA\Schema(type: 'string', nullable: true, example: 'ml', description: 'The volume units of the glassware'),
+        'images' => new OA\Schema\Items(ref: ImageResource::class, description: 'Glassware images'),
     ],
     required: ['id', 'name', 'description', 'cocktails_count', 'volume', 'volume_units']
 )]

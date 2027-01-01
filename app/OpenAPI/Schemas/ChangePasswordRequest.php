@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
+use OpenApi\Spec as OA;
 use UnexpectedValueException;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\Http\Requests\UpdatePasswordRequest;
 
-#[OAT\Schema(required: ['current_password', 'new_password', 'new_password_confirmation'])]
+#[OA\Schema(required: ['current_password', 'new_password', 'new_password_confirmation'])]
 class ChangePasswordRequest
 {
     public function __construct(
-        #[OAT\Property(property: 'new_password', example: 'newpassword', format: 'password', minLength: 5, maxLength: 255)]
+        #[OA\Property(property: 'new_password', schema: new OA\Schema(example: 'newpassword', format: 'password', minLength: 5, maxLength: 255))]
         public string $password,
-        #[OAT\Property(property: 'current_password', example: 'current', format: 'password', maxLength: 255)]
+        #[OA\Property(property: 'current_password', schema: new OA\Schema(example: 'current', format: 'password', maxLength: 255))]
         public string $currentPassword,
-        #[OAT\Property(property: 'new_password_confirmation', example: 'newpassword', format: 'password', maxLength: 255)]
+        #[OA\Property(property: 'new_password_confirmation', schema: new OA\Schema(example: 'newpassword', format: 'password', maxLength: 255))]
         public string $passwordConfirmation,
     ) {
     }

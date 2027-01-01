@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['name', 'sort', 'items'])]
+#[OA\Schema(required: ['name', 'sort', 'items'])]
 class MenuCategoryRequest
 {
     /**
      * @param array<MenuItemRequest> $items
      */
     public function __construct(
-        #[OAT\Property(example: 1)]
+        #[OA\Property(schema: new OA\Schema(example: 1))]
         public int $sort,
-        #[OAT\Property()]
+        #[OA\Property()]
         public string $name,
-        #[OAT\Property(items: new OAT\Items(type: MenuItemRequest::class))]
+        #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(ref: MenuItemRequest::class)))]
         public array $items = [],
-        #[OAT\Property()]
+        #[OA\Property()]
         public bool $isEnabled = true,
     ) {
     }

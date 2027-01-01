@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\ComplexIngredient
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'IngredientPart',
     description: 'Represents a part of a complex ingredient with amount',
     properties: [
-        new OAT\Property(property: 'amount', type: 'number', format: 'float', example: 200.0, description: 'The amount of this part'),
-        new OAT\Property(property: 'amount_max', type: 'number', format: 'float', nullable: true, example: null, description: 'The maximum amount range'),
-        new OAT\Property(property: 'units', type: 'string', example: 'ml', description: 'The units of measurement'),
-        new OAT\Property(property: 'note', type: 'string', nullable: true, example: 'freshly squeezed', description: 'Optional note for this part'),
-        new OAT\Property(property: 'ingredient', type: IngredientBasicResource::class, description: 'The ingredient used in this part'),
+        'amount' => new OA\Schema(type: 'number', format: 'float', example: 200.0, description: 'The amount of this part'),
+        'amount_max' => new OA\Schema(type: 'number', format: 'float', nullable: true, example: null, description: 'The maximum amount range'),
+        'units' => new OA\Schema(type: 'string', example: 'ml', description: 'The units of measurement'),
+        'note' => new OA\Schema(type: 'string', nullable: true, example: 'freshly squeezed', description: 'Optional note for this part'),
+        'ingredient' => new OA\Schema(ref: IngredientBasicResource::class, description: 'The ingredient used in this part'),
     ],
     required: ['amount', 'units', 'note', 'ingredient']
 )]

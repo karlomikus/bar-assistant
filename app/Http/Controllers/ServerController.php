@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Http\Controllers;
 
 use Throwable;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Laravel\Scout\EngineManager;
 use Illuminate\Http\JsonResponse;
 use Kami\Cocktail\OpenAPI as BAO;
@@ -18,7 +18,7 @@ use Kami\Cocktail\Services\Image\StarterMediaCatalogService;
 
 class ServerController extends Controller
 {
-    #[OAT\Get(path: '/server/version', tags: ['Server'], operationId: 'showServerVersion', description: 'Show server status and information', summary: 'Show information', security: [[]])]
+    #[OA\Operation\Get(path: '/server/version', tags: ['Server'], operationId: 'showServerVersion', description: 'Show server status and information', summary: 'Show information', security: [new OA\Security\Requirement()])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapObjectWithData(BAO\Schemas\ServerVersion::class),
     ])]

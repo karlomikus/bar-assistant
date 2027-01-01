@@ -4,24 +4,24 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Kami\Cocktail\OpenAPI\Schemas\ProfileSettings;
 
 /**
  * @mixin \Kami\Cocktail\Models\User
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'Profile',
     description: 'User profile resource',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1),
-        new OAT\Property(property: 'name', type: 'string', example: 'Floral'),
-        new OAT\Property(property: 'email', type: 'string', format: 'email', example: 'example@example.com', description: 'User email'),
-        new OAT\Property(property: 'is_subscribed', type: 'boolean', example: true, description: 'Is user subscribed'),
-        new OAT\Property(property: 'memberships', type: 'array', items: new OAT\Items(type: BarMembershipResource::class), description: 'User memberships'),
-        new OAT\Property(property: 'oauth_credentials', type: 'array', description: 'OAuth credentials', items: new OAT\Items(type: OauthCredentialResource::class)),
-        new OAT\Property(property: 'settings', type: ProfileSettings::class, nullable: true),
+        'id' => new OA\Schema(type: 'integer', example: 1),
+        'name' => new OA\Schema(type: 'string', example: 'Floral'),
+        'email' => new OA\Schema(type: 'string', format: 'email', example: 'example@example.com', description: 'User email'),
+        'is_subscribed' => new OA\Schema(type: 'boolean', example: true, description: 'Is user subscribed'),
+        'memberships' => new OA\Schema\Items(ref: BarMembershipResource::class, description: 'User memberships'),
+        'oauth_credentials' => new OA\Schema\Items(ref: OauthCredentialResource::class, description: 'OAuth credentials'),
+        'settings' => new OA\Schema(ref: ProfileSettings::class, nullable: true),
     ],
     required: ['id', 'name', 'email', 'is_subscribed', 'memberships', 'oauth_credentials', 'settings']
 )]

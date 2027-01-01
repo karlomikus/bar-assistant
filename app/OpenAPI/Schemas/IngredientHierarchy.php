@@ -4,26 +4,26 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Kami\Cocktail\Http\Resources\IngredientBasicResource;
 
-#[OAT\Schema(description: 'Ingredient hierarchy')]
+#[OA\Schema(description: 'Ingredient hierarchy')]
 class IngredientHierarchy
 {
-    #[OAT\Property(example: 'Spirits > Gin', property: 'path_to_self', description: 'Path to the current ingredient from the root')]
+    #[OA\Property(property: 'path_to_self', schema: new OA\Schema(example: 'Spirits > Gin', description: 'Path to the current ingredient from the root'))]
     public string $pathToSelf;
 
-    #[OAT\Property(property: 'parent_ingredient')]
+    #[OA\Property(property: 'parent_ingredient')]
     public ?IngredientBasicResource $parentIngredient = null;
 
     /** @var IngredientBasicResource[] */
-    #[OAT\Property()]
+    #[OA\Property()]
     public array $descendants = [];
 
     /** @var IngredientBasicResource[] */
-    #[OAT\Property()]
+    #[OA\Property()]
     public array $ancestors = [];
 
-    #[OAT\Property(property: 'root_ingredient_id', description: 'Root ingredient ID')]
+    #[OA\Property(property: 'root_ingredient_id', schema: new OA\Schema(description: 'Root ingredient ID'))]
     public ?string $rootIngredientId = null;
 }

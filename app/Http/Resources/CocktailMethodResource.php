@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\CocktailMethod
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'CocktailMethod',
     description: 'Cocktail method resource',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'Cocktail method ID'),
-        new OAT\Property(property: 'name', type: 'string', example: 'Shake', description: 'Cocktail method name'),
-        new OAT\Property(property: 'description', type: 'string', nullable: true, example: 'Shake with ice to chill and dilute', description: 'Cocktail method description'),
-        new OAT\Property(property: 'dilution_percentage', type: 'integer', minimum: 0, maximum: 100, example: 20, description: 'Dilution percentage'),
-        new OAT\Property(property: 'cocktails_count', type: 'integer', example: 32, description: 'Number of cocktails using this method'),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'Cocktail method ID'),
+        'name' => new OA\Schema(type: 'string', example: 'Shake', description: 'Cocktail method name'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Shake with ice to chill and dilute', description: 'Cocktail method description'),
+        'dilution_percentage' => new OA\Schema(type: 'integer', minimum: 0, maximum: 100, example: 20, description: 'Dilution percentage'),
+        'cocktails_count' => new OA\Schema(type: 'integer', example: 32, description: 'Number of cocktails using this method'),
     ],
     required: ['id', 'name', 'description', 'dilution_percentage'],
 )]

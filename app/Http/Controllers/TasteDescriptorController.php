@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\TasteDescriptor;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -13,16 +13,16 @@ use Kami\Cocktail\Http\Resources\TasteDescriptorResource;
 
 class TasteDescriptorController extends Controller
 {
-    #[OAT\Get(path: '/taste-descriptors', tags: ['Taste Descriptors'], operationId: 'listTasteDescriptors', description: 'List application-managed taste descriptors', summary: 'List taste descriptors', parameters: [
+    #[OA\Operation\Get(path: '/taste-descriptors', tags: ['Taste Descriptors'], operationId: 'listTasteDescriptors', description: 'List application-managed taste descriptors', summary: 'List taste descriptors', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OAT\Parameter(name: 'filter', in: 'query', description: 'Filter descriptors by attributes.', explode: true, style: 'deepObject', schema: new OAT\Schema(type: 'object', properties: [
-            new OAT\Property(property: 'name', type: 'string', description: 'Filter by descriptor name (case-insensitive partial match)'),
-            new OAT\Property(property: 'group', type: 'string', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile'], description: 'Filter by taxonomy group'),
+        new OA\Parameter(name: 'filter', in: 'query', description: 'Filter descriptors by attributes.', explode: true, style: 'deepObject', schema: new OA\Schema(type: 'object', properties: [
+            'name' => new OA\Schema(type: 'string', description: 'Filter by descriptor name (case-insensitive partial match)'),
+            'group' => new OA\Schema(type: 'string', enum: ['taste', 'family', 'flavor', 'mouthfeel', 'body', 'finish', 'profile'], description: 'Filter by taxonomy group'),
         ])),
     ])]
     #[BAO\SuccessfulResponse(content: [
-        new OAT\JsonContent(properties: [
-            new OAT\Property(property: 'data', type: 'array', items: new OAT\Items(ref: TasteDescriptorResource::class)),
+        new OA\MediaType\Json(properties: [
+            'data' => new OA\Schema\Items(ref: TasteDescriptorResource::class),
         ]),
     ])]
     #[BAO\NotAuthorizedResponse]

@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\Ingredient
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'IngredientBasic',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'The ID of the ingredient'),
-        new OAT\Property(property: 'slug', type: 'string', example: 'gin-1', description: 'The slug of the ingredient'),
-        new OAT\Property(property: 'name', type: 'string', example: 'Gin', description: 'The name of the ingredient'),
-        new OAT\Property(property: 'color', type: 'string', nullable: true, example: '#FFFFFF', description: 'The color of the ingredient'),
-        new OAT\Property(property: 'category', type: 'string', nullable: true, example: 'Spirits > Gin', description: 'The category of the ingredient'),
-        new OAT\Property(property: 'image', type: ImageResource::class, description: 'Main resource image'),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the ingredient'),
+        'slug' => new OA\Schema(type: 'string', example: 'gin-1', description: 'The slug of the ingredient'),
+        'name' => new OA\Schema(type: 'string', example: 'Gin', description: 'The name of the ingredient'),
+        'color' => new OA\Schema(type: 'string', nullable: true, example: '#FFFFFF', description: 'The color of the ingredient'),
+        'category' => new OA\Schema(type: 'string', nullable: true, example: 'Spirits > Gin', description: 'The category of the ingredient'),
+        'image' => new OA\Schema(ref: ImageResource::class, description: 'Main resource image'),
     ],
     description: 'Minimal ingredient information',
     required: ['id', 'slug', 'name']

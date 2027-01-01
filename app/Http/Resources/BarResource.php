@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Kami\Cocktail\Models\Enums\BarStatusEnum;
 use Kami\Cocktail\OpenAPI\Schemas\BarSettings;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -12,31 +12,31 @@ use Illuminate\Http\Resources\Json\JsonResource;
 /**
  * @mixin \Kami\Cocktail\Models\Bar
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'Bar',
     description: 'Details about a bar',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'Unique number that can be used to reference a specific bar.'),
-        new OAT\Property(property: 'slug', type: 'string', example: 'bar-name-1', description: 'Unique string that can be used to reference a specific bar.'),
-        new OAT\Property(property: 'name', type: 'string', example: 'Bar name', description: 'Name of the bar'),
-        new OAT\Property(property: 'subtitle', type: 'string', nullable: true, example: 'A short subtitle of a bar', description: 'Optional short quip about the bar'),
-        new OAT\Property(property: 'description', type: 'string', nullable: true, example: 'Bar description', description: 'Description of the bar'),
-        new OAT\Property(property: 'invite_code', type: 'string', nullable: true, example: '01H8S3VH2HTEB3D893AW8NTBBC', description: 'Random code used to invite people to the bar'),
-        new OAT\Property(property: 'status', type: BarStatusEnum::class, example: 'active', description: 'Current status of the bar'),
-        new OAT\Property(property: 'settings', type: BarSettings::class, description: 'Settings for the bar'),
-        new OAT\Property(property: 'search_host', type: 'string', nullable: true, example: 'my.test.com', description: "Host URL used to access the bar's search engine"),
-        new OAT\Property(property: 'catalog_version', type: 'string', nullable: true, example: '2026.08.21', description: "Version of the starter media catalog the bar was last synced with"),
-        new OAT\Property(property: 'search_token', type: 'string', nullable: true, example: null, description: "Auth token used to access the bar's search engine"),
-        new OAT\Property(property: 'created_at', type: 'string', format: 'date-time', description: "Date and time when the bar was created"),
-        new OAT\Property(property: 'updated_at', type: 'string', format: 'date-time', nullable: true, description: "Date and time when the bar was last updated"),
-        new OAT\Property(property: 'created_user', type: UserBasicResource::class, description: "User who created the bar"),
-        new OAT\Property(property: 'updated_user', nullable: true, type: UserBasicResource::class, description: "User who last updated the bar"),
-        new OAT\Property(property: 'access', type: 'object', properties: [
-            new OAT\Property(type: 'integer', property: 'role_id', example: 1),
-            new OAT\Property(type: 'boolean', property: 'can_edit', example: true),
-            new OAT\Property(type: 'boolean', property: 'can_delete', example: true),
-            new OAT\Property(type: 'boolean', property: 'can_activate', example: true),
-            new OAT\Property(type: 'boolean', property: 'can_deactivate', example: true),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'Unique number that can be used to reference a specific bar.'),
+        'slug' => new OA\Schema(type: 'string', example: 'bar-name-1', description: 'Unique string that can be used to reference a specific bar.'),
+        'name' => new OA\Schema(type: 'string', example: 'Bar name', description: 'Name of the bar'),
+        'subtitle' => new OA\Schema(type: 'string', nullable: true, example: 'A short subtitle of a bar', description: 'Optional short quip about the bar'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Bar description', description: 'Description of the bar'),
+        'invite_code' => new OA\Schema(type: 'string', nullable: true, example: '01H8S3VH2HTEB3D893AW8NTBBC', description: 'Random code used to invite people to the bar'),
+        'status' => new OA\Schema(ref: BarStatusEnum::class, example: 'active', description: 'Current status of the bar'),
+        'settings' => new OA\Schema(ref: BarSettings::class, description: 'Settings for the bar'),
+        'search_host' => new OA\Schema(type: 'string', nullable: true, example: 'my.test.com', description: "Host URL used to access the bar's search engine"),
+        'catalog_version' => new OA\Schema(type: 'string', nullable: true, example: '2026.08.21', description: "Version of the starter media catalog the bar was last synced with"),
+        'search_token' => new OA\Schema(type: 'string', nullable: true, example: null, description: "Auth token used to access the bar's search engine"),
+        'created_at' => new OA\Schema(type: 'string', format: 'date-time', description: "Date and time when the bar was created"),
+        'updated_at' => new OA\Schema(type: 'string', format: 'date-time', nullable: true, description: "Date and time when the bar was last updated"),
+        'created_user' => new OA\Schema(ref: UserBasicResource::class, description: "User who created the bar"),
+        'updated_user' => new OA\Schema(nullable: true, ref: UserBasicResource::class, description: "User who last updated the bar"),
+        'access' => new OA\Schema(type: 'object', properties: [
+            'role_id' => new OA\Schema(type: 'integer', example: 1),
+            'can_edit' => new OA\Schema(type: 'boolean', example: true),
+            'can_delete' => new OA\Schema(type: 'boolean', example: true),
+            'can_activate' => new OA\Schema(type: 'boolean', example: true),
+            'can_deactivate' => new OA\Schema(type: 'boolean', example: true),
         ], description: 'User access rights for the bar', required: [
             'role_id',
             'can_edit',
@@ -44,8 +44,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
             'can_activate',
             'can_deactivate',
         ]),
-        new OAT\Property(property: 'images', type: 'array', items: new OAT\Items(type: ImageResource::class), description: 'Images associated with the bar'),
-        new OAT\Property(property: 'is_public', type: 'boolean', default: false, example: true),
+        'images' => new OA\Schema\Items(ref: ImageResource::class, description: 'Images associated with the bar'),
+        'is_public' => new OA\Schema(type: 'boolean', default: false, example: true),
     ],
     required: [
         'id',

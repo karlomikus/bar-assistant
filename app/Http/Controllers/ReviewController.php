@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\Cocktail;
 use BarAssistant\Domain\Review\ReviewId;
@@ -26,7 +26,7 @@ class ReviewController extends Controller
     ) {
     }
 
-    #[OAT\Get(path: '/cocktails/{id}/reviews', tags: ['Reviews'], operationId: 'listCocktailReviews', description: 'List reviews for a single cocktail', summary: 'List cocktail reviews', parameters: [
+    #[OA\Operation\Get(path: '/cocktails/{id}/reviews', tags: ['Reviews'], operationId: 'listCocktailReviews', description: 'List reviews for a single cocktail', summary: 'List cocktail reviews', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
         new BAO\Parameters\PageParameter(),
         new BAO\Parameters\PerPageParameter(),
@@ -52,16 +52,16 @@ class ReviewController extends Controller
         return ReviewResource::collection($reviews);
     }
 
-    #[OAT\Post(path: '/cocktails/{id}/reviews', tags: ['Reviews'], operationId: 'saveCocktailReview', description: 'Create a review for a single cocktail', summary: 'Create cocktail review', parameters: [
+    #[OA\Operation\Post(path: '/cocktails/{id}/reviews', tags: ['Reviews'], operationId: 'saveCocktailReview', description: 'Create a review for a single cocktail', summary: 'Create cocktail review', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\ReviewRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\ReviewRequest::class),
         ]
     ))]
     #[BAO\SuccessfulResponse(response: 201)]
-    #[OAT\Response(response: 409, description: 'A review for this cocktail already exists')]
+    #[OA\Response(response: 409, description: 'A review for this cocktail already exists')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     #[BAO\ValidationFailedResponse]
@@ -92,11 +92,11 @@ class ReviewController extends Controller
         return new Response(null, 201);
     }
 
-    #[OAT\Delete(path: '/cocktails/{id}/reviews/{reviewId}', tags: ['Reviews'], operationId: 'deleteCocktailReview', description: 'Delete a review for a single cocktail', summary: 'Delete cocktail review', parameters: [
+    #[OA\Operation\Delete(path: '/cocktails/{id}/reviews/{reviewId}', tags: ['Reviews'], operationId: 'deleteCocktailReview', description: 'Delete a review for a single cocktail', summary: 'Delete cocktail review', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-        new OAT\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: new OAT\Schema(type: 'integer')),
+        new OA\Parameter(name: 'reviewId', in: 'path', description: 'Database id of a review', required: true, schema: OA\Type::Integer),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function destroy(Request $request, int $id, int $reviewId): Response

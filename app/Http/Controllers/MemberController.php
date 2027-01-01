@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Kami\Cocktail\Models\User;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\BarMembership;
 use Kami\Cocktail\Http\Requests\UserRequest;
@@ -21,7 +21,7 @@ use BarAssistant\Application\Bar\DTO\ChangeMemberRoleRequest;
 
 class MemberController extends Controller
 {
-    #[OAT\Get(
+    #[OA\Operation\Get(
         path: '/members',
         tags: ['Members'],
         operationId: 'listMembers',
@@ -52,7 +52,7 @@ class MemberController extends Controller
         return MemberResource::collection($members);
     }
 
-    #[OAT\Get(path: '/members/{id}', tags: ['Members'], operationId: 'showMember', description: 'Show member information', summary: 'Show member', parameters: [
+    #[OA\Operation\Get(path: '/members/{id}', tags: ['Members'], operationId: 'showMember', description: 'Show member information', summary: 'Show member', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
@@ -77,16 +77,16 @@ class MemberController extends Controller
         return new MemberResource($membership);
     }
 
-    #[OAT\Post(path: '/members', tags: ['Members'], operationId: 'saveMember', description: 'Create a new member', summary: 'Create member', parameters: [
+    #[OA\Operation\Post(path: '/members', tags: ['Members'], operationId: 'saveMember', description: 'Create a new member', summary: 'Create member', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\UserRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\UserRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 201, description: 'Successful response', headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string', format: 'uri-reference')),
+    #[OA\Response(response: 201, description: 'Successful response', headers: [
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Format::UriReference),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
@@ -117,16 +117,16 @@ class MemberController extends Controller
         return new Response(status: 201, headers: ['Location' => route('users.show', $user->id, false)]);
     }
 
-    #[OAT\Put(path: '/members/{id}', tags: ['Members'], operationId: 'updateMember', description: 'Update a single member', summary: 'Update member', parameters: [
+    #[OA\Operation\Put(path: '/members/{id}', tags: ['Members'], operationId: 'updateMember', description: 'Update a single member', summary: 'Update member', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\UpdateMemberRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\UpdateMemberRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     #[BAO\ValidationFailedResponse]
@@ -150,11 +150,11 @@ class MemberController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Delete(path: '/members/{id}', tags: ['Members'], operationId: 'removeMember', description: 'Removes a specific user\'s membership from a bar', summary: 'Remove member', parameters: [
+    #[OA\Operation\Delete(path: '/members/{id}', tags: ['Members'], operationId: 'removeMember', description: 'Removes a specific user\'s membership from a bar', summary: 'Remove member', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotFoundResponse]
     #[BAO\NotAuthorizedResponse]
     public function delete(MemberService $memberService, Request $request, int $id): Response

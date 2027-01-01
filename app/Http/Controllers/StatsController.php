@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Kami\Cocktail\Models\Bar;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\DB;
 use Kami\Cocktail\Models\Cocktail;
@@ -24,7 +24,7 @@ use BarAssistant\Application\Recommendation\DTO\GetUserTasteProfileRequest;
 
 class StatsController extends Controller
 {
-    #[OAT\Get(path: '/bars/{id}/stats/taste', tags: ['Stats'], operationId: 'getMemberTaste', description: 'Returns taste profile derived from bar member favorites and ratings.', summary: 'Taste profile', parameters: [
+    #[OA\Operation\Get(path: '/bars/{id}/stats/taste', tags: ['Stats'], operationId: 'getMemberTaste', description: 'Returns taste profile derived from bar member favorites and ratings.', summary: 'Taste profile', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -47,7 +47,7 @@ class StatsController extends Controller
         return new UserTasteProfileResource($profile);
     }
 
-    #[OAT\Get(path: '/bars/{id}/stats/totals', tags: ['Stats'], operationId: 'getBarTotals', description: 'Get total stats for a bar', summary: 'Bar totals', parameters: [
+    #[OA\Operation\Get(path: '/bars/{id}/stats/totals', tags: ['Stats'], operationId: 'getBarTotals', description: 'Get total stats for a bar', summary: 'Bar totals', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -80,7 +80,7 @@ class StatsController extends Controller
         return new BarTotalStatsResource($stats);
     }
 
-    #[OAT\Get(path: '/bars/{id}/stats/ingredient-distribution', tags: ['Stats'], operationId: 'getBarIngredientDistribution', description: 'Get ingredient distribution for a bar', summary: 'Ingredient distribution', parameters: [
+    #[OA\Operation\Get(path: '/bars/{id}/stats/ingredient-distribution', tags: ['Stats'], operationId: 'getBarIngredientDistribution', description: 'Get ingredient distribution for a bar', summary: 'Ingredient distribution', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -129,7 +129,7 @@ class StatsController extends Controller
         ]);
     }
 
-    #[OAT\Get(path: '/bars/{id}/stats/top', tags: ['Stats'], operationId: 'getBarTopRated', description: 'Get top rated resources for a bar', summary: 'Top stats', parameters: [
+    #[OA\Operation\Get(path: '/bars/{id}/stats/top', tags: ['Stats'], operationId: 'getBarTopRated', description: 'Get top rated resources for a bar', summary: 'Top stats', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [

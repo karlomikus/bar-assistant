@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(required: ['errors', 'message'])]
+#[OA\Schema(required: ['errors', 'message'])]
 class ValidationError
 {
-    #[OAT\Property(example: 'The cocktail name must be a string. (and 2 more errors)')]
+    #[OA\Property(schema: new OA\Schema(example: 'The cocktail name must be a string. (and 2 more errors)'))]
     public string $message;
     /** @var array<mixed> */
-    #[OAT\Property(type: 'object', additionalProperties: new OAT\AdditionalProperties(type: 'array', items: new OAT\Items(type: 'string')))]
+    #[OA\Property(schema: new OA\Schema(type: 'object', additionalProperties: new OA\Schema\AdditionalProperties(type: 'array', items: new OA\Schema\Items(type: 'string'))))]
     public array $errors;
 }

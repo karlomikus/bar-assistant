@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\PriceCategory;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -18,7 +18,7 @@ use BarAssistant\Application\Ingredient\DTO\UpdatePriceCategoryRequest;
 
 class PriceCategoryController extends Controller
 {
-    #[OAT\Get(path: '/price-categories', tags: ['Price category'], operationId: 'listPriceCategories', description: 'List all price categories in a bar', summary: 'List price categories', parameters: [
+    #[OA\Operation\Get(path: '/price-categories', tags: ['Price category'], operationId: 'listPriceCategories', description: 'List all price categories in a bar', summary: 'List price categories', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -31,7 +31,7 @@ class PriceCategoryController extends Controller
         return PriceCategoryResource::collection($priceCategories);
     }
 
-    #[OAT\Get(path: '/price-categories/{id}', tags: ['Price category'], description: 'Show a single price category', summary: 'Show price category', parameters: [
+    #[OA\Operation\Get(path: '/price-categories/{id}', tags: ['Price category'], description: 'Show a single price category', summary: 'Show price category', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -51,16 +51,16 @@ class PriceCategoryController extends Controller
         return new PriceCategoryResource($priceCategory);
     }
 
-    #[OAT\Post(path: '/price-categories', tags: ['Price category'], operationId: 'savePriceCategory', description: 'Create a new price category', summary: 'Create price category', parameters: [
+    #[OA\Operation\Post(path: '/price-categories', tags: ['Price category'], operationId: 'savePriceCategory', description: 'Create a new price category', summary: 'Create price category', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\PriceCategoryRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\PriceCategoryRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 201, description: 'Successful response', headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string')),
+    #[OA\Response(response: 201, description: 'Successful response', headers: [
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     public function store(PriceCategoryService $service, PriceCategoryRequest $request): Response
@@ -82,15 +82,15 @@ class PriceCategoryController extends Controller
         return new Response(status: 201, headers: ['Location' => route('price-categories.show', $priceCategoryResult->id, false)]);
     }
 
-    #[OAT\Put(path: '/price-categories/{id}', tags: ['Price category'], operationId: 'updatePriceCategory', description: 'Update a single price category', summary: 'Update price category', parameters: [
+    #[OA\Operation\Put(path: '/price-categories/{id}', tags: ['Price category'], operationId: 'updatePriceCategory', description: 'Update a single price category', summary: 'Update price category', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\PriceCategoryRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\PriceCategoryRequest::class),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function update(int $id, PriceCategoryService $service, PriceCategoryRequest $request): Response
@@ -114,10 +114,10 @@ class PriceCategoryController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Delete(path: '/price-categories/{id}', tags: ['Price category'], operationId: 'deletePriceCategory', description: 'Delete a single price category', summary: 'Delete price category', parameters: [
+    #[OA\Operation\Delete(path: '/price-categories/{id}', tags: ['Price category'], operationId: 'deletePriceCategory', description: 'Delete a single price category', summary: 'Delete price category', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function delete(Request $request, int $id): Response

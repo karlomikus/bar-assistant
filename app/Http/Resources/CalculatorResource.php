@@ -4,25 +4,20 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\Calculator
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'Calculator',
     description: 'Represents a calculator with basic information',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1, description: 'The ID of the calculator'),
-        new OAT\Property(property: 'name', type: 'string', example: 'Calculator name', description: 'The name of the calculator'),
-        new OAT\Property(property: 'description', type: 'string', nullable: true, example: 'Calculator description', description: 'The description of the calculator'),
-        new OAT\Property(
-            property: 'blocks',
-            type: 'array',
-            items: new OAT\Items(type: CalculatorBlockResource::class),
-            description: 'The blocks of the calculator'
-        ),
+        'id' => new OA\Schema(type: 'integer', example: 1, description: 'The ID of the calculator'),
+        'name' => new OA\Schema(type: 'string', example: 'Calculator name', description: 'The name of the calculator'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Calculator description', description: 'The description of the calculator'),
+        'blocks' => new OA\Schema\Items(ref: CalculatorBlockResource::class, description: 'The blocks of the calculator'),
     ],
     required: ['id', 'name', 'blocks']
 )]

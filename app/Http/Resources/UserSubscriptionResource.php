@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\User
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'UserSubscription',
     description: 'User subscription resource',
     properties: [
-        new OAT\Property(property: 'prices', type: 'array', items: new OAT\Items(type: 'string')),
-        new OAT\Property(property: 'customer', type: 'object', properties: [
-            new OAT\Property(property: 'paddle_id', type: 'string', nullable: true),
-            new OAT\Property(property: 'paddle_email', type: 'string', nullable: true),
-            new OAT\Property(property: 'paddle_name', type: 'string', nullable: true),
+        'prices' => new OA\Schema\Items(type: 'string'),
+        'customer' => new OA\Schema(type: 'object', properties: [
+            'paddle_id' => new OA\Schema(type: 'string', nullable: true),
+            'paddle_email' => new OA\Schema(type: 'string', nullable: true),
+            'paddle_name' => new OA\Schema(type: 'string', nullable: true),
         ], required: ['paddle_id', 'paddle_email', 'paddle_name']),
-        new OAT\Property(property: 'subscription', type: SubscriptionResource::class, nullable: true),
+        'subscription' => new OA\Schema(ref: SubscriptionResource::class, nullable: true),
     ],
     required: ['prices', 'customer', 'subscription']
 )]

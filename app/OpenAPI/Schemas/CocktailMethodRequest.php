@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OAT;
 
-#[OAT\Schema(required: ['name', 'dilution_percentage'])]
+#[OA\Schema(required: ['name', 'dilution_percentage'])]
 class CocktailMethodRequest
 {
-    #[OAT\Property(type: 'string', maxLength: 255, example: 'Shake')]
+    #[OA\Property(schema: new OA\Schema(type: 'string', maxLength: 255, example: 'Shake'))]
     public string $name;
-    #[OAT\Property(property: 'dilution_percentage', type: 'integer', minimum: 0, maximum: 100, example: 20)]
+    #[OA\Property(property: 'dilution_percentage', schema: new OA\Schema(type: 'integer', minimum: 0, maximum: 100, example: 20))]
     public int $dilutionPercentage;
-    #[OAT\Property(type: 'string', nullable: true, example: 'Shake with ice to chill and dilute')]
+    #[OA\Property(schema: new OA\Schema(type: 'string', nullable: true, example: 'Shake with ice to chill and dilute'))]
     public ?string $description = null;
 
     public static function fromLaravelRequest(Request $request): self

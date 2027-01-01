@@ -4,19 +4,19 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\OauthCredential
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'OauthCredential',
     description: 'OAuth Credential information',
     properties: [
-        new OAT\Property(property: 'provider', ref: SSOProviderResource::class),
-        new OAT\Property(property: 'created_at', type: 'string', format: 'date-time'),
-        new OAT\Property(property: 'updated_at', type: 'string', format: 'date-time', nullable: true),
+        'provider' => new OA\Schema(ref: SSOProviderResource::class),
+        'created_at' => OA\Format::DateTime,
+        'updated_at' => new OA\Schema(type: 'string', format: 'date-time', nullable: true),
     ],
     required: ['provider', 'created_at', 'updated_at'],
 )]

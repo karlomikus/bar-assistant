@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Kami\Cocktail\Http\Controllers;
 
 use Throwable;
+use OpenApi\Spec as OA;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Illuminate\Http\JsonResponse;
 use Kami\Cocktail\OpenAPI as BAO;
 use Kami\Cocktail\Models\Cocktail;
@@ -25,19 +25,19 @@ use Kami\Cocktail\External\Import\DuplicateActionsEnum;
 
 class ImportController extends Controller
 {
-    #[OAT\Post(path: '/import/cocktail', tags: ['Import'], operationId: 'importCocktail', summary: 'Import recipe', description: 'Import a recipe from a JSON structure that follows Bar Assistant recipe JSON schema v4: https://barassistant.app/cocktail-04.schema.json', parameters: [
+    #[OA\Operation\Post(path: '/import/cocktail', tags: ['Import'], operationId: 'importCocktail', summary: 'Import recipe', description: 'Import a recipe from a JSON structure that follows Bar Assistant recipe JSON schema v4: https://barassistant.app/cocktail-04.schema.json', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', properties: [
-                new OAT\Property(property: 'source', type: 'string', description: 'Valid JSON structure to import.'),
-                new OAT\Property(property: 'duplicate_actions', ref: DuplicateActionsEnum::class, example: 'none', description: 'How to handle duplicates. Cocktails are matched by lowercase name.'),
+            new OA\MediaType\Json(type: 'object', properties: [
+                'source' => new OA\Schema(type: 'string', description: 'Valid JSON structure to import.'),
+                'duplicate_actions' => new OA\Schema(ref: DuplicateActionsEnum::class, example: 'none', description: 'How to handle duplicates. Cocktails are matched by lowercase name.'),
             ]),
         ]
     ))]
-    #[OAT\Response(response: 201, description: 'Successful response', headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string')),
+    #[OA\Response(response: 201, description: 'Successful response', headers: [
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Type::String),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\RateLimitResponse]
@@ -60,26 +60,26 @@ class ImportController extends Controller
         return new Response(status: 201, headers: ['Location' => route('cocktails.show', $cocktail->id, false)]);
     }
 
-    #[OAT\Post(path: '/import/scrape', tags: ['Import'], operationId: 'scrapeRecipe', summary: 'Scrape recipe', description: 'Try to scrape a recipe from a website. Most of the well known recipe websites should work. Data returned is a valid JSON schema that you can import using import cocktail endpoint.', parameters: [
+    #[OA\Operation\Post(path: '/import/scrape', tags: ['Import'], operationId: 'scrapeRecipe', summary: 'Scrape recipe', description: 'Try to scrape a recipe from a website. Most of the well known recipe websites should work. Data returned is a valid JSON schema that you can import using import cocktail endpoint.', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(type: 'object', properties: [
-                new OAT\Property(property: 'source', type: 'string', example: 'https://www.example.com/recipe-url'),
-                new OAT\Property(property: 'html_content', type: 'string', nullable: true, example: '<p>HTML content</p>'),
+            new OA\MediaType\Json(type: 'object', properties: [
+                'source' => new OA\Schema(type: 'string', example: 'https://www.example.com/recipe-url'),
+                'html_content' => new OA\Schema(type: 'string', nullable: true, example: '<p>HTML content</p>'),
             ], required: ['source']),
         ]
     ))]
     #[BAO\SuccessfulResponse(content: [
-        new OAT\JsonContent(type: 'object', properties: [
-            new OAT\Property(property: 'data', type: 'object', properties: [
-                new OAT\Property(property: 'schema_version', type: 'string', example: 'schema4'),
-                new OAT\Property(property: 'schema', ref: Schema::SCHEMA_URL),
-                new OAT\Property(property: 'scraper_meta', type: 'array', items: new OAT\Items(type: 'object', properties: [
-                    new OAT\Property(property: 'ingredient_name', type: 'string'),
-                    new OAT\Property(property: 'source', type: 'string'),
-                ], required: ['ingredient_name', 'source'])),
+        new OA\MediaType\Json(type: 'object', properties: [
+            'data' => new OA\Schema(type: 'object', properties: [
+                'schema_version' => new OA\Schema(type: 'string', example: 'schema4'),
+                'schema' => new OA\Schema(ref: Schema::SCHEMA_URL),
+                'scraper_meta' => new OA\Schema\Items(type: 'object', properties: [
+                    'ingredient_name' => OA\Type::String,
+                    'source' => OA\Type::String,
+                ], required: ['ingredient_name', 'source']),
             ], required: ['schema_version', 'schema', 'scraper_meta']),
         ], required: ['data']),
     ])]
@@ -104,18 +104,18 @@ class ImportController extends Controller
         ]);
     }
 
-    #[OAT\Post(path: '/import/ingredients', tags: ['Import'], operationId: 'importIngredients', summary: 'Import ingredients', description: 'Import ingredients from a CSV source', parameters: [
+    #[OA\Operation\Post(path: '/import/ingredients', tags: ['Import'], operationId: 'importIngredients', summary: 'Import ingredients', description: 'Import ingredients from a CSV source', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\MediaType(mediaType: 'text/csv'),
-            new OAT\MediaType(mediaType: 'multipart/form-data', schema: new OAT\Schema(type: 'object', required: ['source'], properties: [
-                new OAT\Property(property: 'source', type: 'string', format: 'binary', description: 'CSV file'),
+            new OA\MediaType(mediaType: 'text/csv'),
+            new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(type: 'object', required: ['source'], properties: [
+                'source' => new OA\Schema(type: 'string', format: 'binary', description: 'CSV file'),
             ])),
         ]
     ))]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     public function ingredients(Request $request): JsonResponse
     {

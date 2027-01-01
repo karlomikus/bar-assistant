@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\Models\Image;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Support\Facades\Cache;
@@ -23,7 +23,7 @@ use BarAssistant\Application\Image\DTO\UpdateImageRequest;
 
 class ImageController extends Controller
 {
-    #[OAT\Get(path: '/images/{id}', tags: ['Images'], operationId: 'showImage', description: 'Show a single image', summary: 'Show image', parameters: [
+    #[OA\Operation\Get(path: '/images/{id}', tags: ['Images'], operationId: 'showImage', description: 'Show a single image', summary: 'Show image', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -42,11 +42,11 @@ class ImageController extends Controller
         return new ImageResource($image);
     }
 
-    #[OAT\Post(path: '/images', tags: ['Images'], operationId: 'uploadImage', summary: 'Upload image', description: 'Used to upload multiple images at once. Uploaded images via this endpoint will not be attached to any resource. Images are converted to WebP format with 85% quality of the original image.', requestBody: new OAT\RequestBody(
+    #[OA\Operation\Post(path: '/images', tags: ['Images'], operationId: 'uploadImage', summary: 'Upload image', description: 'Used to upload multiple images at once. Uploaded images via this endpoint will not be attached to any resource. Images are converted to WebP format with 85% quality of the original image.', requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\MediaType(mediaType: 'multipart/form-data', schema: new OAT\Schema(type: 'object', required: ['images'], properties: [
-                new OAT\Property(property: 'images', type: 'array', items: new OAT\Items(ref: BAO\Schemas\ImageRequest::class)),
+            new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(type: 'object', required: ['images'], properties: [
+                'images' => new OA\Schema\Items(ref: BAO\Schemas\ImageRequest::class),
             ])),
         ]
     ))]
@@ -120,10 +120,10 @@ class ImageController extends Controller
         return ImageResource::collection(Image::find($imageIds));
     }
 
-    #[OAT\Delete(path: '/images/{id}', tags: ['Images'], operationId: 'deleteImage', description: 'Delete a specific image', summary: 'Delete image', parameters: [
+    #[OA\Operation\Delete(path: '/images/{id}', tags: ['Images'], operationId: 'deleteImage', description: 'Delete a specific image', summary: 'Delete image', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
-    #[OAT\Response(response: 204, description: 'Successful response')]
+    #[OA\Response(response: 204, description: 'Successful response')]
     #[BAO\NotAuthorizedResponse]
     #[BAO\NotFoundResponse]
     public function delete(Request $request, int $id): Response
@@ -139,11 +139,11 @@ class ImageController extends Controller
         return new Response(null, 204);
     }
 
-    #[OAT\Get(path: '/images/{id}/thumb', tags: ['Images'], operationId: 'getImageThumbnail', description: 'Generate a thumbnail of a specific image', summary: 'Get thumbnail', parameters: [
+    #[OA\Operation\Get(path: '/images/{id}/thumb', tags: ['Images'], operationId: 'getImageThumbnail', description: 'Generate a thumbnail of a specific image', summary: 'Get thumbnail', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ], security: [])]
     #[BAO\SuccessfulResponse(content: [
-        new OAT\MediaType(mediaType: 'image/jpg', schema: new OAT\Schema(type: 'string', format: 'binary')),
+        new OA\MediaType(mediaType: 'image/jpg', schema: new OA\Schema(type: 'string', format: 'binary')),
     ])]
     #[BAO\NotFoundResponse]
     public function thumb(int $id, ImageStorageService $imageStorage): Response

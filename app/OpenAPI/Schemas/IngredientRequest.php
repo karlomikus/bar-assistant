@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OAT;
 
-#[OAT\Schema(required: ['name'])]
+#[OA\Schema(required: ['name'])]
 class IngredientRequest
 {
     /**
@@ -17,36 +17,36 @@ class IngredientRequest
      */
     public function __construct(
         public int $barId,
-        #[OAT\Property(example: 'Gin')]
+        #[OA\Property(schema: new OA\Schema(example: 'Gin'))]
         public string $name,
         public int $userId,
-        #[OAT\Property(example: 40.0)]
+        #[OA\Property(schema: new OA\Schema(example: 40.0))]
         public float $strength = 0.0,
-        #[OAT\Property(example: 'Gin is a type of alcoholic spirit')]
+        #[OA\Property(schema: new OA\Schema(example: 'Gin is a type of alcoholic spirit'))]
         public ?string $description = null,
-        #[OAT\Property(example: 'Worldwide')]
+        #[OA\Property(schema: new OA\Schema(example: 'Worldwide'))]
         public ?string $origin = null,
-        #[OAT\Property(example: '#ffffff')]
+        #[OA\Property(schema: new OA\Schema(example: '#ffffff'))]
         public ?string $color = null,
-        #[OAT\Property(property: 'parent_ingredient_id', example: 1)]
+        #[OA\Property(property: 'parent_ingredient_id', schema: new OA\Schema(example: 1))]
         public ?int $parentIngredientId = null,
-        #[OAT\Property(items: new OAT\Items(type: 'integer'), description: 'Existing image ids')]
+        #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(type: 'integer'), description: 'Existing image ids'))]
         public array $images = [],
-        #[OAT\Property(property: 'complex_ingredient_parts', items: new OAT\Items(type: ComplexIngredientPartRequest::class), description: 'Parts that make up this complex ingredient')]
+        #[OA\Property(property: 'complex_ingredient_parts', schema: new OA\Schema(items: new OA\Schema\Items(ref: ComplexIngredientPartRequest::class), description: 'Parts that make up this complex ingredient'))]
         public array $complexIngredientParts = [],
-        #[OAT\Property(items: new OAT\Items(type: IngredientPriceRequest::class))]
+        #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(ref: IngredientPriceRequest::class)))]
         public array $prices = [],
-        #[OAT\Property(property: 'calculator_id', example: 1, description: 'Calculator you want to attach to this ingredient')]
+        #[OA\Property(property: 'calculator_id', schema: new OA\Schema(example: 1, description: 'Calculator you want to attach to this ingredient'))]
         public ?int $calculatorId = null,
-        #[OAT\Property(property: 'sugar_g_per_ml', example: 0.24)]
+        #[OA\Property(property: 'sugar_g_per_ml', schema: new OA\Schema(example: 0.24))]
         public ?float $sugarContent = null,
-        #[OAT\Property(property: 'acidity', example: 0.10)]
+        #[OA\Property(property: 'acidity', schema: new OA\Schema(example: 0.10))]
         public ?float $acidity = null,
-        #[OAT\Property(property: 'distillery', example: 'Buffalo trace')]
+        #[OA\Property(property: 'distillery', schema: new OA\Schema(example: 'Buffalo trace'))]
         public ?string $distillery = null,
-        #[OAT\Property(property: 'units', example: 'ml', description: 'Default unit that would be used for this ingredient')]
+        #[OA\Property(property: 'units', schema: new OA\Schema(example: 'ml', description: 'Default unit that would be used for this ingredient'))]
         public ?string $units = null,
-        #[OAT\Property(property: 'taste_descriptors', type: 'array', items: new OAT\Items(type: 'string'), example: ['Smoky', 'Sweet'], description: 'Taste descriptor names attached to the ingredient. Descriptors not in the static taste descriptor list are ignored.')]
+        #[OA\Property(property: 'taste_descriptors', schema: new OA\Schema(type: 'array', items: new OA\Schema\Items(type: 'string'), example: ['Smoky', 'Sweet'], description: 'Taste descriptor names attached to the ingredient. Descriptors not in the static taste descriptor list are ignored.'))]
         public array $tasteDescriptors = [],
     ) {
     }

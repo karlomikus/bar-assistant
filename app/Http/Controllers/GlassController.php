@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Controllers;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use OpenApi\Attributes as OAT;
 use Kami\Cocktail\Models\Glass;
 use Kami\Cocktail\OpenAPI as BAO;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,12 +22,12 @@ use BarAssistant\Application\Cocktail\DTO\UpdateGlass;
 
 class GlassController extends Controller
 {
-    #[OAT\Get(path: '/glasses', tags: ['Glasses'], operationId: 'listGlassware', description: 'Show a list of all glassware in the bar', summary: 'List glassware', parameters: [
+    #[OA\Operation\Get(path: '/glasses', tags: ['Glasses'], operationId: 'listGlassware', description: 'Show a list of all glassware in the bar', summary: 'List glassware', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-        new OAT\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes', explode: true, style: 'deepObject', schema: new OAT\Schema(type: 'object', properties: [
-            new OAT\Property(property: 'name', type: 'string'),
+        new OA\Parameter(name: 'filter', in: 'query', description: 'Filter by attributes', explode: true, style: 'deepObject', schema: new OA\Schema(type: 'object', properties: [
+            'name' => OA\Type::String,
         ])),
-        new OAT\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`.', schema: new OAT\Schema(type: 'string')),
+        new OA\Parameter(name: 'sort', in: 'query', description: 'Sort by attributes. Available attributes: `name`, `created_at`.', schema: OA\Type::String),
     ])]
     #[BAO\SuccessfulResponse(content: [
         new BAO\WrapItemsWithData(GlassResource::class),
@@ -40,7 +40,7 @@ class GlassController extends Controller
         return GlassResource::collection($glasses);
     }
 
-    #[OAT\Get(path: '/glasses/{id}', tags: ['Glasses'], operationId: 'showGlassware', description: 'Show a specific glassware', summary: 'Show glassware', parameters: [
+    #[OA\Operation\Get(path: '/glasses/{id}', tags: ['Glasses'], operationId: 'showGlassware', description: 'Show a specific glassware', summary: 'Show glassware', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(content: [
@@ -62,16 +62,16 @@ class GlassController extends Controller
         return new GlassResource($glass);
     }
 
-    #[OAT\Post(path: '/glasses', tags: ['Glasses'], operationId: 'saveGlassware', description: 'Create a new glassware', summary: 'Create glassware', parameters: [
+    #[OA\Operation\Post(path: '/glasses', tags: ['Glasses'], operationId: 'saveGlassware', description: 'Create a new glassware', summary: 'Create glassware', parameters: [
         new BAO\Parameters\BarIdHeaderParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\GlassRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\GlassRequest::class),
         ]
     ))]
     #[BAO\SuccessfulResponse(response: 201, headers: [
-        new OAT\Header(header: 'Location', description: 'URL of the new resource', schema: new OAT\Schema(type: 'string', format: 'uri-reference')),
+        new OA\Header(header: 'Location', description: 'URL of the new resource', schema: OA\Format::UriReference),
     ])]
     #[BAO\NotAuthorizedResponse]
     #[BAO\ValidationFailedResponse]
@@ -100,12 +100,12 @@ class GlassController extends Controller
         return new Response(status: 201, headers: ['Location' => route('glasses.show', $glassResult->id, false)]);
     }
 
-    #[OAT\Put(path: '/glasses/{id}', tags: ['Glasses'], operationId: 'updateGlassware', description: 'Update a specific glassware', summary: 'Update glassware', parameters: [
+    #[OA\Operation\Put(path: '/glasses/{id}', tags: ['Glasses'], operationId: 'updateGlassware', description: 'Update a specific glassware', summary: 'Update glassware', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
-    ], requestBody: new OAT\RequestBody(
+    ], requestBody: new OA\RequestBody(
         required: true,
         content: [
-            new OAT\JsonContent(ref: BAO\Schemas\GlassRequest::class),
+            new OA\MediaType\Json(ref: BAO\Schemas\GlassRequest::class),
         ]
     ))]
     #[BAO\SuccessfulResponse(response: 204)]
@@ -139,7 +139,7 @@ class GlassController extends Controller
         return new Response(status: 204);
     }
 
-    #[OAT\Delete(path: '/glasses/{id}', tags: ['Glasses'], operationId: 'deleteGlassware', description: 'Delete a specific glassware', summary: 'Delete glassware', parameters: [
+    #[OA\Operation\Delete(path: '/glasses/{id}', tags: ['Glasses'], operationId: 'deleteGlassware', description: 'Delete a specific glassware', summary: 'Delete glassware', parameters: [
         new BAO\Parameters\DatabaseIdParameter(),
     ])]
     #[BAO\SuccessfulResponse(response: 204)]

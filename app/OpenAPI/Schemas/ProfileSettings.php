@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema()]
+#[OA\Schema()]
 class ProfileSettings
 {
-    #[OAT\Property(property: 'language', type: 'string', nullable: true, maxLength: 255)]
+    #[OA\Property(property: 'language', schema: new OA\Schema(type: 'string', nullable: true, maxLength: 255))]
     public ?string $language = null;
-    #[OAT\Property(property: 'theme', type: 'string', nullable: true, maxLength: 255)]
+    #[OA\Property(property: 'theme', schema: new OA\Schema(type: 'string', nullable: true, maxLength: 255))]
     public ?string $theme = null;
 
     /**

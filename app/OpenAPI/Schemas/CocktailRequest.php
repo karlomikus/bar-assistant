@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
+use OpenApi\Spec as OA;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OAT;
 
-#[OAT\Schema(required: ['name', 'instructions'])]
+#[OA\Schema(required: ['name', 'instructions'])]
 readonly class CocktailRequest
 {
     /**
@@ -17,37 +17,37 @@ readonly class CocktailRequest
      * @param array<int> $utensils
      */
     public function __construct(
-        #[OAT\Property(example: 'Cocktail name')]
+        #[OA\Property(schema: new OA\Schema(example: 'Cocktail name'))]
         public string $name,
-        #[OAT\Property(example: 'Step by step instructions')]
+        #[OA\Property(schema: new OA\Schema(example: 'Step by step instructions'))]
         public string $instructions,
         public int $userId,
         public int $barId,
-        #[OAT\Property(example: 'Cocktail description')]
+        #[OA\Property(schema: new OA\Schema(example: 'Cocktail description'))]
         public ?string $description = null,
-        #[OAT\Property(example: 'Source of the recipe')]
+        #[OA\Property(schema: new OA\Schema(example: 'Source of the recipe'))]
         public ?string $source = null,
-        #[OAT\Property(example: 'Garnish')]
+        #[OA\Property(schema: new OA\Schema(example: 'Garnish'))]
         public ?string $garnish = null,
-        #[OAT\Property(example: 1, property: 'glass_id')]
+        #[OA\Property(property: 'glass_id', schema: new OA\Schema(example: 1))]
         public ?int $glassId = null,
-        #[OAT\Property(example: 1, property: 'method_id')]
+        #[OA\Property(property: 'method_id', schema: new OA\Schema(example: 1))]
         public ?int $methodId = null,
-        #[OAT\Property(items: new OAT\Items(type: 'string'))]
+        #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(type: 'string')))]
         public array $tags = [],
-        #[OAT\Property(items: new OAT\Items(type: CocktailIngredientRequest::class))]
+        #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(ref: CocktailIngredientRequest::class)))]
         public array $ingredients = [],
-        #[OAT\Property(items: new OAT\Items(type: 'integer'), description: 'List of existing image ids')]
+        #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(type: 'integer'), description: 'List of existing image ids'))]
         public array $images = [],
-        #[OAT\Property(items: new OAT\Items(type: 'integer'), description: 'List of existing utensil ids')]
+        #[OA\Property(schema: new OA\Schema(items: new OA\Schema\Items(type: 'integer'), description: 'List of existing utensil ids'))]
         public array $utensils = [],
-        #[OAT\Property(example: 1, property: 'parent_cocktail_id')]
+        #[OA\Property(property: 'parent_cocktail_id', schema: new OA\Schema(example: 1))]
         public ?int $parentCocktailId = null,
-        #[OAT\Property(example: 2023, property: 'year')]
+        #[OA\Property(property: 'year', schema: new OA\Schema(example: 2023))]
         public ?int $year = null,
-        #[OAT\Property(example: 'Jerry Thomas', property: 'author')]
+        #[OA\Property(property: 'author', schema: new OA\Schema(example: 'Jerry Thomas'))]
         public ?string $author = null,
-        #[OAT\Property(example: 'American Bar, London', property: 'origin_bar')]
+        #[OA\Property(property: 'origin_bar', schema: new OA\Schema(example: 'American Bar, London'))]
         public ?string $originBar = null,
     ) {
     }

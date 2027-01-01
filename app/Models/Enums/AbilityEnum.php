@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Models\Enums;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\Schema(type: 'string')]
+#[OA\Schema(type: 'string')]
 enum AbilityEnum: string
 {
     case CocktailsRead = 'cocktails.read';

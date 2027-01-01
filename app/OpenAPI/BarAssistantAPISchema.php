@@ -4,18 +4,14 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 
-#[OAT\OpenApi(
-    security: [['user_token' => []]],
-    servers: [
-        new OAT\Server(url: 'http://localhost:8000/api', description: 'Local docker development'),
-        new OAT\Server(url: 'https://api.barassistant.app/api', description: 'Production'),
-    ],
-)]
-#[OAT\Info(
-    license: new OAT\License(name: 'MIT', url: 'https://github.com/karlomikus/bar-assistant/blob/master/LICENSE'),
-    contact: new OAT\Contact(name: 'Bar Assistant', url: 'https://barassistant.app', email: 'info@barassistant.app'),
+#[OA\OpenApi(
+    security: [new OA\Security\Requirement(scheme: 'user_token')],
+), OA\Server(url: 'http://localhost:8000/api', description: 'Local docker development'), OA\Server(url: 'https://api.barassistant.app/api', description: 'Production')]
+#[OA\Info(
+    license: new OA\License(name: 'MIT', url: 'https://github.com/karlomikus/bar-assistant/blob/master/LICENSE'),
+    contact: new OA\Contact(name: 'Bar Assistant', url: 'https://barassistant.app', email: 'info@barassistant.app'),
     title: "Bar Assistant API",
     version: "{{VERSION}}",
     description: "**Bar Assistant** is all-in-one solution for managing your home bar. Compared to other recipe management software that usually tries to be more for general use, Bar Assistant is made specifically for managing cocktail recipes. This means that there are a lot of cocktail-oriented features, like ingredient substitutes, first-class ingredients, ABV calculations, unit switching and more.
@@ -64,7 +60,7 @@ To paginate results, use the `?per_page=30` parameter to limit the number of res
 
 Certain endpoints allow filtering by specific attributes. For example, `?filter[attribute_name]=value` filters results based on the given attribute. Multiple filter values can be separated by commas, e.g., `?filter[attribute_name]=value1,value2`."
 )]
-#[OAT\SecurityScheme(securityScheme: 'user_token', type: 'http', scheme: 'bearer')]
+#[OA\Security\Scheme(securityScheme: 'user_token', type: 'http', scheme: 'bearer')]
 final class BarAssistantAPISchema
 {
 }

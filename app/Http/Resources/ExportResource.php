@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\Export
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'Export',
     description: 'Export resource',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1),
-        new OAT\Property(property: 'filename', type: 'string', example: 'cocktails.csv'),
-        new OAT\Property(property: 'created_at', format: 'date-time', type: 'string'),
-        new OAT\Property(type: 'string', example: 'Bar name', property: 'bar_name'),
-        new OAT\Property(type: 'boolean', example: true, property: 'is_done'),
+        'id' => new OA\Schema(type: 'integer', example: 1),
+        'filename' => new OA\Schema(type: 'string', example: 'cocktails.csv'),
+        'created_at' => OA\Format::DateTime,
+        'bar_name' => new OA\Schema(type: 'string', example: 'Bar name'),
+        'is_done' => new OA\Schema(type: 'boolean', example: true),
     ],
 )]
 class ExportResource extends JsonResource

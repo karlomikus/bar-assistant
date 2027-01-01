@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\OpenAPI\Schemas;
 
+use OpenApi\Spec as OA;
 use SensitiveParameter;
 use Illuminate\Support\Str;
-use OpenApi\Attributes as OAT;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Socialite\Contracts\User;
 use Kami\Cocktail\Http\Requests\RegisterRequest as RegisterFormRequest;
 
-#[OAT\Schema(required: ['email', 'password', 'name'])]
+#[OA\Schema(required: ['email', 'password', 'name'])]
 class RegisterRequest
 {
     private function __construct(
-        #[OAT\Property(example: 'admin@example.com', format: 'email', maxLength: 255)]
+        #[OA\Property(schema: new OA\Schema(example: 'admin@example.com', format: 'email', maxLength: 255))]
         public string $email,
-        #[OAT\Property(example: 'Bar Tender', maxLength: 255)]
+        #[OA\Property(schema: new OA\Schema(example: 'Bar Tender', maxLength: 255))]
         public string $name,
         #[SensitiveParameter]
-        #[OAT\Property(example: 'password', minLength: 5, maxLength: 255, format: 'password')]
+        #[OA\Property(schema: new OA\Schema(example: 'password', minLength: 5, maxLength: 255, format: 'password'))]
         public string $password,
         public ?string $hashedPassword = null,
         public ?string $ip = null,

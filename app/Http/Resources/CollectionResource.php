@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\Collection
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'Collection',
     description: 'Collection resource',
     properties: [
-        new OAT\Property(property: 'id', type: 'integer', example: 1),
-        new OAT\Property(property: 'name', type: 'string', example: 'Collection name'),
-        new OAT\Property(property: 'description', type: 'string', nullable: true, example: 'Collection description'),
-        new OAT\Property(property: 'is_bar_shared', type: 'boolean'),
-        new OAT\Property(property: 'created_at', format: 'date-time', example: '2023-05-14T21:23:40.000000Z'),
-        new OAT\Property(property: 'created_user', type: UserBasicResource::class),
-        new OAT\Property(property: 'cocktails', type: 'array', items: new OAT\Items(type: CocktailBasicResource::class)),
+        'id' => new OA\Schema(type: 'integer', example: 1),
+        'name' => new OA\Schema(type: 'string', example: 'Collection name'),
+        'description' => new OA\Schema(type: 'string', nullable: true, example: 'Collection description'),
+        'is_bar_shared' => OA\Type::Boolean,
+        'created_at' => new OA\Schema(format: 'date-time', example: '2023-05-14T21:23:40.000000Z'),
+        'created_user' => new OA\Schema(ref: UserBasicResource::class),
+        'cocktails' => new OA\Schema\Items(ref: CocktailBasicResource::class),
     ],
     required: ['id', 'name', 'description', 'is_bar_shared', 'created_at']
 )]

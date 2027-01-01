@@ -4,31 +4,31 @@ declare(strict_types=1);
 
 namespace Kami\Cocktail\Http\Resources;
 
-use OpenApi\Attributes as OAT;
+use OpenApi\Spec as OA;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * @mixin \Kami\Cocktail\Models\CocktailIngredient
  */
-#[OAT\Schema(
+#[OA\Schema(
     schema: 'CocktailIngredient',
     description: 'Cocktail ingredient',
     properties: [
-        new OAT\Property(property: 'sort', type: 'integer', example: 1, description: 'Sort order of the ingredient'),
-        new OAT\Property(property: 'amount', type: 'number', example: 30, format: 'float', description: 'Amount of the ingredient'),
-        new OAT\Property(property: 'amount_max', type: 'number', example: 60, format: 'float', description: 'Amount of the ingredient', nullable: true),
-        new OAT\Property(property: 'units', type: 'string', example: 'ml', description: 'Units of the ingredient'),
-        new OAT\Property(property: 'optional', type: 'boolean', example: false, description: 'Is the ingredient optional'),
-        new OAT\Property(property: 'ingredient', type: IngredientBasicResource::class, description: 'Ingredient information'),
-        new OAT\Property(property: 'substitutes', type: 'array', items: new OAT\Items(type: CocktailIngredientSubstituteResource::class), description: 'Substitutes for the ingredient'),
-        new OAT\Property(property: 'variants_in_shelf', type: 'array', items: new OAT\Items(type: IngredientBasicResource::class), description: 'Variants of the ingredient in the shelf'),
-        new OAT\Property(property: 'note', type: 'string', example: 'Additional notes', description: 'Additional notes about the ingredient', nullable: true),
-        new OAT\Property(property: 'is_specified', type: 'boolean', example: false, description: 'Is the ingredient specified (ignores variants in matching)'),
-        new OAT\Property(property: 'formatted', type: AmountFormats::class),
-        new OAT\Property(property: 'in_bar_shelf', type: 'boolean', example: true, description: 'Is the ingredient in the bar shelf'),
-        new OAT\Property(property: 'in_bar_shelf_as_substitute', type: 'boolean', example: true, description: 'Is the ingredient in the bar shelf as a substitute'),
-        new OAT\Property(property: 'in_bar_shelf_as_complex_ingredient', type: 'boolean', example: true, description: 'Is the ingredient in the bar shelf as a complex ingredient'),
-        new OAT\Property(property: 'in_bar_shelf_as_variant', type: 'boolean', example: true, description: 'Is the ingredient in the bar shelf as a variant'),
+        'sort' => new OA\Schema(type: 'integer', example: 1, description: 'Sort order of the ingredient'),
+        'amount' => new OA\Schema(type: 'number', example: 30, format: 'float', description: 'Amount of the ingredient'),
+        'amount_max' => new OA\Schema(type: 'number', example: 60, format: 'float', description: 'Amount of the ingredient', nullable: true),
+        'units' => new OA\Schema(type: 'string', example: 'ml', description: 'Units of the ingredient'),
+        'optional' => new OA\Schema(type: 'boolean', example: false, description: 'Is the ingredient optional'),
+        'ingredient' => new OA\Schema(ref: IngredientBasicResource::class, description: 'Ingredient information'),
+        'substitutes' => new OA\Schema\Items(ref: CocktailIngredientSubstituteResource::class, description: 'Substitutes for the ingredient'),
+        'variants_in_shelf' => new OA\Schema\Items(ref: IngredientBasicResource::class, description: 'Variants of the ingredient in the shelf'),
+        'note' => new OA\Schema(type: 'string', example: 'Additional notes', description: 'Additional notes about the ingredient', nullable: true),
+        'is_specified' => new OA\Schema(type: 'boolean', example: false, description: 'Is the ingredient specified (ignores variants in matching)'),
+        'formatted' => new OA\Schema(ref: AmountFormats::class),
+        'in_bar_shelf' => new OA\Schema(type: 'boolean', example: true, description: 'Is the ingredient in the bar shelf'),
+        'in_bar_shelf_as_substitute' => new OA\Schema(type: 'boolean', example: true, description: 'Is the ingredient in the bar shelf as a substitute'),
+        'in_bar_shelf_as_complex_ingredient' => new OA\Schema(type: 'boolean', example: true, description: 'Is the ingredient in the bar shelf as a complex ingredient'),
+        'in_bar_shelf_as_variant' => new OA\Schema(type: 'boolean', example: true, description: 'Is the ingredient in the bar shelf as a variant'),
     ],
     required: ['ingredient', 'sort', 'amount', 'units', 'formatted', 'is_specified', 'note']
 )]
