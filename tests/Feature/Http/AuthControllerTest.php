@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Config;
 use Kami\Cocktail\Mail\ConfirmAccount;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Kami\Cocktail\Services\Auth\AccountConfirmation;
 
 class AuthControllerTest extends TestCase
 {
@@ -198,7 +199,7 @@ class AuthControllerTest extends TestCase
             'password' => Hash::make('my-test-password'),
             'email_verified_at' => null,
         ]);
-        $hash = sha1('test@test.com');
+        $hash = AccountConfirmation::makeHash($user->id, 'test@test.com');
 
         $response = $this->getJson('/api/auth/verify/' . $user->id . '/' . $hash);
 
@@ -206,6 +207,12 @@ class AuthControllerTest extends TestCase
 
         $this->assertNotNull($user->email_verified_at);
         $response->assertSuccessful();
+
+        // Tampered signature must not confirm the account
+        $this->getJson('/api/auth/verify/' . $user->id . '/' . $hash . 'x')->assertStatus(403);
+
+        // The old unkeyed sha1(email) hash must not confirm the account
+        $this->getJson('/api/auth/verify/' . $user->id . '/' . sha1('test@test.com'))->assertStatus(403);
     }
 
     public function test_login_requires_confirmation(): void

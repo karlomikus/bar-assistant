@@ -18,6 +18,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Kami\Cocktail\Http\Resources\ProfileResource;
 use Kami\Cocktail\OpenAPI\Schemas\ProfileRequest;
 use Kami\Cocktail\Http\Requests\UpdateUserRequest;
+use Kami\Cocktail\Services\Auth\AccountConfirmation;
 use Kami\Cocktail\Http\Requests\UpdatePasswordRequest;
 use BarAssistant\Application\User\DTO\UpdateUserProfile;
 use BarAssistant\Application\User\DTO\ChangeEmailRequest;
@@ -76,7 +77,10 @@ class ProfileController extends Controller
             ));
 
             if ($emailConfirmationRequired && $emailChanged) {
-                Mail::to($profileRequest->email)->queue(new ConfirmAccount($currentUser->id, sha1($profileRequest->email)));
+                Mail::to($profileRequest->email)->queue(new ConfirmAccount(
+                    $currentUser->id,
+                    AccountConfirmation::makeHash($currentUser->id, $profileRequest->email)
+                ));
             }
         } catch (EntityNotFoundException) {
             abort(404);

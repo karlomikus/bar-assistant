@@ -1,6 +1,7 @@
 # Unreleased
 
 ## Security
+- Account confirmation links (sent when `MAIL_REQUIRE_CONFIRMATION=true`) are now signed with the application key and expire after 7 days. The link previously contained only the user ID and a `sha1` of the email address, which allowed anyone to confirm an account for an email address they do not own. Unconfirmed links issued by older versions are invalid and must be issued again by registering or updating the email address
 - Removed bar members no longer keep access to the bar's search data. Each bar now gets its own Meilisearch search API key, and the key and search token are rotated when a member is removed from the bar, when a user account is deleted, and when a user is deleted with `bar:delete-user`. The invite code is also renewed on member removal so a removed member cannot rejoin with a code they saw while a member. After upgrading, run `bar:setup-meilisearch` once to create the per-bar keys and revoke all search tokens issued by older versions
 
 # v6.17.0

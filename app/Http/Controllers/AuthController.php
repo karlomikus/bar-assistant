@@ -20,6 +20,7 @@ use Kami\Cocktail\Http\Requests\LoginRequest;
 use Kami\Cocktail\Http\Resources\TokenResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Kami\Cocktail\Http\Requests\RegisterRequest;
+use Kami\Cocktail\Services\Auth\AccountConfirmation;
 use Kami\Cocktail\Services\Auth\RegisterUserService;
 use Kami\Cocktail\Http\Requests\ResetPasswordRequest;
 use Kami\Cocktail\Http\Requests\ForgotPasswordRequest;
@@ -218,7 +219,7 @@ class AuthController extends Controller
 
         $user = User::findOrFail($id);
 
-        if (!hash_equals(sha1((string) $user->getEmailForVerification()), $hash)) {
+        if (!AccountConfirmation::verifyHash($id, (string) $user->getEmailForVerification(), $hash)) {
             abort(403);
         }
 
